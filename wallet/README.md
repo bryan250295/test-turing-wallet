@@ -138,6 +138,9 @@ Tabs use a display width of four.
 - `/transaction?txid=<transaction-id>` filters and expands a linked transaction.
   HTLC lock, claim and refund links use this view. Transactions absent from the
   loaded wallet history are queried directly by TXID on Testnet.
+- `/market` shows a cached public-exchange estimate for the current value of 1 TBC,
+  plus a separate editable Oracle learning simulator. The exchange estimate is not
+  a signed Oracle report and must not be used for borrowing or liquidation.
 - `/bridge-lab` opens Bridge Lab: Transfer connects both learning-bridge wallets, Token locks manages HTLC Testnet locks, and My locks lists locally saved token locks for the connected Testnet wallet.
 - `/inquiry` redirects to the default Bridge tab for existing links.
 

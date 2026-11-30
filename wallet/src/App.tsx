@@ -6,6 +6,7 @@ import TransactionPage from './pages/TransactionPage';
 import BridgeLabPage from './pages/BridgeLabPage';
 import CreateBridgingOrderPage from './pages/CreateBridgingOrderPage';
 import BridgeTransferDetailsPage from './pages/BridgeTransferDetailsPage';
+import MarketPage from './pages/MarketPage';
 
 export default function App() {
 	const session = useWalletSession();
@@ -19,6 +20,7 @@ export default function App() {
 					<NavLink to="/wallet">Wallet</NavLink>
 					<NavLink to="/utxo">UTXO List</NavLink>
 					<NavLink to="/transaction">Transaction History</NavLink>
+					<NavLink to="/market">Market</NavLink>
 					<NavLink className={({ isActive }) => isActive || location.pathname.startsWith('/create_bridging_order') || location.pathname.startsWith('/bridge-transfer') ? 'top-menu-current' : undefined} to="/bridge-lab">Bridge</NavLink>
 				</nav>
 			</header>
@@ -26,6 +28,7 @@ export default function App() {
 				<Route path="/" element={<Navigate to="/wallet" replace />} />
 				<Route path="/wallet" element={<WalletPage session={session} />} />
 				<Route path="/transaction" element={<TransactionPage session={session} />} />
+				<Route path="/market" element={<MarketPage />} />
 				<Route path="/bridge-lab" element={<BridgeLabPage session={session} />} />
 				<Route path="/create_bridging_order" element={<Navigate to="/bridge-lab?tab=testnet-bridge" replace />} />
 				<Route path="/create_bridging_order/:orderId" element={<CreateBridgingOrderPage session={session} />} />

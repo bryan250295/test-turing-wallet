@@ -428,6 +428,80 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 	.history-footer { align-items: flex-start; flex-direction: column; }
 }
 
+/* Oracle quote learning simulator. */
+.oracle-live-panel { margin: 22px 0 18px; padding: clamp(18px, 3vw, 26px); border: 1px solid #31536d; border-radius: 16px; background: linear-gradient(135deg, #0b2233, #101a2e 60%); }
+.oracle-live-heading, .oracle-live-actions { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.oracle-live-heading h2 { margin: 5px 0 0; font-size: 1.2rem; }
+.oracle-live-heading .eyebrow { margin: 0; }
+.oracle-live-actions { justify-content: flex-end; flex-wrap: wrap; }
+.oracle-live-badge { display: inline-flex; padding: 7px 10px; border-radius: 999px; color: #9edcff; background: #193c55; font-size: .7rem; font-weight: 750; }
+.oracle-live-badge.complete { color: #83e8bf; background: #143c31; }
+.oracle-live-badge.partial { color: #ffd88d; background: #493819; }
+.oracle-live-summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr); align-items: stretch; gap: 16px; margin-top: 20px; }
+.oracle-live-summary > div { display: grid; gap: 7px; padding: 18px; border: 1px solid #294866; border-radius: 13px; background: #091727; }
+.oracle-live-summary span, .oracle-live-summary small { color: #91a9c4; font-size: .72rem; }
+.oracle-live-summary strong { color: #74e3b7; font-size: clamp(1.7rem, 4vw, 2.65rem); font-variant-numeric: tabular-nums; }
+.oracle-live-summary > p { display: flex; align-items: center; margin: 0; padding: 16px; border-radius: 13px; font-size: .8rem; line-height: 1.55; }
+.oracle-live-sources { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.oracle-live-sources article { min-width: 0; padding: 13px; border: 1px solid #2d4b62; border-radius: 11px; background: #0b1727; }
+.oracle-live-sources article.unavailable { border-color: #5e3942; background: #26171d; }
+.oracle-live-sources header { display: grid; gap: 3px; margin-bottom: 12px; }
+.oracle-live-sources header strong { font-size: .78rem; }
+.oracle-live-sources header span, .oracle-live-sources small { color: #89a0bb; font-size: .65rem; line-height: 1.45; overflow-wrap: anywhere; }
+.oracle-live-sources b { display: block; margin-bottom: 5px; color: #dce8f7; font-size: 1rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.oracle-live-sources .unavailable b { color: #f2a4b3; }
+.oracle-live-disclaimer { margin: 14px 0 0; color: #8299b4; font-size: .69rem; line-height: 1.5; }
+.oracle-learning-notice { border-color: #f5c76f; color: #f6deb0; background: #2b2417; }
+.oracle-learning-notice strong { color: #ffe4a3; }
+.oracle-market-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 18px; }
+.oracle-market-panel { min-width: 0; padding: 22px; border: 1px solid #2d3d58; border-radius: 14px; background: #0d182a; }
+.oracle-section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+.oracle-section-heading span { display: block; margin-bottom: 4px; color: #7dd3fc; font-size: .67rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.oracle-section-heading h2 { margin: 0; font-size: 1.1rem; }
+.oracle-section-heading small { color: #91a5bf; font-size: .72rem; }
+.oracle-input-grid, .oracle-report-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+.oracle-input-grid label, .oracle-report-grid label { min-width: 0; margin: 8px 0; color: #aebed3; font-size: .75rem; }
+.oracle-input-grid input, .oracle-report-grid input { min-width: 0; padding: 11px; font-size: .85rem; }
+.oracle-weight-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.oracle-weight-list span { padding: 7px 9px; border: 1px solid #30445f; border-radius: 999px; color: #9fb2ca; background: #132238; font-size: .72rem; }
+.oracle-weight-list strong { color: #7ce6bc; }
+.oracle-quote-values { display: grid; gap: 8px; margin: 0; }
+.oracle-quote-values > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid #263650; }
+.oracle-quote-values > div:last-child { border-bottom: 0; }
+.oracle-quote-values dt { color: #94a8c1; font-size: .75rem; }
+.oracle-quote-values dd { margin: 0; color: #dbe8f8; font-size: 1rem; font-weight: 750; font-variant-numeric: tabular-nums; text-align: right; }
+.oracle-quote-values dd small { color: #8297b2; font-size: .65rem; font-weight: 600; }
+.oracle-quote-values .oracle-primary-value dd { color: #70e1b5; font-size: 1.45rem; }
+.oracle-formula { display: grid; gap: 8px; margin-top: 16px; padding: 12px; border-radius: 10px; background: #091324; }
+.oracle-formula code { color: #a8c7ff; font-size: .7rem; line-height: 1.55; overflow-wrap: anywhere; }
+.oracle-threshold-note { margin: 12px 0 0; color: #8fa4be; font-size: .72rem; line-height: 1.5; }
+.oracle-report-panel { margin-top: 18px; }
+.oracle-quote-status { display: inline-flex; padding: 7px 10px; border-radius: 999px; font-size: .72rem; white-space: nowrap; }
+.oracle-quote-status-usable { color: #82edc2; background: #123b31; }
+.oracle-quote-status-expired { color: #f8d68f; background: #443519; }
+.oracle-quote-status-invalid { color: #f9abab; background: #48202a; }
+.oracle-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.oracle-checks > div { display: flex; gap: 10px; padding: 12px; border: 1px solid #2c493f; border-radius: 10px; background: #102b25; }
+.oracle-checks > div > span { color: #6ee7b7; font-weight: 900; }
+.oracle-checks p { margin: 0; color: #a9bdd1; font-size: .74rem; line-height: 1.45; }
+.oracle-checks strong { display: block; margin-bottom: 3px; color: #dce8f5; }
+.oracle-checks .oracle-check-missing { border-color: #624f2e; background: #332918; }
+.oracle-checks .oracle-check-missing > span { color: #fcd389; }
+.oracle-report-preview { margin-top: 16px; padding: 14px; border: 1px solid #30415b; border-radius: 10px; background: #0a1425; }
+.oracle-report-preview pre { max-height: 320px; overflow: auto; margin: 14px 0 0; color: #a8c7ff; font-size: .72rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 820px) {
+	.oracle-live-heading, .oracle-live-summary { align-items: stretch; grid-template-columns: 1fr; }
+	.oracle-live-heading { flex-direction: column; align-items: flex-start; }
+	.oracle-live-actions { width: 100%; justify-content: space-between; }
+	.oracle-live-sources { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.oracle-market-grid { grid-template-columns: 1fr; }
+	.oracle-input-grid, .oracle-report-grid, .oracle-checks { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+	.oracle-live-sources { grid-template-columns: 1fr; }
+	.oracle-live-actions button { width: 100%; }
+}
+
 /* Read-only learning bridge reconciliation. */
 .reconciliation-route { margin-top: 28px; padding-top: 24px; border-top: 1px solid #31405f; }
 .reconciliation-route code, .bridge-reconciliation > p code { overflow-wrap: anywhere; }
