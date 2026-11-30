@@ -30,7 +30,7 @@ export default function App() {
 				<Route path="/create_bridging_order" element={<Navigate to="/bridge-lab?tab=testnet-bridge" replace />} />
 				<Route path="/create_bridging_order/:orderId" element={<CreateBridgingOrderPage session={session} />} />
 				<Route path="/bridge-transfer/:requestId" element={<BridgeTransferDetailsPage session={session} />} />
-				<Route path="/inquiry" element={<Navigate to="/bridge-lab?tab=overview" replace />} />
+				<Route path="/inquiry" element={<Navigate to="/bridge-lab" replace />} />
 				<Route path="/utxo" element={<UtxoPage session={session} />} />
 				<Route path="*" element={<section className="card"><h1>Page not found</h1><p>Choose a page from the menu above.</p></section>} />
 			</Routes>

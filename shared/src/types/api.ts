@@ -45,22 +45,3 @@ export interface TransactionData extends ApiObject {
 export interface HistoryRecord extends TransactionData {
 	txid: string;
 }
-
-export interface Health extends ApiObject {
-	status: string;
-}
-
-export interface Asset extends ApiObject {
-	id: string;
-	name?: string;
-	symbol?: string;
-	chain?: string;
-	decimals?: Amount;
-}
-
-export interface TradingPair extends ApiObject {
-	id: string;
-	base_asset?: Asset | null;
-	quote_asset?: Asset | null;
-	is_active?: boolean;
-}

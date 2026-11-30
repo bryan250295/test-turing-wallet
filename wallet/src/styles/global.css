@@ -6,18 +6,8 @@
 }
 
 * { box-sizing: border-box; }
-.inquiry-environment p { margin: 8px 0 0; }
-.inquiry-environment code { overflow-wrap: anywhere; }
-.inquiry-section { margin-top: 28px; }
-.inquiry-section h2 { font-size: 1.1rem; margin-bottom: 8px; }
-.inquiry-section > p { color: #98aac2; font-size: .85rem; line-height: 1.6; }
 .inquiry-chain { display: block; margin-top: 5px; color: #98aac2; }
 .inquiry-page .history-table td { overflow-wrap: anywhere; }
-.inquiry-page .service-health { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; font-size: 1rem; overflow-wrap: anywhere; }
-.service-health::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
-.service-health-success { color: #6ee7b7; background: #123c31; }
-.service-health-warning { color: #fcd389; background: #493819; }
-.service-health-danger { color: #fca5a5; background: #491f2a; }
 .history-address { display: block; white-space: normal; overflow-wrap: anywhere; font-size: .72rem; color: #a9bdd7; margin: 4px 0; }
 .history-amount { white-space: nowrap; font-variant-numeric: tabular-nums; color: #7ce6bc; }
 .amount-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }

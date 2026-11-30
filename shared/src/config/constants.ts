@@ -3,14 +3,7 @@
 // Shared by the browser application and NestJS. Keep browser globals and secrets out.
 export const DEVNET_DOMAIN = 'api.tbcdev.org';
 export const DEVNET_API_BASE = `https://${DEVNET_DOMAIN}/api/tbc`;
-export const BITBUS_API_BASE = 'https://api.bitbus.net';
 export const HTLC_INSPECTION_BATCH_LIMIT = 25;
-
-export const BITBUS_API_URLS = {
-	health: `${BITBUS_API_BASE}/health`,
-	assets: (offset = 0, limit = 100) => `${BITBUS_API_BASE}/assets?offset=${offset}&limit=${limit}`,
-	tradingPairs: (offset = 0, limit = 100) => `${BITBUS_API_BASE}/trading-pairs?offset=${offset}&limit=${limit}`,
-};
 
 export const API_URLS = {
 	htlcSecretChallenge: '/__htlc/secret/challenge',

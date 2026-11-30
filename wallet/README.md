@@ -1,7 +1,7 @@
 # TBC Devnet Wallet App
 
 A React and TypeScript DApp for minting and transferring test fungible tokens
-through Turing Wallet, viewing UTXOs and transaction history, and querying BitBus.
+through Turing Wallet, viewing UTXOs and transaction history, and testing bridge workflows.
 
 ## Safety model
 
@@ -138,8 +138,8 @@ Tabs use a display width of four.
 - `/transaction?txid=<transaction-id>` filters and expands a linked transaction.
   HTLC lock, claim and refund links use this view. Transactions absent from the
   loaded wallet history are queried directly by TXID on Testnet.
-- `/bridge-lab` opens Bridge Lab: Overview shows BitBus data, Testnet Bridge connects both learning-bridge wallets, HTLC Testnet manages token locks, and My HTLC Requests lists locally saved token locks for the connected Testnet wallet.
-- `/inquiry` redirects to `/bridge-lab` for existing links.
+- `/bridge-lab` opens Bridge Lab: Transfer connects both learning-bridge wallets, Token locks manages HTLC Testnet locks, and My locks lists locally saved token locks for the connected Testnet wallet.
+- `/inquiry` redirects to the default Bridge tab for existing links.
 
 Navigation supports browser Back/Forward and direct page links. When deploying,
 configure the web server to serve `index.html` for these frontend routes so direct

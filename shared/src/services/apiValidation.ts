@@ -1,5 +1,5 @@
 import { ApiError } from './apiClient';
-import type { ApiObject, Asset, HistoryRecord, Token, TradingPair, TransactionData, Utxo } from '../types/api';
+import type { ApiObject, HistoryRecord, Token, TransactionData, Utxo } from '../types/api';
 
 export function isObject(value: unknown): value is ApiObject {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -47,23 +47,4 @@ export function parseHistory(value: unknown): HistoryRecord {
 	const transaction = parseTransaction(value);
 	if (typeof transaction.txid !== 'string') throw invalidResponse('History record is missing a TXID.');
 	return transaction as HistoryRecord;
-}
-
-export function parseAsset(value: unknown): Asset {
-	if (!isObject(value) || typeof value.id !== 'string' || !fieldsMatch(value, {
-		name: 'string', symbol: 'string', chain: 'string', decimals: 'amount',
-	})) throw invalidResponse('Unexpected BitBus asset response.');
-	return value as Asset;
-}
-
-export function parseTradingPair(value: unknown): TradingPair {
-	if (!isObject(value) || typeof value.id !== 'string' || !fieldsMatch(value, { is_active: 'boolean' })) {
-		throw invalidResponse('Unexpected BitBus trading pair response.');
-	}
-	return {
-		...value,
-		id: value.id,
-		base_asset: value.base_asset == null ? null : parseAsset(value.base_asset),
-		quote_asset: value.quote_asset == null ? null : parseAsset(value.quote_asset),
-	} as TradingPair;
 }
