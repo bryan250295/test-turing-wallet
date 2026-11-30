@@ -62,7 +62,7 @@ Estimate 100 USDC = 1 ETH
 Vifi
 DeFi
 SocialFi
-GameFi
+GameFi：[TBC 农场 Live](https://farmer.f1nd.fun/) · [玩法与数值设计](GameFi/farmer.md)
 编译器，UTXO compiler
 Contract
 Hyperliquid

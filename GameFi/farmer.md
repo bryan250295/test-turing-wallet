@@ -1,4 +1,10 @@
-# 玩法与数值设计
+# TBC 农场（GameFi）玩法与数值设计
+
+## 项目入口
+
+- 游戏名称：TBC 农场
+- Live 游戏：[https://farmer.f1nd.fun/](https://farmer.f1nd.fun/)
+- 状态：已上线（2026-11-30 验证可访问）
 
 所有数值都在 `packages/game-core/src/data/`，改完运行 `pnpm test`（含数值校验）和 `pnpm econ`（经济模拟）。
 
