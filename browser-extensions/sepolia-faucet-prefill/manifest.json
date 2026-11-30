@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "LearningMaterials Sepolia Faucet Prefill",
+  "version": "1.0.0",
+  "description": "Prefills the Google Sepolia Faucet address supplied by the local reminder. It never submits a claim.",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://cloud.google.com/application/web3/faucet/ethereum/sepolia*"
+      ],
+      "js": [
+        "prefill.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

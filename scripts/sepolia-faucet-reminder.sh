@@ -3,11 +3,38 @@
 set -u
 
 FAUCET_URL="https://cloud.google.com/application/web3/faucet/ethereum/sepolia"
-WALLET_ADDRESS="0x8221fae04189F1f2f50268495ED95d1a9b220432"
+PROJECT_ENV_FILE="${SEPOLIA_FAUCET_ENV_FILE:-/Applications/XAMPP/xamppfiles/htdocs/LearningMaterials/.env}"
 CLAIM_INTERVAL_SECONDS="${SEPOLIA_FAUCET_INTERVAL_SECONDS:-86400}"
 STATE_DIRECTORY="${SEPOLIA_FAUCET_STATE_DIRECTORY:-${HOME}/Library/Application Support/LearningMaterials}"
 STATE_FILE="${STATE_DIRECTORY}/sepolia-faucet-reminder.last-opened"
 LOCK_DIRECTORY="${STATE_DIRECTORY}/sepolia-faucet-reminder.lock"
+
+read_env_value() {
+	local requested_key="$1" key value
+	while IFS='=' read -r key value; do
+		key="${key#${key%%[![:space:]]*}}"
+		key="${key%${key##*[![:space:]]}}"
+		[[ "${key}" == "${requested_key}" ]] || continue
+		value="${value#${value%%[![:space:]]*}}"
+		value="${value%${value##*[![:space:]]}}"
+		if [[ "${value}" == \"*\" && "${value}" == *\" ]]; then value="${value:1:${#value}-2}"; fi
+		if [[ "${value}" == \'*\' && "${value}" == *\' ]]; then value="${value:1:${#value}-2}"; fi
+		printf '%s' "${value}"
+		return 0
+	done < "${PROJECT_ENV_FILE}"
+	return 1
+}
+
+if [[ ! -r "${PROJECT_ENV_FILE}" ]]; then
+	logger -t learning-materials-sepolia-faucet "Project .env is unavailable; reminder skipped."
+	exit 0
+fi
+WALLET_ADDRESS="$(read_env_value METAMASK_TESTER_ADDRESS || true)"
+if ! [[ "${WALLET_ADDRESS}" =~ ^0x[0-9a-fA-F]{40}$ ]]; then
+	logger -t learning-materials-sepolia-faucet "METAMASK_TESTER_ADDRESS is missing or invalid; reminder skipped."
+	exit 0
+fi
+OPEN_URL="${FAUCET_URL}?learningMaterialsWallet=${WALLET_ADDRESS}"
 
 if ! [[ "${CLAIM_INTERVAL_SECONDS}" =~ ^[1-9][0-9]*$ ]]; then
 	logger -t learning-materials-sepolia-faucet "Invalid SEPOLIA_FAUCET_INTERVAL_SECONDS; reminder skipped."
@@ -43,7 +70,7 @@ if [[ "${SEPOLIA_FAUCET_SKIP_CONNECTIVITY_CHECK:-0}" != "1" ]] && \
 fi
 
 if [[ "${SEPOLIA_FAUCET_DRY_RUN:-0}" == "1" ]]; then
-	printf 'Due: %s\nAddress: %s\n' "${FAUCET_URL}" "${WALLET_ADDRESS}"
+	printf 'Due: %s\nAddress: %s\n' "${OPEN_URL}" "${WALLET_ADDRESS}"
 	exit 0
 fi
 
@@ -51,7 +78,7 @@ if ! printf '%s' "${WALLET_ADDRESS}" | /usr/bin/pbcopy; then
 	logger -t learning-materials-sepolia-faucet "Could not copy the wallet address; reminder timestamp was not advanced."
 	exit 0
 fi
-if ! /usr/bin/open "${FAUCET_URL}"; then
+if ! /usr/bin/open "${OPEN_URL}"; then
 	logger -t learning-materials-sepolia-faucet "Could not open Google Sepolia Faucet; reminder timestamp was not advanced."
 	exit 0
 fi
