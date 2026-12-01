@@ -225,7 +225,7 @@
     <div class="metrics">
       <div class="metric"><strong>16</strong><span>本周 Git commits</span></div>
       <div class="metric"><strong>170</strong><span>涉及的唯一文件</span></div>
-      <div class="metric"><strong>26/26</strong><span>重点自动测试通过</span></div>
+      <div class="metric"><strong>37/37</strong><span>重点自动测试通过</span></div>
       <div class="metric"><strong>5</strong><span>实时市场 WebSocket feeds</span></div>
     </div>
 
@@ -233,7 +233,7 @@
     <div class="grid-2">
       <article class="card"><span class="num">1</span><h3>Bridge 往返流程完整化</h3><p class="muted">完成 TT → wTT → burn → TT release；Return 页面与历史列表显示明确的 5 个阶段，并保留确认数、交易与 payout 证据。</p></article>
       <article class="card"><span class="num">2</span><h3>后台自动化与韧性</h3><p class="muted">自动 minter、2-of-2 Admin signer、后台 observer、身份隔离 WebSocket、有限次数恢复与一次性 session reconnect 已接入。</p></article>
-      <article class="card"><span class="num">3</span><h3>Market / Oracle 学习聚合器</h3><p class="muted">Backend 同时接收 Hyperliquid、LBank、MEXC 与 Kraken 实时行情，执行 50/40/10 计算，再通过自己的 WebSocket 更新前端。</p></article>
+      <article class="card"><span class="num">3</span><h3>Market / Oracle 学习聚合器</h3><p class="muted">Backend 接收 5 路实时行情，先执行 Source Quality Gate v1，再做 50/40/10 计算并通过自己的 WebSocket 更新前端。</p></article>
       <article class="card"><span class="num">4</span><h3>TuringUSD 与 Oracle 深度学习</h3><p class="muted">通过 live 借贷实测理解抵押率、利息、还款、提款及清算；并对比 Chainlink、Pyth、RedStone 等主流 Oracle 架构。</p></article>
     </div>
 
@@ -315,8 +315,8 @@
 
   <section class="page" id="page-5">
     <p class="eyebrow">Completed Work · Market / Oracle</p>
-    <h2>已完成：Backend Oracle Aggregator 学习版</h2>
-    <div class="callout green"><strong>实际架构：</strong>交易所 WebSocket → Backend Aggregator → 我们的 WebSocket → Frontend。前端不直接连接多个交易所，统一由 backend 管理来源、重连、fallback 与计算。</div>
+    <h2>已完成：Backend Oracle Aggregator + Quality Gate v1</h2>
+    <div class="callout green"><strong>实际架构：</strong>交易所 WebSocket → Backend Aggregator → Source Quality Gate → 我们的 WebSocket → Frontend。前端不直接连接交易所，backend 统一管理来源、重连、fallback、接受／拒绝与计算。</div>
 
     <div class="grid-3" style="margin-bottom:4mm">
       <article class="card panel"><h3>3 个 TBC 来源</h3><p class="muted small">Hyperliquid 50% · LBank 40% · MEXC 10%</p></article>
@@ -333,10 +333,10 @@
     </div>
 
     <div class="grid-2">
-      <article class="card"><h3>数据质量与 freshness</h3><ul class="small muted">
-        <li>拒绝非正数、crossed bid/ask、错误来源身份与不合理时间戳。</li>
-        <li>来源超过 90 秒会 stale；strict composite 要求所有必要来源健康。</li>
-        <li>partial source 只能形成重新归一化的 indicative estimate。</li>
+      <article class="card"><h3>Source Quality Gate v1</h3><ul class="small muted">
+        <li>量化 age、receipt lag、TBC time skew、spread、median deviation 与 stablecoin parity risk。</li>
+        <li>拒绝来源仍显示 raw quote 与原因，但不会进入 composite；strict 会 fail closed。</li>
+        <li>partial source 只能形成重新归一化、明确标示的 indicative estimate。</li>
       </ul></article>
       <article class="card"><h3>连接与 fallback</h3><ul class="small muted">
         <li>WebSocket 采用 1s / 3s / 10s 有限重试，避免无限 reconnect。</li>
@@ -347,7 +347,7 @@
 
     <p class="section-label" style="margin-top:4mm">Frontend learning page</p>
     <div class="work-list"><div class="label">/market</div><div class="content">
-      <p>显示 1 TBC 的实时参考市值、每个来源的 bid / ask、更新时间与连接状态。Step 1 已自动连接 live source，市场价格 input 为 read-only，只有 Example wallet TBC 数量可由用户修改。</p>
+      <p>显示 1 TBC 实时参考市值、每个来源的 bid / ask、更新时间、连接状态、Accepted / Rejected、质量指标与原因。Step 1 自动连接已接受的 live source；市场 input 为 read-only，只有 Example wallet TBC 数量可修改。</p>
     </div></div>
 
     <div class="callout amber small"><strong>当前定位：</strong>这是未签名、单 backend、内存式的 learning/reference aggregator；没有 Oracle signer、quorum、不可变 round history 或 on-chain verifier，因此不能用于真实借贷和清算。</div>
@@ -426,11 +426,11 @@
     <table>
       <thead><tr><th style="width:29%">检查项目</th><th style="width:17%">结果</th><th>覆盖范围 / 说明</th></tr></thead>
       <tbody>
-        <tr><td>Market / Oracle tests</td><td class="status-pass">19 / 19 通过</td><td>Feed lifecycle、bounded retry、Hyperliquid/Kraken/LBank/MEXC parser、时间戳、crossed book、50/40/10 聚合、stale 与 WS/REST race。</td></tr>
+        <tr><td>Market / Oracle tests</td><td class="status-pass">30 / 30 通过</td><td>Feed lifecycle、bounded retry、4 个 venue parser、边界值、stale/future/lag/skew、wide spread、median outlier、parity risk、50/40/10 聚合与乱序覆盖保护。</td></tr>
         <tr><td>Bridge focused safety tests</td><td class="status-pass">7 / 7 通过</td><td>身份隔离进度、普通与 EIP-7702 burn、错误 signer、额外 execution 拒绝、精确 TBC payout 与篡改收款人拒绝。</td></tr>
         <tr><td>Backend TypeScript</td><td class="status-pass">通过</td><td><code>npm run typecheck</code>，无 type error。</td></tr>
         <tr><td>Wallet TypeScript</td><td class="status-pass">通过</td><td><code>npm run typecheck</code>，无 type error。</td></tr>
-        <tr><td>Wallet production build</td><td class="status-pass">通过</td><td>Vite 转换 547 modules，约 8.44 秒完成；React Router 的 module-level directive 有非阻断 warning。</td></tr>
+        <tr><td>Wallet production build</td><td class="status-pass">通过</td><td>Vite 转换 547 modules，约 2.63 秒完成；React Router 的 module-level directive 有非阻断 warning。</td></tr>
         <tr><td>Faucet helper static checks</td><td class="status-pass">通过</td><td>Shell syntax、extension JavaScript syntax 与 manifest JSON 均可解析；这不等于 faucet claim 功能已自动化。</td></tr>
       </tbody>
     </table>
@@ -441,7 +441,7 @@
         <li>Bridge-out、自动 mint、burn fee funding、burn confirmations 与 TBC release 状态。</li>
         <li>Reconciliation 可显示 Return 1/5–5/5 与具体等待阶段。</li>
         <li>用 2 TBC 成功借出 1.5546 TUSD，并观察 repay / withdraw / close 限制。</li>
-        <li>Market 页面可接收 backend WebSocket 的实时来源更新。</li>
+        <li>Market 页面实测 5 个来源 Accepted、Quality passed；来源卡显示质量指标，Step 1 只读值与 composite 同步。</li>
       </ul></article>
       <article class="card"><h3>本次未覆盖</h3><ul class="small muted">
         <li>完整无人值守 live testnet E2E 与故障注入。</li>
@@ -451,7 +451,7 @@
       </ul></article>
     </div>
 
-    <div class="callout amber small"><strong>测试解释：</strong>第一次在受限 sandbox 跑 Market tests 时，4 个本地 mock server 因 <code>listen EPERM 127.0.0.1</code> 失败；允许 localhost listener 后 19/19 全部通过，因此确认是测试环境限制，不是产品逻辑失败。</div>
+    <div class="callout amber small"><strong>测试解释：</strong>受限 sandbox 中 4 个本地 mock server 因 <code>listen EPERM 127.0.0.1</code> 失败；允许 localhost listener 后 30/30 全部通过，因此确认是测试环境限制，不是产品逻辑失败。</div>
     <div class="page-footer">Verification evidence · Re-run on 1 Dec 2026</div><div class="page-number">08</div>
   </section>
 
@@ -496,7 +496,7 @@
     <table>
       <thead><tr><th style="width:24%">能力</th><th style="width:18%">当前状态</th><th>准确说明</th></tr></thead>
       <tbody>
-        <tr><td>Market 实时报价</td><td class="status-pass">可学习 / 可展示</td><td>5 个 WebSocket feed、固定公式、freshness 与受控 fallback 已实现。</td></tr>
+        <tr><td>Market 实时报价</td><td class="status-pass">可学习 / 可展示</td><td>5 个 WebSocket feed、固定公式、受控 fallback 与可解释 Source Quality Gate v1 已实现。</td></tr>
         <tr><td>生产级 Oracle</td><td class="status-stop">尚未达到</td><td>缺 signer quorum、签名 snapshot、round history、evidence、治理与 on-chain verifier。</td></tr>
         <tr><td>Bridge testnet round trip</td><td class="status-pass">核心路径可用</td><td>自动 minter、burn-return、确认追踪与 payout 已实现并有 focused tests。</td></tr>
         <tr><td>生产级 signer custody</td><td class="status-watch">需强化</td><td>两个 signer 仍在同一 backend trust boundary；不是独立 operator quorum。</td></tr>
@@ -508,14 +508,14 @@
     <p class="section-label">Priority risks</p>
     <div class="risk-grid">
       <article class="risk high"><small>High · Authenticity</small><h3>实时不等于可信</h3><p>WebSocket 只保证更快收到数据；若 backend 或 source 被攻击，前端无法用密码学独立验证。</p></article>
-      <article class="risk high"><small>High · Financial safety</small><h3>不能直接接借贷 / 清算</h3><p>当前没有 spread、depth、recent trades、deviation、stablecoin depeg 与 quorum gates。</p></article>
+      <article class="risk high"><small>High · Financial safety</small><h3>仍不能直接接借贷 / 清算</h3><p>v1 已有 spread、时间、deviation 与 parity gate；仍缺 depth、recent trades、volume、阈值校准、signer quorum 与 consumer breaker。</p></article>
       <article class="risk"><small>Medium · Auditability</small><h3>缺不可变 round history</h3><p>当前 snapshot 主要在内存中；无法重放“某一时刻为什么得到这个价格”。</p></article>
       <article class="risk"><small>Medium · Liquidity</small><h3>TUSD 还款来源不清晰</h3><p>利息让 repay-all 需要额外 TUSD，但目前未确认可获得额外 TUSD 的公开、可持续渠道。</p></article>
       <article class="risk"><small>Medium · Test coverage</small><h3>自动化仍需补齐</h3><p>缺浏览器 E2E、真实交易所断线/乱序故障注入、session 与 faucet functional tests。</p></article>
       <article class="risk"><small>Medium · Operations</small><h3>Signer 与 feed 运维</h3><p>需独立密钥托管、rotation、alert、rate limit、source outage playbook 与 observability。</p></article>
     </div>
 
-    <div class="callout red small"><strong>Go / No-Go：</strong>当前适合 testnet 学习、UI 展示与公式验证；在完成签名、质量门、持久历史、on-chain verifier 与独立安全审计前，不应成为生产借贷或清算的唯一价格来源。</div>
+    <div class="callout red small"><strong>Go / No-Go：</strong>当前适合 testnet 学习、UI 展示与 gate 行为验证；在完成生产校准、深度／成交证据、签名、持久历史、on-chain verifier 与独立安全审计前，不应成为生产借贷或清算的唯一价格来源。</div>
     <div class="page-footer">Risk register &amp; readiness boundary</div><div class="page-number">10</div>
   </section>
 
@@ -524,7 +524,7 @@
     <h2>建议下一阶段路线</h2>
 
     <ol class="next-list">
-      <li><div><strong>加入生产级 quality gate</strong><br/><span class="muted small">Spread、depth、recent trades、跨来源 deviation、USDC/USDT depeg 与稳定恢复窗口；不合格就 fail closed。</span></div></li>
+      <li><div><strong>校准并扩展 Source Quality Gate</strong><br/><span class="muted small">v1 已实现 age、lag、skew、spread、deviation 与 parity risk；下一步加入 depth、recent trades、volume、历史 percentile 与稳定恢复窗口。</span></div></li>
       <li><div><strong>建立不可变 Oracle round</strong><br/><span class="muted small">保存 pair、roundId、source evidence、observedAt / issuedAt / expiresAt、公式版本与配置版本，支持历史查询与重放。</span></div></li>
       <li><div><strong>定义 canonical signed report</strong><br/><span class="muted small">固定编码、network/deployment binding、keyId、signature、key rotation 与公开 test vectors。</span></div></li>
       <li><div><strong>从单 backend signer 升级到 quorum</strong><br/><span class="muted small">使用 3–5 个独立 operator、threshold / multisig、KMS/HSM 与可观察的签名健康状态。</span></div></li>
@@ -544,7 +544,7 @@
 
     <div class="decision-box">
       <h3>本周总结</h3>
-      <p>已完成可运行的 testnet Bridge round-trip 与实时 Market 学习系统，并用自动测试和 live 操作验证核心逻辑。更重要的是，已经把“能显示价格”与“可用于金融安全决策的 Oracle”清楚分开，为下一阶段的签名、审计、质量门与生态集成建立了明确路线。</p>
+      <p>已完成可运行的 testnet Bridge round-trip、实时 Market 学习系统与可解释 Source Quality Gate v1，并用自动测试和 live 操作验证核心逻辑。更重要的是，已经把“能显示价格”“能拒绝明显坏输入”与“可用于金融安全决策的 Oracle”三层能力清楚分开。</p>
     </div>
 
     <p class="tiny muted" style="margin-top:5mm">Method note：本报告依据 25 Nov–1 Dec 的 Git 记录、当前源代码、重新执行的 focused tests/typechecks/build，以及 live 产品手动测试记录整理。未包含 private keys、password、session token 或其他 secrets。自 1 Dec 2026 起，仓库规则与 <code>weekly-progress-pdf</code> Skill 共同维护本报告；后续学习、开发、测试与验证会持续同步更新 HTML 与 PDF。</p>
@@ -552,23 +552,23 @@
   </section>
 
   <section class="page" id="page-12">
-    <p class="eyebrow">Planned Learning Roadmap · Oracle</p>
+    <p class="eyebrow">Learning Roadmap · Oracle · Updated</p>
     <h2>下一步该学什么：从“有价格”到“价格可安全使用”</h2>
 
-    <div class="callout amber small">
-      <strong>状态：Planned / unverified。</strong>
-      这条路线回答三个问题：价格是否合理、报告为什么可信、系统出错时是否安全。只有产生可重放实验、测试或审查证据后，才能标记为已掌握或可用于金融决策。
+    <div class="callout green small">
+      <strong>P0 进度：Source Quality Gate v1 已实现并经自动测试／live inspection 验证。</strong>
+      目前能拒绝明显 stale、future、lag、skew、wide spread、单源离群与 parity risk；但阈值仍是未校准的 learning policy，depth、recent trades 与 production trust chain 仍属计划。
     </div>
 
     <div class="flow-row">
-      <div class="flow-step future"><strong>1 · Market truth</strong><span>资产身份、单位、bid/ask、depth、trade 与流动性</span></div><div class="arrow">→</div>
-      <div class="flow-step future"><strong>2 · Robust aggregate</strong><span>异常值、stale、depeg、confidence 与 fail closed</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>1 · Market truth · 部分完成</strong><span>bid/ask、时间与单位已检查；depth/trade/身份仍缺</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>2 · Robust aggregate · v1</strong><span>stale、spread、median outlier、parity 与 fail closed</span></div><div class="arrow">→</div>
       <div class="flow-step future"><strong>3 · Signed report</strong><span>canonical bytes、domain、quorum、rotation 与 replay</span></div><div class="arrow">→</div>
       <div class="flow-step future"><strong>4 · Safe consumption</strong><span>链上 verifier、consumer guard、监控、治理与应急</span></div>
     </div>
 
     <p class="section-label">Learning tracks and completion evidence</p>
-    <table class="compact">
+    <table class="compact" style="margin-bottom:3mm">
       <thead><tr><th style="width:8%">优先级</th><th style="width:24%">学习模块</th><th style="width:34%">需要回答的问题</th><th>完成证据</th></tr></thead>
       <tbody>
         <tr><td><strong>P0</strong></td><td>资产身份与单位</td><td>pair、chain、contract、decimals、quote currency 和倒数换算是否一致？</td><td>Source registry + 转换单元测试</td></tr>
@@ -582,10 +582,10 @@
 
     <div class="grid-2">
       <article class="card"><h3>推荐的下一个学习 Sprint</h3><ul class="small muted">
-        <li>记录一组真实 multi-source snapshots 和 exchange timestamps。</li>
-        <li>计算 <code>spreadBps</code>、<code>sourceAgeMs</code>、<code>observationSkewMs</code> 和 <code>deviationFromMedianBps</code>。</li>
-        <li>比较 weighted mean / median / weighted median / TWAP。</li>
-        <li>注入 stale、outlier、crossed book、depeg 和 source outage。</li>
+        <li>持久化真实 multi-source snapshots 与 exchange timestamps。</li>
+        <li>用 percentile / backtest 校准 v1 阈值，而不是沿用示例数字。</li>
+        <li>加入 depth、quoted size、recent trades、volume 与 executable slippage。</li>
+        <li>比较 weighted mean / median / weighted median / TWAP 的故障表现。</li>
       </ul></article>
       <article class="card"><h3>Production learning gate</h3><ul class="small muted">
         <li>能解释每个 source、单位、换算与为何接受/拒绝。</li>
@@ -595,13 +595,57 @@
       </ul></article>
     </div>
 
-    <div class="decision-box">
+    <div class="decision-box" style="margin-top:3mm;padding:3.5mm 4.5mm">
       <h3>先学数据质量，再学签名</h3>
       <p>WebSocket 只解决传输速度；签名只证明“谁发布了这份报告”，不能证明计算本身正确。先让聚合器识别坏市场、量化 confidence 并安全停止，再为合格结果加入签名、quorum 与链上验证。</p>
     </div>
 
-    <p class="tiny muted" style="margin-top:3mm">Evidence note：本页是学习路线与完成标准，不代表 production 能力已实现。研究依据包括 Chainlink Data Feeds、Pyth aggregation/best practices、RedStone architecture 与 API3 data feeds/OEV 官方文档（accessed 1 Dec 2026）。</p>
-    <div class="page-footer">Oracle learning roadmap · End</div><div class="page-number">12</div>
+    <p class="tiny muted" style="margin-top:1.5mm;font-size:7pt;line-height:1.25">Evidence note：P0 v1 的实现／测试证据见下一页；其余仍是学习路线，不代表 production 能力。研究依据包括 Chainlink Data Feeds、Pyth aggregation/best practices、RedStone architecture 与 API3 data feeds/OEV 官方文档（accessed 1 Dec 2026）。</p>
+    <div class="page-footer">Oracle learning roadmap</div><div class="page-number">12</div>
+  </section>
+
+  <section class="page" id="page-13">
+    <p class="eyebrow">Completed Sprint · Source Quality Gate v1</p>
+    <h2>从“实时价格”升级为“可解释的接受／拒绝”</h2>
+
+    <div class="callout green"><strong>Outcome：</strong>stream v2 现在保留每个 raw quote 供检查，同时用独立 quality decision 决定它能否进入 composite。任何必要来源被拒绝时，strict estimate fail closed；indicative estimate 只使用已接受来源并明确标示非 Oracle 价格。</div>
+
+    <div class="flow-row">
+      <div class="flow-step current"><strong>Raw top-of-book</strong><span>bid / ask / observedAt / receivedAt</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>Measure</strong><span>age、lag、skew、spread、median Δ、peg Δ</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>Decide</strong><span>Accepted / Rejected + structured reasons</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>Consume safely</strong><span>strict fail closed；raw evidence remains visible</span></div>
+    </div>
+
+    <p class="section-label">Learning-v1 policy（项目自定、尚未校准）</p>
+    <table class="compact">
+      <thead><tr><th>检查</th><th>当前边界</th><th>目的</th></tr></thead>
+      <tbody>
+        <tr><td>Source age / future</td><td>90s / +10s</td><td>拒绝过期或明显未来时间戳。</td></tr>
+        <tr><td>Receipt lag / TBC time skew</td><td>−10…+30s / 30s</td><td>识别延迟、乱序与时间不一致。</td></tr>
+        <tr><td>TBC / conversion spread</td><td>100 / 50 bps</td><td>拒绝过宽 top-of-book；不代表已检查深度。</td></tr>
+        <tr><td>Normalized TBC median Δ</td><td>300 bps</td><td>换算到 TBC/USDT 后排除单一明显离群来源。</td></tr>
+        <tr><td>Stablecoin parity risk</td><td>300 bps</td><td>应用层保守暂停；真实 depeg 可能是正确市场信息。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2">
+      <article class="card"><h3>Automated verification · 1 Dec</h3><ul class="small muted">
+        <li><strong>Market tests 30/30：</strong>含 exact boundary、wide spread、future/lag/skew、median outlier、parity risk 与 observation regression。</li>
+        <li>Backend / Wallet TypeScript 通过；Wallet production build 547 modules；<code>git diff --check</code> 通过。</li>
+      </ul></article>
+      <article class="card"><h3>Manual / live observation · 1 Dec</h3><ul class="small muted">
+        <li>本地 <code>/market</code> 显示 5 个来源 Accepted、Complete composite、Quality passed。</li>
+        <li>来源卡显示 quality metrics；Step 1 只读值与 backend 计算同步。</li>
+      </ul></article>
+    </div>
+
+    <div class="learning" style="margin-top:4mm"><div class="icon">✓</div><div><h3>Research finding</h3><p>Chainlink 与 Pyth 官方资料支持 freshness、时间顺序、异常监控、confidence／分歧、稳健聚合与 fail-safe 原则；它们没有提供适用于所有资产的通用阈值。当前数字必须用 TBC 的真实分布、流动性和风险政策校准。</p></div></div>
+
+    <div class="callout amber small"><strong>Current limitation：</strong>仍未检查 order-book depth、quoted size、recent trades、volume、executable slippage 或资产 contract identity；也没有 signed report、独立 quorum、不可变 rounds 与 on-chain verifier，因此仍不可用于真实借贷／清算。</div>
+
+    <p class="tiny muted">Direct sources：<a href="https://docs.chain.link/data-feeds/overview">Chainlink Data Feeds overview</a>、<a href="https://docs.chain.link/data-feeds/api-reference">API reference</a>；<a href="https://docs.pyth.network/pro/best-practices">Pyth Best Practices</a>、<a href="https://docs.pyth.network/pro/understanding-price-data">Understanding Price Data</a>、<a href="https://docs.pyth.network/pro/how-lazer-works">How Lazer Works</a>（accessed 1 Dec 2026）。</p>
+    <div class="page-footer">Source Quality Gate v1 · End</div><div class="page-number">13</div>
   </section>
 </body>
 </html>

@@ -17,5 +17,5 @@ test('market source catalog preserves the documented 50/40/10 composite', () => 
 	assert.deepEqual(marketWeights, [0.5, 0.4, 0.1]);
 	assert.equal(marketWeights.reduce<number>((total, weight) => total + weight, 0), 1);
 	assert.ok(MARKET_SOURCE_SPECS.filter((source) => source.role === 'conversion').every((source) => source.weight === null));
-	assert.equal(MARKET_STREAM_VERSION, 1);
+	assert.equal(MARKET_STREAM_VERSION, 2);
 });

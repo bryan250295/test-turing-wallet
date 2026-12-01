@@ -103,6 +103,74 @@ version live in `shared/src/config/market.ts`. Backend feeds and the frontend
 validator both derive their identities from that catalog, so a source change must
 not be copied into separate client and server constants.
 
+### Market stream v2: Source Quality Gate v1
+
+Stream version 2 adds a learning-only source quality gate between the cached
+top-of-book quotes and the composite calculation:
+
+```text
+Exchange WebSocket / REST fallback
+                 |
+                 v
+     Structural quote validation
+  (identity, positive bid/ask, not crossed)
+                 |
+                 v
+       Latest quote cache per source
+                 |
+                 v
+       Source Quality Gate v1
+  (time, spread, skew, parity, deviation)
+                 |
+                 v
+   Strict and indicative composites
+                 |
+                 v
+  Market stream v2 snapshot -> browser
+```
+
+The gate evaluates only information already supplied by the current adapters:
+bid, ask, midpoint, exchange observation time and backend receipt time. It
+calculates source age, observation-to-receipt lag, TBC-market observation skew,
+bid/ask spread in basis points, stablecoin parity deviation, and—when all three
+TBC markets are otherwise eligible—the normalized TBC/USDT deviation from their
+median. Hyperliquid TBC/USDC is normalized through Kraken USDC/USDT before this
+median check.
+
+The current boundaries are explicit examples for the learning lab:
+
+| Check | Learning-v1 boundary | Result when exceeded |
+| --- | ---: | --- |
+| Source age | 90 seconds | Source is unavailable |
+| Future timestamp tolerance | 10 seconds | Reject source |
+| Observation-to-receipt lag | -10 to +30 seconds | Reject source |
+| TBC-market observation skew from newest TBC source | 30 seconds | Reject lagging source |
+| TBC market bid/ask spread | 100 bps (1%) | Reject source |
+| Conversion bid/ask spread | 50 bps (0.5%) | Reject source |
+| Normalized TBC deviation from median | 300 bps (3%) | Reject source |
+| Stablecoin conversion deviation from parity | 300 bps (3%) | Reject source |
+
+A value exactly on a boundary passes; the rejection occurs only after the limit
+is exceeded. These thresholds are not exchange recommendations and have not been
+calibrated from production distributions, stress replays or lending risk policy.
+In particular, the parity rule is a learning circuit breaker: a real stablecoin
+depeg can be valid market information rather than a faulty feed.
+
+Every source remains visible in the v2 snapshot even when the gate rejects it.
+Its quote, transport state, measured quality metrics and structured rejection
+reasons remain available for inspection. Rejected sources do not participate in
+the composite. The strict 50/40/10 estimate is suspended if any required source
+does not pass. The separate indicative estimate uses only accepted TBC markets
+and renormalizes their remaining weights; it is diagnostic and is not an Oracle
+price.
+
+Quality Gate v1 still does **not** inspect order-book depth, quoted size, recent
+trades, volume or executable slippage. It also does not prove that an exchange
+symbol maps to the intended asset or contract, produce signed reports, establish
+an independent signer quorum, persist immutable rounds, or provide on-chain
+verification and replay protection. Consequently this stream remains unsuitable
+for borrowing, liquidation or any other value-moving decision.
+
 Each upstream WebSocket uses heartbeat checks, an initial-quote timeout and a
 90-second accepted-quote inactivity timeout. It reconnects after 1, 3 and 10
 seconds. After that bounded cycle the source enters REST fallback instead of

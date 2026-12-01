@@ -1,5 +1,6 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import {
+	MARKET_QUALITY_POLICY,
 	MARKET_SOURCE_SPECS,
 	marketCompositeWeight,
 	marketQuoteIdentity,
@@ -22,9 +23,9 @@ import {
 	type MarketTransport,
 } from './feeds/market-feed.types';
 import { MexcFeed } from './feeds/mexc.feed';
+import { assessMarketQuality, type MarketSourceQuality } from './market-quality';
 
 const FALLBACK_POLL_MS = 20_000;
-const SOURCE_STALE_MS = 90_000;
 const BROADCAST_COALESCE_MS = 500;
 const REQUEST_TIMEOUT_MS = 7_000;
 const REJECTION_LOG_INTERVAL_MS = 60_000;
@@ -36,7 +37,7 @@ interface StoredQuote extends MarketFeedQuote {
 	transport: ActiveTransport;
 }
 
-interface MarketSourceQuote {
+interface BaseMarketSourceQuote {
 	key: MarketSourceKey;
 	venue: MarketVenue;
 	pair: string;
@@ -53,6 +54,10 @@ interface MarketSourceQuote {
 	error: string | null;
 }
 
+interface MarketSourceQuote extends BaseMarketSourceQuote {
+	quality: MarketSourceQuality;
+}
+
 interface TbcMarketSnapshot {
 	mode: 'websocket-aggregator';
 	generatedAt: string;
@@ -60,6 +65,7 @@ interface TbcMarketSnapshot {
 	cacheSeconds: number;
 	fallbackPollSeconds: number;
 	sourceStaleSeconds: number;
+	qualityPolicy: typeof MARKET_QUALITY_POLICY;
 	strictEstimate: {
 		status: 'available' | 'suspended';
 		tbcUsdt: number | null;
@@ -204,7 +210,13 @@ export class MarketService implements OnModuleDestroy {
 
 	private storeQuote(quote: StoredQuote) {
 		const current = this.latest.get(quote.key);
-		if (current && Date.parse(current.receivedAt) > Date.parse(quote.receivedAt)) return;
+		if (current) {
+			const currentObserved = Date.parse(current.observedAt);
+			const nextObserved = Date.parse(quote.observedAt);
+			const currentReceived = Date.parse(current.receivedAt);
+			const nextReceived = Date.parse(quote.receivedAt);
+			if (currentObserved > nextObserved || currentObserved === nextObserved && currentReceived > nextReceived) return;
+		}
 		this.latest.set(quote.key, quote);
 	}
 
@@ -332,16 +344,16 @@ export class MarketService implements OnModuleDestroy {
 		const receivedAt = Date.parse(quote.receivedAt);
 		return Number.isFinite(observedAt) && Number.isFinite(receivedAt)
 			&& observedAt <= now + 60_000 && receivedAt <= now + 60_000
-			&& now - observedAt <= SOURCE_STALE_MS && now - receivedAt <= SOURCE_STALE_MS;
+			&& now - observedAt <= MARKET_QUALITY_POLICY.maxSourceAgeMs && now - receivedAt <= MARKET_QUALITY_POLICY.maxSourceAgeMs;
 	}
 
-	private publicSource(key: MarketSourceKey, now: number): MarketSourceQuote {
+	private publicSource(key: MarketSourceKey, now: number): BaseMarketSourceQuote {
 		const spec = marketSourceSpec(key);
 		const quote = this.latest.get(key);
 		const stream = this.feedStatuses.get(spec.feedId);
 		const fresh = quote ? this.isFresh(quote, now) : false;
 		const error = fresh ? null
-			: quote ? `Latest quote is older than ${SOURCE_STALE_MS / 1_000} seconds.`
+			: quote ? `Latest quote is older than ${MARKET_QUALITY_POLICY.maxSourceAgeMs / 1_000} seconds.`
 				: this.restErrors.get(key) ?? stream?.error ?? 'Waiting for the first usable market quote.';
 		return {
 			key: spec.key,
@@ -363,15 +375,21 @@ export class MarketService implements OnModuleDestroy {
 
 	private snapshot(): TbcMarketSnapshot {
 		const now = Date.now();
-		const sources = MARKET_SOURCE_SPECS.map((spec) => this.publicSource(spec.key, now));
+		const baseSources = MARKET_SOURCE_SPECS.map((spec) => this.publicSource(spec.key, now));
+		const qualityByKey = assessMarketQuality(baseSources, now);
+		const sources: MarketSourceQuote[] = baseSources.map((source) => ({
+			...source,
+			quality: qualityByKey.get(source.key)!,
+		}));
 		const byKey = new Map(MARKET_SOURCE_SPECS.map((spec, index) => [spec.key, sources[index]] as const));
 		const hyperliquid = byKey.get('hyperliquid-tbc-usdc')!;
 		const lbank = byKey.get('lbank-tbc-usdt')!;
 		const mexc = byKey.get('mexc-tbc-usdt')!;
 		const usdcUsdt = byKey.get('kraken-usdc-usdt')!;
 		const usdtUsd = byKey.get('kraken-usdt-usd')!;
-		const hyperliquidUsdt = hyperliquid.midpoint != null && usdcUsdt.midpoint != null ? hyperliquid.midpoint * usdcUsdt.midpoint : null;
-		const strictAvailable = sources.every((source) => source.status === 'available');
+		const usable = (source: MarketSourceQuote) => source.status === 'available' && source.quality.accepted && source.midpoint != null;
+		const hyperliquidUsdt = usable(hyperliquid) && usable(usdcUsdt) ? hyperliquid.midpoint! * usdcUsdt.midpoint! : null;
+		const strictAvailable = sources.every(usable);
 		const strictTbcUsdt = strictAvailable
 			? hyperliquidUsdt! * HYPERLIQUID_WEIGHT + lbank.midpoint! * LBANK_WEIGHT + mexc.midpoint! * MEXC_WEIGHT
 			: null;
@@ -379,8 +397,8 @@ export class MarketService implements OnModuleDestroy {
 
 		const weightedCandidates: Array<{ price: number | null; weight: number }> = [
 			{ price: hyperliquidUsdt, weight: HYPERLIQUID_WEIGHT },
-			{ price: lbank.midpoint, weight: LBANK_WEIGHT },
-			{ price: mexc.midpoint, weight: MEXC_WEIGHT },
+			{ price: usable(lbank) ? lbank.midpoint : null, weight: LBANK_WEIGHT },
+			{ price: usable(mexc) ? mexc.midpoint : null, weight: MEXC_WEIGHT },
 		];
 		const weightedMarkets = weightedCandidates.filter(
 			(entry): entry is { price: number; weight: number } => entry.price != null,
@@ -389,24 +407,28 @@ export class MarketService implements OnModuleDestroy {
 		const indicativeTbcUsdt = coverageWeight > 0
 			? weightedMarkets.reduce((total, entry) => total + entry.price * entry.weight, 0) / coverageWeight
 			: null;
-		const indicativeTbcUsd = indicativeTbcUsdt != null && usdtUsd.midpoint != null ? indicativeTbcUsdt * usdtUsd.midpoint : null;
-		const websocketSources = sources.filter((source) => source.status === 'available' && source.transport === 'websocket').length;
-		const restSources = sources.filter((source) => source.status === 'available' && source.transport === 'rest-fallback').length;
-		const unavailableNames = sources.filter((source) => source.status === 'unavailable').map((source) => `${source.venue} ${source.pair}`);
+		const indicativeTbcUsd = indicativeTbcUsdt != null && usable(usdtUsd) ? indicativeTbcUsdt * usdtUsd.midpoint! : null;
+		const websocketSources = sources.filter((source) => usable(source) && source.transport === 'websocket').length;
+		const restSources = sources.filter((source) => usable(source) && source.transport === 'rest-fallback').length;
+		const blockedNames = sources.filter((source) => !usable(source)).map((source) => {
+			const detail = source.quality.rejectionReasons.map((reason) => reason.message).join(' ');
+			return `${source.venue} ${source.pair}${detail ? ` (${detail})` : ''}`;
+		});
 
 		return {
 			mode: 'websocket-aggregator',
 			generatedAt: new Date(now).toISOString(),
 			cacheSeconds: FALLBACK_POLL_MS / 1_000,
 			fallbackPollSeconds: FALLBACK_POLL_MS / 1_000,
-			sourceStaleSeconds: SOURCE_STALE_MS / 1_000,
+			sourceStaleSeconds: MARKET_QUALITY_POLICY.maxSourceAgeMs / 1_000,
+			qualityPolicy: MARKET_QUALITY_POLICY,
 			strictEstimate: {
 				status: strictAvailable ? 'available' : 'suspended',
 				tbcUsdt: strictTbcUsdt,
 				tbcUsd: strictTbcUsd,
 				reason: strictAvailable
-					? `All required sources are usable (${websocketSources} WebSocket, ${restSources} REST fallback).`
-					: `The documented 50/40/10 composite is suspended while these sources are unavailable: ${unavailableNames.join(', ')}.`,
+					? `All required sources passed the learning quality gate (${websocketSources} WebSocket, ${restSources} REST fallback).`
+					: `The documented 50/40/10 composite is suspended by source quality: ${blockedNames.join(', ')}.`,
 			},
 			indicativeEstimate: {
 				tbcUsdt: indicativeTbcUsdt,
@@ -417,7 +439,7 @@ export class MarketService implements OnModuleDestroy {
 					: 'Renormalized from currently usable TBC markets only; use as an indicative market value, not an Oracle price.',
 			},
 			sources,
-			disclaimer: 'Learning-only public exchange bid/ask midpoint estimate. It is not a signed TBC Oracle report, exchange symbols do not independently prove asset identity, and it must not be used for borrowing or liquidation.',
+			disclaimer: 'Learning-only public exchange bid/ask midpoint estimate with uncalibrated example quality thresholds. Depth and recent trades are not evaluated. It is not a signed TBC Oracle report and must not be used for borrowing or liquidation.',
 		};
 	}
 

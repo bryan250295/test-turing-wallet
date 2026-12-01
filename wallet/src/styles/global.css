@@ -437,6 +437,7 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 .oracle-live-badge { display: inline-flex; padding: 7px 10px; border-radius: 999px; color: #9edcff; background: #193c55; font-size: .7rem; font-weight: 750; }
 .oracle-live-badge.complete { color: #83e8bf; background: #143c31; }
 .oracle-live-badge.partial { color: #ffd88d; background: #493819; }
+.oracle-live-badge.blocked { color: #ffb2be; background: #4a202a; }
 .oracle-live-summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr); align-items: stretch; gap: 16px; margin-top: 20px; }
 .oracle-live-summary > div { display: grid; gap: 7px; padding: 18px; border: 1px solid #294866; border-radius: 13px; background: #091727; }
 .oracle-live-summary span, .oracle-live-summary small { color: #91a9c4; font-size: .72rem; }
@@ -445,6 +446,7 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 .oracle-live-sources { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
 .oracle-live-sources article { min-width: 0; padding: 13px; border: 1px solid #2d4b62; border-radius: 11px; background: #0b1727; }
 .oracle-live-sources article.unavailable { border-color: #5e3942; background: #26171d; }
+.oracle-live-sources article.quality-rejected { border-color: #70404a; box-shadow: inset 0 0 0 1px rgba(244, 114, 132, .08); }
 .oracle-live-sources header { display: grid; gap: 3px; margin-bottom: 12px; }
 .oracle-live-sources header strong { font-size: .78rem; }
 .oracle-live-sources header span, .oracle-live-sources small { color: #89a0bb; font-size: .65rem; line-height: 1.45; overflow-wrap: anywhere; }
@@ -458,8 +460,12 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 .oracle-source-state-retrying, .oracle-source-state-connecting { color: #9edcff; border-color: #356989 !important; }
 .oracle-source-state-fallback { color: #ffd78a; border-color: #735929 !important; }
 .oracle-source-state-stopped { color: #efabb8; border-color: #70404a !important; }
+.oracle-source-quality-accepted { color: #84e7be; border-color: #286a56 !important; background: #113a30; }
+.oracle-source-quality-rejected { color: #ffb2be; border-color: #70404a !important; background: #3b2027; }
 .oracle-live-sources b { display: block; margin-bottom: 5px; color: #dce8f7; font-size: 1rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .oracle-live-sources .unavailable b { color: #f2a4b3; }
+.oracle-live-sources .oracle-source-quality-metrics { display: block; margin-top: 8px; color: #9db2ca; }
+.oracle-source-rejections { display: grid; gap: 4px; margin: 8px 0 0; padding: 8px 8px 8px 22px; border-radius: 8px; color: #ffc0ca; background: #351d24; font-size: .62rem; line-height: 1.4; }
 .oracle-live-sources .oracle-source-time { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid #24384d; color: #758ba4; }
 .oracle-live-sources .unavailable .oracle-source-time { border-top-color: #51313a; }
 .oracle-live-disclaimer { margin: 14px 0 0; color: #8299b4; font-size: .69rem; line-height: 1.5; }

@@ -1,4 +1,35 @@
-export const MARKET_STREAM_VERSION = 1 as const;
+export const MARKET_STREAM_VERSION = 2 as const;
+
+/**
+ * Learning-lab thresholds for the first source quality gate. These values are
+ * deliberately explicit and versioned, but they are not vendor-prescribed or
+ * calibrated for production borrowing/liquidation. Production limits must be
+ * derived per pair from recorded distributions, stress replays and risk policy.
+ */
+export const MARKET_QUALITY_POLICY = {
+	version: 'learning-v1',
+	maxSourceAgeMs: 90_000,
+	maxFutureSkewMs: 10_000,
+	maxReceiptLagMs: 30_000,
+	maxObservationSkewMs: 30_000,
+	maxTbcSpreadBps: 100,
+	maxConversionSpreadBps: 50,
+	maxTbcDeviationBps: 300,
+	maxStablecoinPegDeviationBps: 300,
+	evaluatesDepth: false,
+	evaluatesRecentTrades: false,
+} as const;
+
+export const MARKET_QUALITY_REJECTION_CODES = [
+	'unavailable',
+	'stale-source',
+	'future-timestamp',
+	'receipt-lag',
+	'observation-skew',
+	'wide-spread',
+	'tbc-deviation',
+	'stablecoin-depeg',
+] as const;
 
 export const MARKET_FEED_STATES = ['idle', 'connecting', 'live', 'retrying', 'fallback', 'stopped'] as const;
 export const MARKET_TRANSPORTS = ['websocket', 'rest-fallback', 'none'] as const;
@@ -11,6 +42,7 @@ export type MarketTransport = typeof MARKET_TRANSPORTS[number];
 export type MarketFeedId = typeof MARKET_FEED_IDS[number];
 export type MarketVenue = typeof MARKET_VENUES[number];
 export type MarketRole = typeof MARKET_ROLES[number];
+export type MarketQualityRejectionCode = typeof MARKET_QUALITY_REJECTION_CODES[number];
 
 interface MarketSourceShape {
 	key: string;
