@@ -457,7 +457,7 @@
 
   <section class="page" id="page-9">
     <p class="eyebrow">Supporting Work</p>
-    <h2>钱包、Faucet、GameFi 与代码整理</h2>
+    <h2>钱包、Faucet、GameFi、代码与报告自动化</h2>
 
     <div class="work-list"><div class="label">Wallet<br/>Session</div><div class="content">
       <ul><li>新增同一 Chrome session 的 unlock marker；关闭 Auto Lock 后，重新打开 popup / side panel 不应立即要求密码。</li><li>不保存 password 或 private key；Chrome 重启、extension reload、manual lock 或 logout 后仍会要求密码。</li></ul>
@@ -473,6 +473,10 @@
 
     <div class="work-list"><div class="label">Code<br/>Cleanup</div><div class="content">
       <ul><li>删除无法使用且不再需要的旧 BitBus Markets API、hooks、UI 与 types；导航中的 Market 现在指向新的 Oracle 学习页面。</li><li>把 Market source catalog、公式、transport 状态集中到 shared/backend，避免前端复制交易所连接逻辑。</li></ul>
+    </div></div>
+
+    <div class="work-list"><div class="label">Weekly<br/>Report</div><div class="content">
+      <ul><li>新增可重复使用的 <code>weekly-progress-pdf</code> Skill，并通过仓库 <code>AGENTS.md</code> 绑定 living-report 更新规则；源码与本地安装版本均通过 Codex 官方结构验证器。</li><li>后续完成学习、开发、测试或验证时，会综合更新 HTML/PDF，并区分自动测试、手动观察、研究发现、推论与未验证计划。</li><li>Skill 包含周期间安全 rollover、临时 PDF 验证后再替换，以及按需使用 diagram、flowchart、table 或证据截图的规则。</li></ul>
     </div></div>
 
     <p class="section-label">Ecosystem destination finding</p>
@@ -543,7 +547,7 @@
       <p>已完成可运行的 testnet Bridge round-trip 与实时 Market 学习系统，并用自动测试和 live 操作验证核心逻辑。更重要的是，已经把“能显示价格”与“可用于金融安全决策的 Oracle”清楚分开，为下一阶段的签名、审计、质量门与生态集成建立了明确路线。</p>
     </div>
 
-    <p class="tiny muted" style="margin-top:5mm">Method note：本报告依据 25 Nov–1 Dec 的 Git 记录、当前源代码、重新执行的 focused tests/typechecks/build，以及 live 产品手动测试记录整理。未包含 private keys、password、session token 或其他 secrets。</p>
+    <p class="tiny muted" style="margin-top:5mm">Method note：本报告依据 25 Nov–1 Dec 的 Git 记录、当前源代码、重新执行的 focused tests/typechecks/build，以及 live 产品手动测试记录整理。未包含 private keys、password、session token 或其他 secrets。自 1 Dec 2026 起，仓库规则与 <code>weekly-progress-pdf</code> Skill 共同维护本报告；后续学习、开发、测试与验证会持续同步更新 HTML 与 PDF。</p>
     <div class="page-footer">Weekly Project Progress Report · End</div><div class="page-number">11</div>
   </section>
 </body>

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Weekly Progress PDF"
+  short_description: "Maintain manager-ready weekly project reports"
+  default_prompt: "Use $weekly-progress-pdf to update this project’s weekly HTML and PDF report with the latest work and evidence."
+
+policy:
+  allow_implicit_invocation: true
