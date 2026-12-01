@@ -448,8 +448,20 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 .oracle-live-sources header { display: grid; gap: 3px; margin-bottom: 12px; }
 .oracle-live-sources header strong { font-size: .78rem; }
 .oracle-live-sources header span, .oracle-live-sources small { color: #89a0bb; font-size: .65rem; line-height: 1.45; overflow-wrap: anywhere; }
+.oracle-source-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 11px; }
+.oracle-source-badges > span { display: inline-flex; align-items: center; min-height: 22px; padding: 4px 7px; border: 1px solid transparent; border-radius: 999px; font-size: .58rem; font-weight: 800; line-height: 1.2; }
+.oracle-source-transport-websocket { color: #8ce8c1; border-color: #286a56 !important; background: #113a30; }
+.oracle-source-transport-rest-fallback { color: #ffd78a; border-color: #735929 !important; background: #423217; }
+.oracle-source-transport-none { color: #efabb8; border-color: #70404a !important; background: #3b2027; }
+.oracle-source-state { color: #a9bfd7; border-color: #38516b !important; background: #14263a; }
+.oracle-source-state-live { color: #84e7be; border-color: #286a56 !important; }
+.oracle-source-state-retrying, .oracle-source-state-connecting { color: #9edcff; border-color: #356989 !important; }
+.oracle-source-state-fallback { color: #ffd78a; border-color: #735929 !important; }
+.oracle-source-state-stopped { color: #efabb8; border-color: #70404a !important; }
 .oracle-live-sources b { display: block; margin-bottom: 5px; color: #dce8f7; font-size: 1rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .oracle-live-sources .unavailable b { color: #f2a4b3; }
+.oracle-live-sources .oracle-source-time { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid #24384d; color: #758ba4; }
+.oracle-live-sources .unavailable .oracle-source-time { border-top-color: #51313a; }
 .oracle-live-disclaimer { margin: 14px 0 0; color: #8299b4; font-size: .69rem; line-height: 1.5; }
 .oracle-learning-notice { border-color: #f5c76f; color: #f6deb0; background: #2b2417; }
 .oracle-learning-notice strong { color: #ffe4a3; }

@@ -1,30 +1,198 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+	MARKET_FEED_STATES,
+	MARKET_SOURCE_SPECS,
+	MARKET_STREAM_VERSION,
+	MARKET_TRANSPORTS,
+	marketCompositeWeight,
+	type MarketFeedState,
+	type MarketRole,
+	type MarketSourceKey,
+	type MarketTransport,
+	type MarketVenue,
+} from '../../../shared/src/config/market';
 import { backendData } from '../services/backendClient';
+import { openBoundedWebSocket, type BoundedSocketState } from '../utils/boundedWebSocket';
 
-const HYPERLIQUID_WEIGHT = 0.5;
-const LBANK_WEIGHT = 0.4;
-const MEXC_WEIGHT = 0.1;
+const HYPERLIQUID_WEIGHT = marketCompositeWeight('hyperliquid-tbc-usdc');
+const LBANK_WEIGHT = marketCompositeWeight('lbank-tbc-usdt');
+const MEXC_WEIGHT = marketCompositeWeight('mexc-tbc-usdt');
+const COMPOSITE_SOURCE_SPECS = MARKET_SOURCE_SPECS.filter((source) => source.weight != null);
+const EXAMPLE_MARKET_INPUTS = {
+	hyperliquidUsdc: '3.10',
+	usdcUsdt: '0.9998',
+	lbankUsdt: '3.08',
+	mexcUsdt: '3.12',
+	usdtUsd: '0.9995',
+	walletTbc: '2',
+	roundId: 'learning-round-1',
+};
+
+function weightPercent(weight: number) {
+	return `${(weight * 100).toFixed(4).replace(/\.?0+$/, '')}%`;
+}
+
+const COMPOSITE_FORMULA = `TBC/USDT = ${COMPOSITE_SOURCE_SPECS.map((source) => {
+	const conversion = source.pair.endsWith('/USDC') ? ' × USDC/USDT' : '';
+	return `(${source.venue}${conversion} × ${weightPercent(source.weight)})`;
+}).join(' + ')}`;
 
 interface LiveMarketSource {
-	venue: 'Hyperliquid' | 'LBank' | 'MEXC' | 'Kraken';
+	key: MarketSourceKey;
+	venue: MarketVenue;
 	pair: string;
-	role: 'tbc-market' | 'conversion';
+	role: MarketRole;
 	weight: number | null;
 	status: 'available' | 'unavailable';
+	transport: MarketTransport;
+	streamState: MarketFeedState;
 	bid: number | null;
 	ask: number | null;
 	midpoint: number | null;
 	observedAt: string | null;
+	receivedAt: string | null;
 	error: string | null;
 }
 
 interface LiveMarketSnapshot {
 	generatedAt: string;
-	cacheSeconds: number;
+	mode: 'websocket-aggregator';
+	fallbackPollSeconds: number;
+	sourceStaleSeconds: number;
 	strictEstimate: { status: 'available' | 'suspended'; tbcUsdt: number | null; tbcUsd: number | null; reason: string };
 	indicativeEstimate: { tbcUsdt: number | null; tbcUsd: number | null; coverageWeight: number; reason: string };
 	sources: LiveMarketSource[];
 	disclaimer: string;
+}
+
+function marketObject(value: unknown, message: string) {
+	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(message);
+	return value as Record<string, unknown>;
+}
+
+function marketText(value: unknown, message: string) {
+	if (typeof value !== 'string' || !value.trim()) throw new Error(message);
+	return value;
+}
+
+function marketPrice(value: unknown, message: string) {
+	if (value === null) return null;
+	if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) throw new Error(message);
+	return value;
+}
+
+function marketPositiveInteger(value: unknown, message: string) {
+	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) throw new Error(message);
+	return value;
+}
+
+function approximatelyEqual(left: number, right: number) {
+	return Math.abs(left - right) <= Math.max(1e-10, Math.max(Math.abs(left), Math.abs(right)) * 1e-8);
+}
+
+function parseLiveMarketSnapshot(value: unknown): LiveMarketSnapshot {
+	const snapshot = marketObject(value, 'Invalid live market snapshot.');
+	const generatedAt = marketText(snapshot.generatedAt, 'Invalid market generation time.');
+	if (!Number.isFinite(Date.parse(generatedAt))) throw new Error('Invalid market generation time.');
+	if (snapshot.mode !== 'websocket-aggregator') throw new Error('Invalid market delivery mode.');
+	const fallbackPollSeconds = marketPositiveInteger(snapshot.fallbackPollSeconds, 'Invalid market fallback interval.');
+	const sourceStaleSeconds = marketPositiveInteger(snapshot.sourceStaleSeconds, 'Invalid market source freshness interval.');
+	const strict = marketObject(snapshot.strictEstimate, 'Invalid strict market estimate.');
+	if (strict.status !== 'available' && strict.status !== 'suspended') throw new Error('Invalid strict market status.');
+	const indicative = marketObject(snapshot.indicativeEstimate, 'Invalid indicative market estimate.');
+	if (typeof indicative.coverageWeight !== 'number' || !Number.isFinite(indicative.coverageWeight) || indicative.coverageWeight < 0 || indicative.coverageWeight > 1) throw new Error('Invalid market coverage.');
+	if (!Array.isArray(snapshot.sources) || snapshot.sources.length !== MARKET_SOURCE_SPECS.length) throw new Error('Invalid market sources.');
+	const transports: ReadonlySet<string> = new Set(MARKET_TRANSPORTS);
+	const streamStates: ReadonlySet<string> = new Set(MARKET_FEED_STATES);
+	const sourceKeys = new Set<MarketSourceKey>();
+	const sources = snapshot.sources.map((value): LiveMarketSource => {
+		const source = marketObject(value, 'Invalid live market source.');
+		const key = marketText(source.key, 'Invalid market source key.');
+		const expected = MARKET_SOURCE_SPECS.find((spec) => spec.key === key);
+		if (!expected || sourceKeys.has(expected.key)) throw new Error('Unexpected or duplicate live market source.');
+		sourceKeys.add(expected.key);
+		if (source.venue !== expected.venue || source.role !== expected.role || (source.status !== 'available' && source.status !== 'unavailable')) throw new Error('Invalid live market source.');
+		if (!transports.has(String(source.transport)) || !streamStates.has(String(source.streamState))) throw new Error('Invalid live market source connection state.');
+		const pair = marketText(source.pair, 'Invalid market pair.');
+		if (pair !== expected.pair) throw new Error('Unexpected live market pair.');
+		const weight = source.weight === null ? null : marketPrice(source.weight, 'Invalid market source weight.');
+		if (weight !== expected.weight) throw new Error('Invalid market source weight.');
+		const observedAt = source.observedAt === null ? null : marketText(source.observedAt, 'Invalid market observation time.');
+		if (observedAt && !Number.isFinite(Date.parse(observedAt))) throw new Error('Invalid market observation time.');
+		const receivedAt = source.receivedAt === null ? null : marketText(source.receivedAt, 'Invalid market receipt time.');
+		if (receivedAt && !Number.isFinite(Date.parse(receivedAt))) throw new Error('Invalid market receipt time.');
+		const error = source.error === null ? null : marketText(source.error, 'Invalid market source error.');
+		const bid = marketPrice(source.bid, 'Invalid market bid.');
+		const ask = marketPrice(source.ask, 'Invalid market ask.');
+		const midpoint = marketPrice(source.midpoint, 'Invalid market midpoint.');
+		if (source.status === 'available') {
+			if (source.transport === 'none' || bid == null || ask == null || midpoint == null || observedAt == null || receivedAt == null || error != null) throw new Error('Inconsistent available market source.');
+			if (ask < bid || !approximatelyEqual(midpoint, (bid + ask) / 2)) throw new Error('Invalid live market order book.');
+		} else if (bid != null || ask != null || midpoint != null || error == null) {
+			throw new Error('Inconsistent unavailable market source.');
+		}
+		return {
+			key: expected.key, venue: expected.venue, pair,
+			role: expected.role, weight, status: source.status,
+			transport: source.transport as LiveMarketSource['transport'], streamState: source.streamState as LiveMarketSource['streamState'],
+			bid, ask, midpoint, observedAt, receivedAt, error,
+		};
+	});
+	const strictTbcUsdt = marketPrice(strict.tbcUsdt, 'Invalid strict TBC/USDT estimate.');
+	const strictTbcUsd = marketPrice(strict.tbcUsd, 'Invalid strict TBC/USD estimate.');
+	const indicativeTbcUsdt = marketPrice(indicative.tbcUsdt, 'Invalid indicative TBC/USDT estimate.');
+	const indicativeTbcUsd = marketPrice(indicative.tbcUsd, 'Invalid indicative TBC/USD estimate.');
+	const bySource = new Map(sources.map((source) => [source.key, source]));
+	const hyperliquid = bySource.get('hyperliquid-tbc-usdc')!;
+	const lbank = bySource.get('lbank-tbc-usdt')!;
+	const mexc = bySource.get('mexc-tbc-usdt')!;
+	const usdcUsdt = bySource.get('kraken-usdc-usdt')!;
+	const usdtUsd = bySource.get('kraken-usdt-usd')!;
+	const weightedCandidates: Array<{ price: number | null; weight: number }> = [
+		{ price: hyperliquid.midpoint != null && usdcUsdt.midpoint != null ? hyperliquid.midpoint * usdcUsdt.midpoint : null, weight: HYPERLIQUID_WEIGHT },
+		{ price: lbank.midpoint, weight: LBANK_WEIGHT },
+		{ price: mexc.midpoint, weight: MEXC_WEIGHT },
+	];
+	const weightedMarkets = weightedCandidates.filter((entry): entry is { price: number; weight: number } => entry.price != null);
+	const expectedCoverage = weightedMarkets.reduce((total, entry) => total + entry.weight, 0);
+	const expectedIndicativeUsdt = expectedCoverage > 0
+		? weightedMarkets.reduce((total, entry) => total + entry.price * entry.weight, 0) / expectedCoverage
+		: null;
+	const expectedIndicativeUsd = expectedIndicativeUsdt != null && usdtUsd.midpoint != null ? expectedIndicativeUsdt * usdtUsd.midpoint : null;
+	if (!approximatelyEqual(indicative.coverageWeight, expectedCoverage)
+		|| (expectedIndicativeUsdt == null ? indicativeTbcUsdt != null : indicativeTbcUsdt == null || !approximatelyEqual(indicativeTbcUsdt, expectedIndicativeUsdt))
+		|| (expectedIndicativeUsd == null ? indicativeTbcUsd != null : indicativeTbcUsd == null || !approximatelyEqual(indicativeTbcUsd, expectedIndicativeUsd))) {
+		throw new Error('Inconsistent indicative market estimate.');
+	}
+	const allSourcesAvailable = sources.every((source) => source.status === 'available');
+	if (strict.status === 'available') {
+		if (!allSourcesAvailable || strictTbcUsdt == null || strictTbcUsd == null || expectedIndicativeUsdt == null || expectedIndicativeUsd == null
+			|| !approximatelyEqual(strictTbcUsdt, expectedIndicativeUsdt) || !approximatelyEqual(strictTbcUsd, expectedIndicativeUsd)) {
+			throw new Error('Inconsistent strict market estimate.');
+		}
+	} else if (allSourcesAvailable || strictTbcUsdt != null || strictTbcUsd != null) {
+		throw new Error('Inconsistent suspended market estimate.');
+	}
+	return {
+		generatedAt, mode: snapshot.mode, fallbackPollSeconds, sourceStaleSeconds,
+		strictEstimate: {
+			status: strict.status, tbcUsdt: strictTbcUsdt,
+			tbcUsd: strictTbcUsd, reason: marketText(strict.reason, 'Invalid strict estimate reason.'),
+		},
+		indicativeEstimate: {
+			tbcUsdt: indicativeTbcUsdt,
+			tbcUsd: indicativeTbcUsd, coverageWeight: indicative.coverageWeight,
+			reason: marketText(indicative.reason, 'Invalid indicative estimate reason.'),
+		},
+		sources, disclaimer: marketText(snapshot.disclaimer, 'Invalid market disclaimer.'),
+	};
+}
+
+function parseLiveMarketMessage(data: string) {
+	const message = marketObject(JSON.parse(data), 'Invalid live market message.');
+	if (message.type !== 'market-snapshot') throw new Error('Unexpected live market message.');
+	if (message.version !== MARKET_STREAM_VERSION) throw new Error('Unsupported live market message version.');
+	return parseLiveMarketSnapshot(message.data);
 }
 
 function localDateTimeValue(date: Date) {
@@ -51,6 +219,15 @@ function timestamp(value: string) {
 	return Number.isFinite(parsed) ? parsed : null;
 }
 
+function isoDate(value: string) {
+	const parsed = timestamp(value);
+	return parsed == null ? null : new Date(parsed).toISOString();
+}
+
+function validRoundId(value: string) {
+	return /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(value.trim());
+}
+
 function decimal(value: number | null, digits = 8) {
 	return value == null ? '—' : value.toFixed(digits).replace(/\.?0+$/, '');
 }
@@ -60,32 +237,67 @@ function displayTime(value: string | null | undefined) {
 	return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' }).format(new Date(value));
 }
 
+function sourceTransportLabel(transport: LiveMarketSource['transport']) {
+	if (transport === 'websocket') return 'Exchange WebSocket';
+	if (transport === 'rest-fallback') return 'REST fallback';
+	return 'No quote transport';
+}
+
+function sourceStateLabel(state: LiveMarketSource['streamState']) {
+	if (state === 'live') return 'Live';
+	if (state === 'retrying') return 'Retrying';
+	if (state === 'fallback') return 'Fallback active';
+	if (state === 'connecting') return 'Connecting';
+	if (state === 'stopped') return 'Stopped';
+	return 'Idle';
+}
+
 export default function MarketPage() {
-	const [hyperliquidUsdc, setHyperliquidUsdc] = useState('3.10');
-	const [usdcUsdt, setUsdcUsdt] = useState('0.9998');
-	const [lbankUsdt, setLbankUsdt] = useState('3.08');
-	const [mexcUsdt, setMexcUsdt] = useState('3.12');
-	const [usdtUsd, setUsdtUsd] = useState('0.9995');
-	const [walletTbc, setWalletTbc] = useState('2');
-	const [roundId, setRoundId] = useState('learning-round-1');
+	const [hyperliquidUsdc, setHyperliquidUsdc] = useState(EXAMPLE_MARKET_INPUTS.hyperliquidUsdc);
+	const [usdcUsdt, setUsdcUsdt] = useState(EXAMPLE_MARKET_INPUTS.usdcUsdt);
+	const [lbankUsdt, setLbankUsdt] = useState(EXAMPLE_MARKET_INPUTS.lbankUsdt);
+	const [mexcUsdt, setMexcUsdt] = useState(EXAMPLE_MARKET_INPUTS.mexcUsdt);
+	const [usdtUsd, setUsdtUsd] = useState(EXAMPLE_MARKET_INPUTS.usdtUsd);
+	const [walletTbc, setWalletTbc] = useState(EXAMPLE_MARKET_INPUTS.walletTbc);
+	const [roundId, setRoundId] = useState(EXAMPLE_MARKET_INPUTS.roundId);
 	const [times, setTimes] = useState(initialTimes);
 	const [now, setNow] = useState(() => Date.now());
 	const [live, setLive] = useState<LiveMarketSnapshot | null>(null);
 	const [liveBusy, setLiveBusy] = useState(true);
 	const [liveError, setLiveError] = useState('');
+	const [realtime, setRealtime] = useState<BoundedSocketState>('off');
+	const latestGeneratedAt = useRef(Number.NEGATIVE_INFINITY);
+	const liveRevision = useRef(0);
+	const latestHttpRequest = useRef(0);
 
-	const loadLive = useCallback(async (showBusy = true) => {
-		if (showBusy) setLiveBusy(true);
+	const acceptLiveSnapshot = useCallback((snapshot: LiveMarketSnapshot) => {
+		const generatedAt = Date.parse(snapshot.generatedAt);
+		if (generatedAt <= latestGeneratedAt.current) return false;
+		latestGeneratedAt.current = generatedAt;
+		liveRevision.current += 1;
+		setLive(snapshot);
+		return true;
+	}, []);
+
+	const loadLive = useCallback(async () => {
+		const requestId = latestHttpRequest.current + 1;
+		latestHttpRequest.current = requestId;
+		const revisionAtStart = liveRevision.current;
+		setLiveBusy(true);
 		setLiveError('');
 		try {
 			const result = await backendData('/api/market/tbc-usd', undefined, false, AbortSignal.timeout(12_000));
-			setLive(result as LiveMarketSnapshot);
+			if (requestId !== latestHttpRequest.current || liveRevision.current !== revisionAtStart) return;
+			acceptLiveSnapshot(parseLiveMarketSnapshot(result));
+			setLiveError('');
 		} catch (error) {
-			setLiveError(error instanceof Error ? error.message : 'Live market data is unavailable.');
+			if (requestId === latestHttpRequest.current && liveRevision.current === revisionAtStart) {
+				setLiveError(error instanceof Error ? error.message : 'Live market data is unavailable.');
+			}
 		} finally {
-			if (showBusy) setLiveBusy(false);
+			if (requestId === latestHttpRequest.current) setLiveBusy(false);
 		}
-	}, []);
+	}, [acceptLiveSnapshot]);
 
 	useEffect(() => {
 		const timer = window.setInterval(() => setNow(Date.now()), 1_000);
@@ -94,11 +306,37 @@ export default function MarketPage() {
 
 	useEffect(() => {
 		void loadLive();
-		const timer = window.setInterval(() => {
-			if (document.visibilityState === 'visible') void loadLive(false);
-		}, 30_000);
-		return () => window.clearInterval(timer);
 	}, [loadLive]);
+
+	useEffect(() => {
+		const controller = new AbortController();
+		let fallbackUsed = false;
+		let invalidStreamMessage = false;
+		const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+		const disconnect = openBoundedWebSocket({
+			url: `${protocol}//${window.location.host}/api/market/tbc-usd/ws`, signal: controller.signal,
+			onState: (next) => {
+				setRealtime(next);
+				if (next === 'stopped' && !fallbackUsed && !invalidStreamMessage) {
+					fallbackUsed = true;
+					void loadLive();
+				}
+			},
+			onMessage: (data) => {
+				try {
+					if (acceptLiveSnapshot(parseLiveMarketMessage(data))) setLiveError('');
+				} catch (error) {
+					invalidStreamMessage = true;
+					setLiveError(error instanceof Error ? error.message : 'The live market stream returned invalid data.');
+					throw error;
+				}
+			},
+		});
+		return () => {
+			controller.abort();
+			disconnect();
+		};
+	}, [acceptLiveSnapshot, loadLive]);
 
 	const quote = useMemo(() => {
 		const hyperliquid = positiveNumber(hyperliquidUsdc);
@@ -124,7 +362,10 @@ export default function MarketPage() {
 
 		let status: 'usable' | 'expired' | 'invalid' = 'usable';
 		let reason = 'All required learning checks pass. This is still not a signed live quote.';
-		if (!sourceValuesValid) {
+		if (!validRoundId(roundId)) {
+			status = 'invalid';
+			reason = 'Round ID must start with a letter or number and use only letters, numbers, dots, underscores, colons or hyphens.';
+		} else if (!sourceValuesValid) {
 			status = 'invalid';
 			reason = 'Every required market and conversion price must be greater than zero.';
 		} else if (observed == null || issued == null || expires == null) {
@@ -142,36 +383,40 @@ export default function MarketPage() {
 		}
 
 		return { convertedHyperliquid, tbcUsdt, tbcUsd, walletUsd, spreadPercent, status, reason };
-	}, [hyperliquidUsdc, usdcUsdt, lbankUsdt, mexcUsdt, usdtUsd, walletTbc, times, now]);
+	}, [hyperliquidUsdc, usdcUsdt, lbankUsdt, mexcUsdt, usdtUsd, walletTbc, roundId, times, now]);
 
 	const report = {
 		schemaVersion: 'learning-only',
 		pair: 'TBC/USD',
-		roundId: roundId.trim() || 'missing',
+		roundId: validRoundId(roundId) ? roundId.trim() : null,
 		price: quote.tbcUsd == null ? null : quote.tbcUsd.toFixed(8),
 		decimals: 8,
-		observedAt: times.observedAt ? new Date(times.observedAt).toISOString() : null,
-		issuedAt: times.issuedAt ? new Date(times.issuedAt).toISOString() : null,
-		expiresAt: times.expiresAt ? new Date(times.expiresAt).toISOString() : null,
+		observedAt: isoDate(times.observedAt),
+		issuedAt: isoDate(times.issuedAt),
+		expiresAt: isoDate(times.expiresAt),
 		status: quote.status,
 		signerKeyId: null,
 		signature: null,
 	};
 
 	function resetExample() {
-		setHyperliquidUsdc('3.10');
-		setUsdcUsdt('0.9998');
-		setLbankUsdt('3.08');
-		setMexcUsdt('3.12');
-		setUsdtUsd('0.9995');
-		setWalletTbc('2');
-		setRoundId('learning-round-1');
+		setHyperliquidUsdc(EXAMPLE_MARKET_INPUTS.hyperliquidUsdc);
+		setUsdcUsdt(EXAMPLE_MARKET_INPUTS.usdcUsdt);
+		setLbankUsdt(EXAMPLE_MARKET_INPUTS.lbankUsdt);
+		setMexcUsdt(EXAMPLE_MARKET_INPUTS.mexcUsdt);
+		setUsdtUsd(EXAMPLE_MARKET_INPUTS.usdtUsd);
+		setWalletTbc(EXAMPLE_MARKET_INPUTS.walletTbc);
+		setRoundId(EXAMPLE_MARKET_INPUTS.roundId);
 		setTimes(initialTimes());
 	}
 
 	const displayedLiveUsd = live?.strictEstimate.tbcUsd ?? live?.indicativeEstimate.tbcUsd ?? null;
 	const isStrictLive = live?.strictEstimate.status === 'available';
 	const coverage = live ? Math.round(live.indicativeEstimate.coverageWeight * 100) : 0;
+	const realtimeLabel = realtime === 'connected' ? 'WebSocket live'
+		: realtime === 'reconnecting' ? 'Reconnecting once…'
+			: realtime === 'stopped' ? 'Stream stopped · use manual refresh'
+				: realtime === 'connecting' ? 'WebSocket connecting…' : 'Live stream off';
 
 	return (
 		<section className="card history-card oracle-market-page">
@@ -191,26 +436,32 @@ export default function MarketPage() {
 						<h2 id="live-tbc-price-heading">Live value of 1 TBC</h2>
 					</div>
 					<div className="oracle-live-actions">
+						<span className={`oracle-live-badge ${realtime === 'connected' ? 'complete' : 'partial'}`} role="status" aria-live="polite" aria-atomic="true">{realtimeLabel}</span>
 						{live && <span className={`oracle-live-badge ${isStrictLive ? 'complete' : 'partial'}`}>{isStrictLive ? 'Complete composite' : `Partial · ${coverage}% weight`}</span>}
-						<button type="button" className="history-secondary" disabled={liveBusy} onClick={() => void loadLive()}>{liveBusy ? 'Refreshing…' : 'Refresh live price'}</button>
+						<button type="button" className="history-secondary" disabled={liveBusy} aria-label="Fetch the latest market snapshot from the backend" onClick={() => void loadLive()}>{liveBusy ? 'Refreshing…' : 'Refresh live price'}</button>
 					</div>
 				</div>
-				<div className="oracle-live-summary" aria-live="polite">
+				<div className="oracle-live-summary">
 					<div>
 						<span>Estimated market value</span>
 						<strong>1 TBC ≈ {displayedLiveUsd == null ? '—' : `US$${decimal(displayedLiveUsd, 6)}`}</strong>
-						<small>{live ? `Updated ${displayTime(live.generatedAt)} · backend cache ${live.cacheSeconds}s` : 'Loading public order books…'}</small>
+						<small>{live ? `Updated ${displayTime(live.generatedAt)} · event-driven backend WebSocket · REST fallback every ${live.fallbackPollSeconds}s · sources stale after ${live.sourceStaleSeconds}s` : 'Connecting to the backend market stream…'}</small>
 					</div>
 					{live && <p className={isStrictLive ? 'success' : 'warning'}>{isStrictLive ? live.strictEstimate.reason : live.indicativeEstimate.reason}</p>}
 				</div>
-				{liveError && <p className="result error">Could not refresh live market data: {liveError}</p>}
+				{liveError && <p className="result error" role="alert">Live market data error: {liveError}</p>}
 				{live && (
 					<div className="oracle-live-sources">
 						{live.sources.map((source) => (
-							<article key={`${source.venue}-${source.pair}`} className={source.status === 'available' ? '' : 'unavailable'}>
+							<article key={source.key} className={source.status === 'available' ? '' : 'unavailable'}>
 								<header><strong>{source.venue}</strong><span>{source.pair}{source.weight == null ? '' : ` · ${Math.round(source.weight * 100)}%`}</span></header>
+								<div className="oracle-source-badges" aria-label={`${source.venue} feed status`}>
+									<span className={`oracle-source-transport oracle-source-transport-${source.transport}`}>{sourceTransportLabel(source.transport)}</span>
+									<span className={`oracle-source-state oracle-source-state-${source.streamState}`}>{sourceStateLabel(source.streamState)}</span>
+								</div>
 								<b>{source.midpoint == null ? 'Unavailable' : decimal(source.midpoint, 8)}</b>
 								<small>{source.midpoint == null ? source.error : `Bid ${decimal(source.bid)} · Ask ${decimal(source.ask)}`}</small>
+								<small className="oracle-source-time">Received {displayTime(source.receivedAt)}{source.observedAt ? ` · Exchange time ${displayTime(source.observedAt)}` : ''}</small>
 							</article>
 						))}
 					</div>
@@ -237,9 +488,7 @@ export default function MarketPage() {
 						<label>Example wallet · TBC<input inputMode="decimal" value={walletTbc} onChange={(event) => setWalletTbc(event.target.value)} /></label>
 					</div>
 					<div className="oracle-weight-list" aria-label="Source weights">
-						<span>Hyperliquid <strong>50%</strong></span>
-						<span>LBank <strong>40%</strong></span>
-						<span>MEXC <strong>10%</strong></span>
+						{COMPOSITE_SOURCE_SPECS.map((source) => <span key={source.key}>{source.venue} <strong>{weightPercent(source.weight)}</strong></span>)}
 					</div>
 				</section>
 
@@ -253,7 +502,7 @@ export default function MarketPage() {
 						<div><dt>Source range</dt><dd>{decimal(quote.spreadPercent, 4)} <small>%</small></dd></div>
 					</dl>
 					<div className="oracle-formula">
-						<code>TBC/USDT = (Hyperliquid × USDC/USDT × 50%) + (LBank × 40%) + (MEXC × 10%)</code>
+						<code>{COMPOSITE_FORMULA}</code>
 						<code>TBC/USD = TBC/USDT × USDT/USD</code>
 					</div>
 					<p className="oracle-threshold-note">Source deviation is displayed for learning only. The official acceptance threshold has not been provided.</p>
@@ -266,7 +515,7 @@ export default function MarketPage() {
 					<strong className={`oracle-quote-status oracle-quote-status-${quote.status}`} role="status">{quote.status === 'usable' ? 'Locally usable' : quote.status === 'expired' ? 'Expired' : 'Invalid'}</strong>
 				</div>
 				<div className="oracle-report-grid">
-					<label>Round ID<input value={roundId} onChange={(event) => setRoundId(event.target.value)} /></label>
+					<label>Round ID<input value={roundId} maxLength={128} pattern="[A-Za-z0-9][A-Za-z0-9._:-]*" aria-invalid={!validRoundId(roundId)} onChange={(event) => setRoundId(event.target.value)} /></label>
 					<label>Observed at<input type="datetime-local" value={times.observedAt} onChange={(event) => setTimes((current) => ({ ...current, observedAt: event.target.value }))} /></label>
 					<label>Issued at<input type="datetime-local" value={times.issuedAt} onChange={(event) => setTimes((current) => ({ ...current, issuedAt: event.target.value }))} /></label>
 					<label>Expires at<input type="datetime-local" value={times.expiresAt} onChange={(event) => setTimes((current) => ({ ...current, expiresAt: event.target.value }))} /></label>

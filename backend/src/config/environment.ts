@@ -17,6 +17,18 @@ export interface Environment {
 	sepoliaAdminAddress: string;
 	sepoliaWrappedTbcAddress: string;
 	sepoliaDeployerAddress: string;
+	mexcApiBaseUrl: string;
+	mexcWsUrl: string;
+	lbankWsV3Url: string;
+	lbankWsV2Url: string;
+}
+
+function exactWebSocketUrl(name: string, value: string) {
+	const url = new URL(value);
+	if (url.protocol !== 'wss:' || url.username || url.password || url.search || url.hash) {
+		throw new Error(`${name} must be an exact WSS URL without credentials, query parameters or a fragment.`);
+	}
+	return url.toString();
 }
 
 export function environment(): Environment {
@@ -29,6 +41,13 @@ export function environment(): Environment {
 	if (process.env.NODE_ENV === 'production' && origin.protocol !== 'https:') throw new Error('Production requires an HTTPS APP_ORIGIN.');
 	const sepoliaRpcUrl = new URL(process.env.SEPOLIA_RPC_URL ?? 'https://ethereum-sepolia-rpc.publicnode.com');
 	if (sepoliaRpcUrl.protocol !== 'https:') throw new Error('SEPOLIA_RPC_URL must use HTTPS.');
+	const mexcApiBaseUrl = new URL(process.env.MEXC_API_BASE_URL ?? 'https://api.mexc.com');
+	if (mexcApiBaseUrl.protocol !== 'https:' || mexcApiBaseUrl.username || mexcApiBaseUrl.password || mexcApiBaseUrl.pathname !== '/' || mexcApiBaseUrl.search || mexcApiBaseUrl.hash) {
+		throw new Error('MEXC_API_BASE_URL must be an exact HTTPS origin.');
+	}
+	const mexcWsUrl = exactWebSocketUrl('MEXC_WS_URL', process.env.MEXC_WS_URL ?? 'wss://wbs-api.mexc.com/ws');
+	const lbankWsV3Url = exactWebSocketUrl('LBANK_WS_V3_URL', process.env.LBANK_WS_V3_URL ?? 'wss://openapi.lbank.com/wss/openapi/public');
+	const lbankWsV2Url = exactWebSocketUrl('LBANK_WS_V2_URL', process.env.LBANK_WS_V2_URL ?? 'wss://api.lbank.info/ws/V2/');
 	return {
 		port, origin: origin.origin, secureCookies: origin.protocol === 'https:', keyFile: resolve(process.env.SECRET_KEY_FILE ?? '../.secrets/htlc.key'),
 		custodyKeyFile: resolve(process.env.BRIDGE_CUSTODY_KEY_FILE ?? '../.secrets/bridge-custody.key'), legacyDirectory: resolve(process.env.LEGACY_STORAGE_DIR ?? '../wallet/storage/htlc'),
@@ -40,5 +59,9 @@ export function environment(): Environment {
 		sepoliaAdminAddress: process.env.SEPOLIA_BRIDGE_ADMIN_ADDRESS ?? '0x6B8108cEe1cF06e4bdceB58B5Eb0208E52Ae479b',
 		sepoliaWrappedTbcAddress: process.env.SEPOLIA_WRAPPED_TBC_ADDRESS ?? '0x788dfe4DC76CAb6A746608660D87AE905fc2Ca7b',
 		sepoliaDeployerAddress: process.env.SEPOLIA_DEPLOYER_ADDRESS ?? '0x8221fae04189f1f2f50268495ed95d1a9b220432',
+		mexcApiBaseUrl: mexcApiBaseUrl.origin,
+		mexcWsUrl,
+		lbankWsV3Url,
+		lbankWsV2Url,
 	};
 }

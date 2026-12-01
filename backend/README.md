@@ -67,6 +67,77 @@ contract wallets / ERC-1271 and wallet linking are not implemented.
 Local development API documentation: `http://localhost:5173/api/docs`.
 Health endpoints: `/api/health/live`, `/api/health/ready`.
 
+## Learning market feed
+
+The Market page uses one backend-owned, event-driven feed rather than opening a
+separate exchange connection from every browser:
+
+```text
+Hyperliquid / LBank / MEXC / Kraken WebSockets
+                     |
+                     v
+            Backend market aggregator
+                     |
+                     v
+        Same-origin /api/market/tbc-usd/ws
+                     |
+                     v
+               React Market page
+```
+
+The aggregator subscribes to Hyperliquid's `l2Book` stream for TBC/USDC and uses
+the first bid and ask levels as its top-of-book quote. It also receives LBank and
+MEXC TBC/USDT books, and Kraken USDC/USDT plus USDT/USD conversion quotes. It
+validates and combines these inputs once on the backend, then broadcasts the
+shared snapshot to every connected browser. Browsers therefore do not expose
+exchange-specific protocols, create duplicate upstream subscriptions, or need
+cross-origin exchange WebSocket access.
+
+`GET /api/market/tbc-usd` is the snapshot endpoint used for the initial page load
+and an explicit manual refresh. It is not the normal live update path. The backend
+may use REST to bootstrap a missing source or replace a stale one; subsequent
+browser updates arrive through `/api/market/tbc-usd/ws`.
+
+The source keys, venues, pairs, roles, 50/40/10 weights and downstream stream
+version live in `shared/src/config/market.ts`. Backend feeds and the frontend
+validator both derive their identities from that catalog, so a source change must
+not be copied into separate client and server constants.
+
+Each upstream WebSocket uses heartbeat checks, an initial-quote timeout and a
+90-second accepted-quote inactivity timeout. It reconnects after 1, 3 and 10
+seconds. After that bounded cycle the source enters REST fallback instead of
+reconnecting forever. A successful fallback check may request another WebSocket
+recovery only after the recovery cooldown, so an unreachable exchange cannot
+create a tight retry loop.
+
+The default upstream endpoints can be overridden in the root `.env`; Compose
+passes all four values to the backend:
+
+```dotenv
+MEXC_API_BASE_URL=https://api.mexc.com
+MEXC_WS_URL=wss://wbs-api.mexc.com/ws
+LBANK_WS_V3_URL=wss://openapi.lbank.com/wss/openapi/public
+LBANK_WS_V2_URL=wss://api.lbank.info/ws/V2/
+```
+
+`MEXC_API_BASE_URL` must be an exact HTTPS origin. The three WebSocket settings
+must be exact `wss:` URLs without credentials, query strings or fragments. LBank
+V3 is the primary stream; the V2 URL is a temporary compatibility path before REST
+fallback. Keep the V2 override available only while the exchange still supports it.
+
+Protocol references:
+
+- [Hyperliquid WebSocket subscriptions](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/websocket/subscriptions)
+- [Kraken Spot WebSocket v2 ticker](https://docs.kraken.com/exchange/api-reference/spot-websocket-v2/ticker)
+- [LBank WebSocket subscription](https://www.lbank.com/apidocs/websocket/subscription/), [order book](https://www.lbank.com/apidocs/websocket/public/order-book/) and [V2-to-V3 migration](https://www.lbank.com/apidocs/guides/v2-to-v3/)
+- [MEXC protobuf integration](https://www.mexc.com/api-docs/spot-v3/websocket-market-streams/protocol-buffers-integration) and [official protobuf schemas](https://github.com/mexcdevelop/websocket-proto)
+
+Run the market feed parser and lifecycle tests with `npm run market:test`.
+
+This page is a learning/reference quote, not a signed production oracle. Exchange
+symbols, asset identity, source freshness and deviation still need independent
+verification before any borrowing, liquidation or other value-moving decision.
+
 ## Current limits
 
 - Run one backend replica: build contexts, display caches and bounded queues are

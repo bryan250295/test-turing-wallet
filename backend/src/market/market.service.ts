@@ -1,29 +1,65 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import {
+	MARKET_SOURCE_SPECS,
+	marketCompositeWeight,
+	marketQuoteIdentity,
+	marketSourceSpec,
+	type MarketRole,
+	type MarketVenue,
+} from '../../../shared/src/config/market';
+import { environment } from '../config/environment';
+import { HyperliquidFeed } from './feeds/hyperliquid.feed';
+import { KrakenFeed } from './feeds/kraken.feed';
+import { LbankFeed } from './feeds/lbank.feed';
+import {
+	checkedQuote,
+	type MarketFeed,
+	type MarketFeedId,
+	type MarketFeedQuote,
+	type MarketFeedState,
+	type MarketFeedStatus,
+	type MarketSourceKey,
+	type MarketTransport,
+} from './feeds/market-feed.types';
+import { MexcFeed } from './feeds/mexc.feed';
 
-const HYPERLIQUID_WEIGHT = 0.5;
-const LBANK_WEIGHT = 0.4;
-const MEXC_WEIGHT = 0.1;
-const CACHE_MS = 20_000;
+const FALLBACK_POLL_MS = 20_000;
+const SOURCE_STALE_MS = 90_000;
+const BROADCAST_COALESCE_MS = 500;
 const REQUEST_TIMEOUT_MS = 7_000;
+const REJECTION_LOG_INTERVAL_MS = 60_000;
 
 type SourceStatus = 'available' | 'unavailable';
+type ActiveTransport = Exclude<MarketTransport, 'none'>;
 
-export interface MarketSourceQuote {
-	venue: 'Hyperliquid' | 'LBank' | 'MEXC' | 'Kraken';
+interface StoredQuote extends MarketFeedQuote {
+	transport: ActiveTransport;
+}
+
+interface MarketSourceQuote {
+	key: MarketSourceKey;
+	venue: MarketVenue;
 	pair: string;
-	role: 'tbc-market' | 'conversion';
+	role: MarketRole;
 	weight: number | null;
 	status: SourceStatus;
 	bid: number | null;
 	ask: number | null;
 	midpoint: number | null;
 	observedAt: string | null;
+	receivedAt: string | null;
+	transport: MarketTransport;
+	streamState: MarketFeedState;
 	error: string | null;
 }
 
-export interface TbcMarketSnapshot {
+interface TbcMarketSnapshot {
+	mode: 'websocket-aggregator';
 	generatedAt: string;
+	/** Kept for older clients; this is now the REST fallback poll interval. */
 	cacheSeconds: number;
+	fallbackPollSeconds: number;
+	sourceStaleSeconds: number;
 	strictEstimate: {
 		status: 'available' | 'suspended';
 		tbcUsdt: number | null;
@@ -56,23 +92,165 @@ function midpoint(bid: number, ask: number) {
 	return (bid + ask) / 2;
 }
 
-function unavailable(venue: MarketSourceQuote['venue'], pair: string, role: MarketSourceQuote['role'], weight: number | null): MarketSourceQuote {
-	return { venue, pair, role, weight, status: 'unavailable', bid: null, ask: null, midpoint: null, observedAt: null, error: 'The public market-data API did not respond with a usable order book.' };
+const HYPERLIQUID_WEIGHT = marketCompositeWeight('hyperliquid-tbc-usdc');
+const LBANK_WEIGHT = marketCompositeWeight('lbank-tbc-usdt');
+const MEXC_WEIGHT = marketCompositeWeight('mexc-tbc-usdt');
+
+function sameSource(quote: MarketFeedQuote) {
+	const spec = marketSourceSpec(quote.key);
+	return quote.venue === spec.venue && quote.pair === spec.pair && quote.role === spec.role && quote.weight === spec.weight;
 }
 
 @Injectable()
-export class MarketService {
-	private cache: { until: number; value: TbcMarketSnapshot } | undefined;
-	private inFlight: Promise<TbcMarketSnapshot> | undefined;
+export class MarketService implements OnModuleDestroy {
+	private readonly logger = new Logger(MarketService.name);
+	private readonly feeds: readonly MarketFeed[];
+	private readonly feedById = new Map<MarketFeedId, MarketFeed>();
+	private readonly feedStatuses = new Map<MarketFeedId, MarketFeedStatus>();
+	private readonly latest = new Map<MarketSourceKey, StoredQuote>();
+	private readonly restErrors = new Map<MarketSourceKey, string>();
+	private readonly lastRestAttempt = new Map<MarketSourceKey, number>();
+	private readonly rejectionWarningAt = new Map<MarketFeedId, number>();
+	private readonly subscribers = new Set<(snapshot: TbcMarketSnapshot) => void>();
+	private readonly mexcApiBaseUrl: string;
+	private restInFlight: Promise<void> | undefined;
+	private maintenanceTimer: NodeJS.Timeout | undefined;
+	private broadcastTimer: NodeJS.Timeout | undefined;
+	private started = false;
+	private destroyed = false;
 
-	getTbcUsd() {
-		if (this.cache && this.cache.until > Date.now()) return Promise.resolve(this.cache.value);
-		if (this.inFlight) return this.inFlight;
-		this.inFlight = this.load().then((value) => {
-			this.cache = { until: Date.now() + CACHE_MS, value };
-			return value;
-		}).finally(() => { this.inFlight = undefined; });
-		return this.inFlight;
+	constructor() {
+		const config = environment();
+		this.mexcApiBaseUrl = config.mexcApiBaseUrl;
+		this.feeds = [
+			new HyperliquidFeed(),
+			new LbankFeed(config.lbankWsV3Url, config.lbankWsV2Url),
+			new MexcFeed(config.mexcWsUrl),
+			new KrakenFeed(),
+		];
+		for (const feed of this.feeds) {
+			this.feedById.set(feed.id, feed);
+			this.feedStatuses.set(feed.id, {
+				feedId: feed.id, state: 'idle', error: null,
+			});
+		}
+	}
+
+	async getTbcUsd() {
+		this.ensureStarted();
+		await this.refreshRestFallback();
+		return this.snapshot();
+	}
+
+	subscribe(listener: (snapshot: TbcMarketSnapshot) => void) {
+		this.ensureStarted();
+		this.subscribers.add(listener);
+		void this.getTbcUsd().then((snapshot) => {
+			if (this.subscribers.has(listener)) listener(snapshot);
+		}).catch((error: unknown) => this.logger.warn(error instanceof Error ? error.message : 'Initial market refresh failed.'));
+		return () => this.subscribers.delete(listener);
+	}
+
+	onModuleDestroy() {
+		this.destroyed = true;
+		if (this.maintenanceTimer) clearInterval(this.maintenanceTimer);
+		if (this.broadcastTimer) clearTimeout(this.broadcastTimer);
+		this.maintenanceTimer = undefined;
+		this.broadcastTimer = undefined;
+		for (const feed of this.feeds) feed.stop();
+		this.subscribers.clear();
+	}
+
+	private ensureStarted() {
+		if (this.started || this.destroyed) return;
+		this.started = true;
+		for (const feed of this.feeds) {
+			feed.start({
+				onQuote: (quote) => this.acceptWebSocketQuote(feed, quote),
+				onState: (status) => this.acceptFeedStatus(status),
+			});
+		}
+		this.maintenanceTimer = setInterval(() => void this.maintain(), FALLBACK_POLL_MS);
+		this.maintenanceTimer.unref();
+	}
+
+	private acceptWebSocketQuote(feed: MarketFeed, quote: MarketFeedQuote) {
+		if (!feed.sourceKeys.some((key) => key === quote.key) || !sameSource(quote)) {
+			this.warnRejectedFeed(feed, `Discarded a quote that did not match feed ${feed.id}.`);
+			return false;
+		}
+		if (!this.isFresh(quote)) {
+			this.warnRejectedFeed(feed, `Discarded a stale or implausibly timed quote from feed ${feed.id}.`);
+			return false;
+		}
+		this.storeQuote({ ...quote, transport: 'websocket' });
+		this.restErrors.delete(quote.key);
+		this.scheduleBroadcast();
+		return true;
+	}
+
+	private warnRejectedFeed(feed: MarketFeed, message: string) {
+		const now = Date.now();
+		if (now - (this.rejectionWarningAt.get(feed.id) ?? 0) < REJECTION_LOG_INTERVAL_MS) return;
+		this.rejectionWarningAt.set(feed.id, now);
+		this.logger.warn(message);
+	}
+
+	private acceptFeedStatus(status: MarketFeedStatus) {
+		this.feedStatuses.set(status.feedId, status);
+		this.scheduleBroadcast();
+		if (status.state === 'fallback') void this.refreshRestFallback();
+	}
+
+	private storeQuote(quote: StoredQuote) {
+		const current = this.latest.get(quote.key);
+		if (current && Date.parse(current.receivedAt) > Date.parse(quote.receivedAt)) return;
+		this.latest.set(quote.key, quote);
+	}
+
+	private async maintain() {
+		if (this.destroyed) return;
+		await this.refreshRestFallback();
+		this.scheduleBroadcast();
+	}
+
+	private needsRest(key: MarketSourceKey) {
+		const now = Date.now();
+		if (now - (this.lastRestAttempt.get(key) ?? 0) < FALLBACK_POLL_MS) return false;
+		const current = this.latest.get(key);
+		const state = this.feedStatuses.get(marketSourceSpec(key).feedId)?.state ?? 'idle';
+		return !current || !this.isFresh(current, now) || current.transport === 'rest-fallback' || state === 'fallback' || state === 'stopped';
+	}
+
+	private async refreshRestFallback() {
+		if (this.restInFlight) {
+			await this.restInFlight;
+			return;
+		}
+		const targets = MARKET_SOURCE_SPECS.map((spec) => spec.key).filter((key) => this.needsRest(key));
+		if (!targets.length) return;
+		const attemptStarted = Date.now();
+		for (const key of targets) this.lastRestAttempt.set(key, attemptStarted);
+		this.restInFlight = Promise.all(targets.map(async (key) => {
+			try {
+				const quote = await this.loadRestQuote(key);
+				if (!sameSource(quote) || !this.isFresh(quote)) throw new Error('REST fallback returned stale or mismatched data.');
+				const existing = this.latest.get(key);
+				const feedState = this.feedStatuses.get(marketSourceSpec(key).feedId)?.state ?? 'idle';
+				if (!existing || !this.isFresh(existing) || existing.transport !== 'websocket' || feedState !== 'live') {
+					this.storeQuote({ ...quote, transport: 'rest-fallback' });
+				}
+				this.restErrors.delete(key);
+				this.feedById.get(marketSourceSpec(key).feedId)?.requestRecovery();
+			} catch (error) {
+				this.restErrors.set(key, 'REST fallback could not obtain a usable quote.');
+				this.logger.warn(`${marketSourceSpec(key).venue} ${marketSourceSpec(key).pair} REST fallback failed: ${error instanceof Error ? error.message : 'unknown error'}`);
+			}
+		})).then(() => undefined).finally(() => {
+			this.restInFlight = undefined;
+		});
+		await this.restInFlight;
+		this.scheduleBroadcast();
 	}
 
 	private async json(url: string, init?: RequestInit) {
@@ -85,92 +263,177 @@ export class MarketService {
 		return response.json() as Promise<unknown>;
 	}
 
-	private async hyperliquid(): Promise<MarketSourceQuote> {
-		const base = { venue: 'Hyperliquid' as const, pair: 'TBC/USDC', role: 'tbc-market' as const, weight: HYPERLIQUID_WEIGHT };
-		try {
-			const body = object(await this.json('https://api.hyperliquid.xyz/info', {
-				method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'l2Book', coin: '@1059', nSigFigs: 5 }),
-			}));
-			const levels = body.levels;
-			if (!Array.isArray(levels) || !Array.isArray(levels[0]) || !Array.isArray(levels[1])) throw new Error('Missing order book.');
-			const bid = positive(object(levels[0][0]).px);
-			const ask = positive(object(levels[1][0]).px);
-			const observed = Number(body.time);
-			return { ...base, status: 'available', bid, ask, midpoint: midpoint(bid, ask), observedAt: Number.isFinite(observed) ? new Date(observed).toISOString() : new Date().toISOString(), error: null };
-		} catch { return unavailable(base.venue, base.pair, base.role, base.weight); }
+	private loadRestQuote(key: MarketSourceKey) {
+		switch (key) {
+			case 'hyperliquid-tbc-usdc': return this.hyperliquidRest();
+			case 'lbank-tbc-usdt': return this.lbankRest();
+			case 'mexc-tbc-usdt': return this.mexcRest();
+			case 'kraken-usdc-usdt': return this.krakenRest('USDCUSDT');
+			case 'kraken-usdt-usd': return this.krakenRest('USDTUSD');
+		}
 	}
 
-	private async lbank(): Promise<MarketSourceQuote> {
-		const base = { venue: 'LBank' as const, pair: 'TBC/USDT', role: 'tbc-market' as const, weight: LBANK_WEIGHT };
-		try {
-			const body = object(await this.json('https://api.lbank.info/v2/depth.do?symbol=tbc_usdt&size=1'));
-			const data = object(body.data);
-			const bids = data.bids;
-			const asks = data.asks;
-			if (!Array.isArray(bids) || !Array.isArray(asks) || !Array.isArray(bids[0]) || !Array.isArray(asks[0])) throw new Error('Missing order book.');
-			const bid = positive(bids[0][0]);
-			const ask = positive(asks[0][0]);
-			const observed = Number(data.timestamp ?? body.ts);
-			return { ...base, status: 'available', bid, ask, midpoint: midpoint(bid, ask), observedAt: Number.isFinite(observed) ? new Date(observed).toISOString() : new Date().toISOString(), error: null };
-		} catch { return unavailable(base.venue, base.pair, base.role, base.weight); }
+	private async hyperliquidRest(): Promise<MarketFeedQuote> {
+		const body = object(await this.json('https://api.hyperliquid.xyz/info', {
+			method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'l2Book', coin: '@1059', nSigFigs: 5 }),
+		}));
+		const levels = body.levels;
+		if (!Array.isArray(levels) || !Array.isArray(levels[0]) || !Array.isArray(levels[1])) throw new Error('Missing order book.');
+		const bid = positive(object(levels[0][0]).px);
+		const ask = positive(object(levels[1][0]).px);
+		const observed = Number(body.time);
+		return checkedQuote({
+			...marketQuoteIdentity('hyperliquid-tbc-usdc'),
+			bid, ask, observedAt: Number.isFinite(observed) ? new Date(observed).toISOString() : new Date().toISOString(),
+		});
 	}
 
-	private async mexc(): Promise<MarketSourceQuote> {
-		const base = { venue: 'MEXC' as const, pair: 'TBC/USDT', role: 'tbc-market' as const, weight: MEXC_WEIGHT };
-		try {
-			const body = object(await this.json('https://api.mexc.com/api/v3/ticker/bookTicker?symbol=TBCUSDT'));
-			const bid = positive(body.bidPrice);
-			const ask = positive(body.askPrice);
-			return { ...base, status: 'available', bid, ask, midpoint: midpoint(bid, ask), observedAt: new Date().toISOString(), error: null };
-		} catch { return unavailable(base.venue, base.pair, base.role, base.weight); }
+	private async lbankRest(): Promise<MarketFeedQuote> {
+		const body = object(await this.json('https://api.lbank.info/v2/depth.do?symbol=tbc_usdt&size=1'));
+		const data = object(body.data);
+		const bids = data.bids;
+		const asks = data.asks;
+		if (!Array.isArray(bids) || !Array.isArray(asks) || !Array.isArray(bids[0]) || !Array.isArray(asks[0])) throw new Error('Missing order book.');
+		const observed = Number(data.timestamp ?? body.ts);
+		return checkedQuote({
+			...marketQuoteIdentity('lbank-tbc-usdt'),
+			bid: positive(bids[0][0]), ask: positive(asks[0][0]),
+			observedAt: Number.isFinite(observed) ? new Date(observed).toISOString() : new Date().toISOString(),
+		});
 	}
 
-	private async kraken(pair: 'USDCUSDT' | 'USDTUSD'): Promise<MarketSourceQuote> {
-		const displayPair = pair === 'USDCUSDT' ? 'USDC/USDT' : 'USDT/USD';
-		try {
-			const body = object(await this.json(`https://api.kraken.com/0/public/Ticker?pair=${pair}`));
-			if (Array.isArray(body.error) && body.error.length) throw new Error('Kraken returned an error.');
-			const result = object(body.result);
-			const ticker = object(Object.values(result)[0]);
-			const bidValues = ticker.b;
-			const askValues = ticker.a;
-			if (!Array.isArray(bidValues) || !Array.isArray(askValues)) throw new Error('Missing ticker.');
-			const bid = positive(bidValues[0]);
-			const ask = positive(askValues[0]);
-			return { venue: 'Kraken', pair: displayPair, role: 'conversion', weight: null, status: 'available', bid, ask, midpoint: midpoint(bid, ask), observedAt: new Date().toISOString(), error: null };
-		} catch { return unavailable('Kraken', displayPair, 'conversion', null); }
+	private async mexcRest(): Promise<MarketFeedQuote> {
+		const endpoint = new URL('/api/v3/ticker/bookTicker', this.mexcApiBaseUrl);
+		endpoint.searchParams.set('symbol', 'TBCUSDT');
+		const body = object(await this.json(endpoint.toString()));
+		return checkedQuote({
+			...marketQuoteIdentity('mexc-tbc-usdt'),
+			bid: positive(body.bidPrice), ask: positive(body.askPrice), observedAt: new Date().toISOString(),
+		});
 	}
 
-	private async load(): Promise<TbcMarketSnapshot> {
-		const sources = await Promise.all([this.hyperliquid(), this.lbank(), this.mexc(), this.kraken('USDCUSDT'), this.kraken('USDTUSD')]);
-		const [hyperliquid, lbank, mexc, usdcUsdt, usdtUsd] = sources;
+	private async krakenRest(pair: 'USDCUSDT' | 'USDTUSD'): Promise<MarketFeedQuote> {
+		const key = pair === 'USDCUSDT' ? 'kraken-usdc-usdt' : 'kraken-usdt-usd';
+		const body = object(await this.json(`https://api.kraken.com/0/public/Ticker?pair=${pair}`));
+		if (Array.isArray(body.error) && body.error.length) throw new Error('Kraken returned an error.');
+		const result = object(body.result);
+		const ticker = object(Object.values(result)[0]);
+		const bidValues = ticker.b;
+		const askValues = ticker.a;
+		if (!Array.isArray(bidValues) || !Array.isArray(askValues)) throw new Error('Missing ticker.');
+		return checkedQuote({
+			...marketQuoteIdentity(key),
+			bid: positive(bidValues[0]), ask: positive(askValues[0]), observedAt: new Date().toISOString(),
+		});
+	}
+
+	private isFresh(quote: Pick<MarketFeedQuote, 'observedAt' | 'receivedAt'>, now = Date.now()) {
+		const observedAt = Date.parse(quote.observedAt);
+		const receivedAt = Date.parse(quote.receivedAt);
+		return Number.isFinite(observedAt) && Number.isFinite(receivedAt)
+			&& observedAt <= now + 60_000 && receivedAt <= now + 60_000
+			&& now - observedAt <= SOURCE_STALE_MS && now - receivedAt <= SOURCE_STALE_MS;
+	}
+
+	private publicSource(key: MarketSourceKey, now: number): MarketSourceQuote {
+		const spec = marketSourceSpec(key);
+		const quote = this.latest.get(key);
+		const stream = this.feedStatuses.get(spec.feedId);
+		const fresh = quote ? this.isFresh(quote, now) : false;
+		const error = fresh ? null
+			: quote ? `Latest quote is older than ${SOURCE_STALE_MS / 1_000} seconds.`
+				: this.restErrors.get(key) ?? stream?.error ?? 'Waiting for the first usable market quote.';
+		return {
+			key: spec.key,
+			venue: spec.venue,
+			pair: spec.pair,
+			role: spec.role,
+			weight: spec.weight,
+			status: fresh ? 'available' : 'unavailable',
+			bid: fresh && quote ? quote.bid : null,
+			ask: fresh && quote ? quote.ask : null,
+			midpoint: fresh && quote ? midpoint(quote.bid, quote.ask) : null,
+			observedAt: quote?.observedAt ?? null,
+			receivedAt: quote?.receivedAt ?? null,
+			transport: quote?.transport ?? 'none',
+			streamState: stream?.state ?? 'idle',
+			error,
+		};
+	}
+
+	private snapshot(): TbcMarketSnapshot {
+		const now = Date.now();
+		const sources = MARKET_SOURCE_SPECS.map((spec) => this.publicSource(spec.key, now));
+		const byKey = new Map(MARKET_SOURCE_SPECS.map((spec, index) => [spec.key, sources[index]] as const));
+		const hyperliquid = byKey.get('hyperliquid-tbc-usdc')!;
+		const lbank = byKey.get('lbank-tbc-usdt')!;
+		const mexc = byKey.get('mexc-tbc-usdt')!;
+		const usdcUsdt = byKey.get('kraken-usdc-usdt')!;
+		const usdtUsd = byKey.get('kraken-usdt-usd')!;
 		const hyperliquidUsdt = hyperliquid.midpoint != null && usdcUsdt.midpoint != null ? hyperliquid.midpoint * usdcUsdt.midpoint : null;
-		const required = [hyperliquidUsdt, lbank.midpoint, mexc.midpoint, usdtUsd.midpoint];
-		const strictAvailable = required.every((value) => value != null);
-		const strictTbcUsdt = strictAvailable ? hyperliquidUsdt! * HYPERLIQUID_WEIGHT + lbank.midpoint! * LBANK_WEIGHT + mexc.midpoint! * MEXC_WEIGHT : null;
+		const strictAvailable = sources.every((source) => source.status === 'available');
+		const strictTbcUsdt = strictAvailable
+			? hyperliquidUsdt! * HYPERLIQUID_WEIGHT + lbank.midpoint! * LBANK_WEIGHT + mexc.midpoint! * MEXC_WEIGHT
+			: null;
 		const strictTbcUsd = strictTbcUsdt != null ? strictTbcUsdt * usdtUsd.midpoint! : null;
 
-		const weightedMarkets = [
+		const weightedCandidates: Array<{ price: number | null; weight: number }> = [
 			{ price: hyperliquidUsdt, weight: HYPERLIQUID_WEIGHT },
 			{ price: lbank.midpoint, weight: LBANK_WEIGHT },
 			{ price: mexc.midpoint, weight: MEXC_WEIGHT },
-		].filter((entry): entry is { price: number; weight: number } => entry.price != null);
-		const coverageWeight = weightedMarkets.reduce((total, entry) => total + entry.weight, 0);
-		const indicativeTbcUsdt = coverageWeight > 0 ? weightedMarkets.reduce((total, entry) => total + entry.price * entry.weight, 0) / coverageWeight : null;
+		];
+		const weightedMarkets = weightedCandidates.filter(
+			(entry): entry is { price: number; weight: number } => entry.price != null,
+		);
+		const coverageWeight = Math.min(1, weightedMarkets.reduce((total, entry) => total + entry.weight, 0));
+		const indicativeTbcUsdt = coverageWeight > 0
+			? weightedMarkets.reduce((total, entry) => total + entry.price * entry.weight, 0) / coverageWeight
+			: null;
 		const indicativeTbcUsd = indicativeTbcUsdt != null && usdtUsd.midpoint != null ? indicativeTbcUsdt * usdtUsd.midpoint : null;
+		const websocketSources = sources.filter((source) => source.status === 'available' && source.transport === 'websocket').length;
+		const restSources = sources.filter((source) => source.status === 'available' && source.transport === 'rest-fallback').length;
+		const unavailableNames = sources.filter((source) => source.status === 'unavailable').map((source) => `${source.venue} ${source.pair}`);
 
 		return {
-			generatedAt: new Date().toISOString(), cacheSeconds: CACHE_MS / 1_000,
+			mode: 'websocket-aggregator',
+			generatedAt: new Date(now).toISOString(),
+			cacheSeconds: FALLBACK_POLL_MS / 1_000,
+			fallbackPollSeconds: FALLBACK_POLL_MS / 1_000,
+			sourceStaleSeconds: SOURCE_STALE_MS / 1_000,
 			strictEstimate: {
-				status: strictAvailable ? 'available' : 'suspended', tbcUsdt: strictTbcUsdt, tbcUsd: strictTbcUsd,
-				reason: strictAvailable ? 'All required public market sources responded.' : 'At least one required source is unavailable, so the documented 50/40/10 composite is suspended.',
+				status: strictAvailable ? 'available' : 'suspended',
+				tbcUsdt: strictTbcUsdt,
+				tbcUsd: strictTbcUsd,
+				reason: strictAvailable
+					? `All required sources are usable (${websocketSources} WebSocket, ${restSources} REST fallback).`
+					: `The documented 50/40/10 composite is suspended while these sources are unavailable: ${unavailableNames.join(', ')}.`,
 			},
 			indicativeEstimate: {
-				tbcUsdt: indicativeTbcUsdt, tbcUsd: indicativeTbcUsd, coverageWeight,
-				reason: strictAvailable ? 'Matches the complete weighted market estimate.' : 'Renormalized from responding TBC markets only; use as an indicative market value, not an Oracle price.',
+				tbcUsdt: indicativeTbcUsdt,
+				tbcUsd: indicativeTbcUsd,
+				coverageWeight,
+				reason: strictAvailable
+					? 'Matches the complete weighted market estimate.'
+					: 'Renormalized from currently usable TBC markets only; use as an indicative market value, not an Oracle price.',
 			},
 			sources,
-			disclaimer: 'Public exchange bid/ask midpoint estimate only. It is not a signed TBC Oracle report and must not be used for borrowing or liquidation.',
+			disclaimer: 'Learning-only public exchange bid/ask midpoint estimate. It is not a signed TBC Oracle report, exchange symbols do not independently prove asset identity, and it must not be used for borrowing or liquidation.',
 		};
+	}
+
+	private scheduleBroadcast() {
+		if (this.destroyed || !this.subscribers.size || this.broadcastTimer) return;
+		this.broadcastTimer = setTimeout(() => {
+			this.broadcastTimer = undefined;
+			this.publish(this.snapshot());
+		}, BROADCAST_COALESCE_MS);
+		this.broadcastTimer.unref();
+	}
+
+	private publish(snapshot: TbcMarketSnapshot) {
+		for (const listener of this.subscribers) {
+			try { listener(snapshot); }
+			catch (error) { this.logger.warn(error instanceof Error ? error.message : 'Market subscriber rejected a snapshot.'); }
+		}
 	}
 }

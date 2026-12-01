@@ -35,6 +35,10 @@ services:
       APP_DB_USER: ${APP_DB_USER}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD}
       SESSION_HOURS: ${SESSION_HOURS:-12}
+      MEXC_API_BASE_URL: ${MEXC_API_BASE_URL:-https://api.mexc.com}
+      MEXC_WS_URL: ${MEXC_WS_URL:-wss://wbs-api.mexc.com/ws}
+      LBANK_WS_V3_URL: ${LBANK_WS_V3_URL:-wss://openapi.lbank.com/wss/openapi/public}
+      LBANK_WS_V2_URL: ${LBANK_WS_V2_URL:-wss://api.lbank.info/ws/V2/}
       V15_ADMIN_SIGNER_1: ${V15_ADMIN_SIGNER_1}
       V15_ADMIN_SIGNER_2: ${V15_ADMIN_SIGNER_2}
       V15_MINTER_ADDRESS: ${V15_MINTER_ADDRESS}
