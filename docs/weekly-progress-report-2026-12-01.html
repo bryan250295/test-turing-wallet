@@ -548,7 +548,60 @@
     </div>
 
     <p class="tiny muted" style="margin-top:5mm">Method note：本报告依据 25 Nov–1 Dec 的 Git 记录、当前源代码、重新执行的 focused tests/typechecks/build，以及 live 产品手动测试记录整理。未包含 private keys、password、session token 或其他 secrets。自 1 Dec 2026 起，仓库规则与 <code>weekly-progress-pdf</code> Skill 共同维护本报告；后续学习、开发、测试与验证会持续同步更新 HTML 与 PDF。</p>
-    <div class="page-footer">Weekly Project Progress Report · End</div><div class="page-number">11</div>
+    <div class="page-footer">Next steps &amp; learning summary</div><div class="page-number">11</div>
+  </section>
+
+  <section class="page" id="page-12">
+    <p class="eyebrow">Planned Learning Roadmap · Oracle</p>
+    <h2>下一步该学什么：从“有价格”到“价格可安全使用”</h2>
+
+    <div class="callout amber small">
+      <strong>状态：Planned / unverified。</strong>
+      这条路线回答三个问题：价格是否合理、报告为什么可信、系统出错时是否安全。只有产生可重放实验、测试或审查证据后，才能标记为已掌握或可用于金融决策。
+    </div>
+
+    <div class="flow-row">
+      <div class="flow-step future"><strong>1 · Market truth</strong><span>资产身份、单位、bid/ask、depth、trade 与流动性</span></div><div class="arrow">→</div>
+      <div class="flow-step future"><strong>2 · Robust aggregate</strong><span>异常值、stale、depeg、confidence 与 fail closed</span></div><div class="arrow">→</div>
+      <div class="flow-step future"><strong>3 · Signed report</strong><span>canonical bytes、domain、quorum、rotation 与 replay</span></div><div class="arrow">→</div>
+      <div class="flow-step future"><strong>4 · Safe consumption</strong><span>链上 verifier、consumer guard、监控、治理与应急</span></div>
+    </div>
+
+    <p class="section-label">Learning tracks and completion evidence</p>
+    <table class="compact">
+      <thead><tr><th style="width:8%">优先级</th><th style="width:24%">学习模块</th><th style="width:34%">需要回答的问题</th><th>完成证据</th></tr></thead>
+      <tbody>
+        <tr><td><strong>P0</strong></td><td>资产身份与单位</td><td>pair、chain、contract、decimals、quote currency 和倒数换算是否一致？</td><td>Source registry + 转换单元测试</td></tr>
+        <tr><td><strong>P0</strong></td><td>市场微结构</td><td>midpoint 何时失真？spread、depth、slippage、recent trades 如何表示可交易价格？</td><td>拒绝 crossed / wide spread / low depth / stale</td></tr>
+        <tr><td><strong>P0</strong></td><td>聚合与 confidence</td><td>fixed mean、median、weighted median、TWAP 在 outlier、depeg 和 source outage 下如何表现？</td><td>同一 snapshot 可重算 + 故障注入对比</td></tr>
+        <tr><td><strong>P1</strong></td><td>时间与不可变 round</td><td>observedAt、receivedAt、publishedAt、validUntil、roundId 如何防止乱序和过期？</td><td>持久化 round；拒绝 future / expired / regression</td></tr>
+        <tr><td><strong>P1</strong></td><td>签名、domain 与 quorum</td><td>签名证明什么？如何防止 tamper、duplicate signer、wrong deployment 和 replay？</td><td>2-of-3 demo + canonical test vectors + key rotation</td></tr>
+        <tr><td><strong>P1</strong></td><td>Consumer safety 与 TUSD</td><td>Oracle 失效时哪些操作必须 pause？TUSD peg、流动性和赎回如何与 TBC/USD 区分？</td><td>Verifier/circuit-breaker tests + 独立 TUSD 风险文档</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2">
+      <article class="card"><h3>推荐的下一个学习 Sprint</h3><ul class="small muted">
+        <li>记录一组真实 multi-source snapshots 和 exchange timestamps。</li>
+        <li>计算 <code>spreadBps</code>、<code>sourceAgeMs</code>、<code>observationSkewMs</code> 和 <code>deviationFromMedianBps</code>。</li>
+        <li>比较 weighted mean / median / weighted median / TWAP。</li>
+        <li>注入 stale、outlier、crossed book、depeg 和 source outage。</li>
+      </ul></article>
+      <article class="card"><h3>Production learning gate</h3><ul class="small muted">
+        <li>能解释每个 source、单位、换算与为何接受/拒绝。</li>
+        <li>故障注入证明不合格时 fail closed，且恢复需连续健康窗口。</li>
+        <li>存在独立 signer、持久化 rounds、防 replay 和 on-chain consumer checks。</li>
+        <li>不把 TUSD 的 peg/流动性假设当成 TBC 抵押价格的结论。</li>
+      </ul></article>
+    </div>
+
+    <div class="decision-box">
+      <h3>先学数据质量，再学签名</h3>
+      <p>WebSocket 只解决传输速度；签名只证明“谁发布了这份报告”，不能证明计算本身正确。先让聚合器识别坏市场、量化 confidence 并安全停止，再为合格结果加入签名、quorum 与链上验证。</p>
+    </div>
+
+    <p class="tiny muted" style="margin-top:3mm">Evidence note：本页是学习路线与完成标准，不代表 production 能力已实现。研究依据包括 Chainlink Data Feeds、Pyth aggregation/best practices、RedStone architecture 与 API3 data feeds/OEV 官方文档（accessed 1 Dec 2026）。</p>
+    <div class="page-footer">Oracle learning roadmap · End</div><div class="page-number">12</div>
   </section>
 </body>
 </html>
