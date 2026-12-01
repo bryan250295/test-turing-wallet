@@ -474,6 +474,8 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 .oracle-input-grid, .oracle-report-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
 .oracle-input-grid label, .oracle-report-grid label { min-width: 0; margin: 8px 0; color: #aebed3; font-size: .75rem; }
 .oracle-input-grid input, .oracle-report-grid input { min-width: 0; padding: 11px; font-size: .85rem; }
+.oracle-input-grid input:disabled { cursor: not-allowed; opacity: 1; border-color: #294866; color: #b9d0e8; background: #091727; -webkit-text-fill-color: #b9d0e8; }
+.oracle-input-grid input:disabled::placeholder { color: #6f849c; -webkit-text-fill-color: #6f849c; }
 .oracle-weight-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .oracle-weight-list span { padding: 7px 9px; border: 1px solid #30445f; border-radius: 999px; color: #9fb2ca; background: #132238; font-size: .72rem; }
 .oracle-weight-list strong { color: #7ce6bc; }

@@ -19,11 +19,6 @@ const LBANK_WEIGHT = marketCompositeWeight('lbank-tbc-usdt');
 const MEXC_WEIGHT = marketCompositeWeight('mexc-tbc-usdt');
 const COMPOSITE_SOURCE_SPECS = MARKET_SOURCE_SPECS.filter((source) => source.weight != null);
 const EXAMPLE_MARKET_INPUTS = {
-	hyperliquidUsdc: '3.10',
-	usdcUsdt: '0.9998',
-	lbankUsdt: '3.08',
-	mexcUsdt: '3.12',
-	usdtUsd: '0.9995',
 	walletTbc: '2',
 	roundId: 'learning-round-1',
 };
@@ -232,6 +227,10 @@ function decimal(value: number | null, digits = 8) {
 	return value == null ? '—' : value.toFixed(digits).replace(/\.?0+$/, '');
 }
 
+function marketInputValue(value: number | null) {
+	return value == null ? '' : decimal(value);
+}
+
 function displayTime(value: string | null | undefined) {
 	if (!value || !Number.isFinite(Date.parse(value))) return '—';
 	return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' }).format(new Date(value));
@@ -253,11 +252,6 @@ function sourceStateLabel(state: LiveMarketSource['streamState']) {
 }
 
 export default function MarketPage() {
-	const [hyperliquidUsdc, setHyperliquidUsdc] = useState(EXAMPLE_MARKET_INPUTS.hyperliquidUsdc);
-	const [usdcUsdt, setUsdcUsdt] = useState(EXAMPLE_MARKET_INPUTS.usdcUsdt);
-	const [lbankUsdt, setLbankUsdt] = useState(EXAMPLE_MARKET_INPUTS.lbankUsdt);
-	const [mexcUsdt, setMexcUsdt] = useState(EXAMPLE_MARKET_INPUTS.mexcUsdt);
-	const [usdtUsd, setUsdtUsd] = useState(EXAMPLE_MARKET_INPUTS.usdtUsd);
 	const [walletTbc, setWalletTbc] = useState(EXAMPLE_MARKET_INPUTS.walletTbc);
 	const [roundId, setRoundId] = useState(EXAMPLE_MARKET_INPUTS.roundId);
 	const [times, setTimes] = useState(initialTimes);
@@ -338,12 +332,32 @@ export default function MarketPage() {
 		};
 	}, [acceptLiveSnapshot, loadLive]);
 
+	const liveSourcesByKey = useMemo(() => new Map<MarketSourceKey, LiveMarketSource>(
+		(live?.sources ?? []).map((source) => [source.key, source]),
+	), [live]);
+	const availableMidpoint = (key: MarketSourceKey) => {
+		const source = liveSourcesByKey.get(key);
+		if (!live || source?.status !== 'available' || source.midpoint == null || !source.observedAt || !source.receivedAt) return null;
+		const observedAt = Date.parse(source.observedAt);
+		const receivedAt = Date.parse(source.receivedAt);
+		const staleAfterMs = live.sourceStaleSeconds * 1_000;
+		const fresh = Number.isFinite(observedAt) && Number.isFinite(receivedAt)
+			&& observedAt <= now + 60_000 && receivedAt <= now + 60_000
+			&& now - observedAt <= staleAfterMs && now - receivedAt <= staleAfterMs;
+		return fresh ? source.midpoint : null;
+	};
+	const hyperliquidUsdc = availableMidpoint('hyperliquid-tbc-usdc');
+	const usdcUsdt = availableMidpoint('kraken-usdc-usdt');
+	const lbankUsdt = availableMidpoint('lbank-tbc-usdt');
+	const mexcUsdt = availableMidpoint('mexc-tbc-usdt');
+	const usdtUsd = availableMidpoint('kraken-usdt-usd');
+
 	const quote = useMemo(() => {
-		const hyperliquid = positiveNumber(hyperliquidUsdc);
-		const conversion = positiveNumber(usdcUsdt);
-		const lbank = positiveNumber(lbankUsdt);
-		const mexc = positiveNumber(mexcUsdt);
-		const stablecoinUsd = positiveNumber(usdtUsd);
+		const hyperliquid = hyperliquidUsdc;
+		const conversion = usdcUsdt;
+		const lbank = lbankUsdt;
+		const mexc = mexcUsdt;
+		const stablecoinUsd = usdtUsd;
 		const holding = positiveNumber(walletTbc);
 		const observed = timestamp(times.observedAt);
 		const issued = timestamp(times.issuedAt);
@@ -367,7 +381,7 @@ export default function MarketPage() {
 			reason = 'Round ID must start with a letter or number and use only letters, numbers, dots, underscores, colons or hyphens.';
 		} else if (!sourceValuesValid) {
 			status = 'invalid';
-			reason = 'Every required market and conversion price must be greater than zero.';
+			reason = 'Waiting for every required live market and conversion source.';
 		} else if (observed == null || issued == null || expires == null) {
 			status = 'invalid';
 			reason = 'Observed, issued and expiry times are required.';
@@ -400,11 +414,6 @@ export default function MarketPage() {
 	};
 
 	function resetExample() {
-		setHyperliquidUsdc(EXAMPLE_MARKET_INPUTS.hyperliquidUsdc);
-		setUsdcUsdt(EXAMPLE_MARKET_INPUTS.usdcUsdt);
-		setLbankUsdt(EXAMPLE_MARKET_INPUTS.lbankUsdt);
-		setMexcUsdt(EXAMPLE_MARKET_INPUTS.mexcUsdt);
-		setUsdtUsd(EXAMPLE_MARKET_INPUTS.usdtUsd);
 		setWalletTbc(EXAMPLE_MARKET_INPUTS.walletTbc);
 		setRoundId(EXAMPLE_MARKET_INPUTS.roundId);
 		setTimes(initialTimes());
@@ -426,7 +435,7 @@ export default function MarketPage() {
 					<h1>Market</h1>
 					<p className="intro">Build a TBC/USD reference quote from market inputs, then inspect its timing and trust checks.</p>
 				</div>
-				<button type="button" className="history-secondary" onClick={resetExample}>Reset example</button>
+				<button type="button" className="history-secondary" onClick={resetExample}>Reset learning fields</button>
 			</header>
 
 			<section className="oracle-live-panel" aria-labelledby="live-tbc-price-heading" aria-busy={liveBusy}>
@@ -470,21 +479,21 @@ export default function MarketPage() {
 			</section>
 
 			<aside className="oracle-learning-notice">
-				<strong>Manual learning simulator below.</strong> Its editable values are separate from the live market estimate above. Neither section is a signed Oracle report or safe for borrowing and liquidation.
+				<strong>Live-linked learning simulator below.</strong> Step 1 market prices update automatically from the backend aggregator; only the example wallet amount is editable in that step. This is not a signed Oracle report or safe for borrowing and liquidation.
 			</aside>
 
 			<div className="oracle-market-grid">
 				<section className="oracle-market-panel" aria-labelledby="market-sources-heading">
 					<div className="oracle-section-heading">
 						<div><span>Step 1</span><h2 id="market-sources-heading">Market sources</h2></div>
-						<small>All sources are required</small>
+						<small>Live-linked · market prices are read only</small>
 					</div>
 					<div className="oracle-input-grid">
-						<label>Hyperliquid · TBC/USDC<input inputMode="decimal" value={hyperliquidUsdc} onChange={(event) => setHyperliquidUsdc(event.target.value)} /></label>
-						<label>Kraken · USDC/USDT<input inputMode="decimal" value={usdcUsdt} onChange={(event) => setUsdcUsdt(event.target.value)} /></label>
-						<label>LBank · TBC/USDT<input inputMode="decimal" value={lbankUsdt} onChange={(event) => setLbankUsdt(event.target.value)} /></label>
-						<label>MEXC · TBC/USDT<input inputMode="decimal" value={mexcUsdt} onChange={(event) => setMexcUsdt(event.target.value)} /></label>
-						<label>USDT/USD reference<input inputMode="decimal" value={usdtUsd} onChange={(event) => setUsdtUsd(event.target.value)} /></label>
+						<label>Hyperliquid · TBC/USDC<input disabled value={marketInputValue(hyperliquidUsdc)} placeholder="Waiting for live data" title="Updated automatically from the live Hyperliquid feed" /></label>
+						<label>Kraken · USDC/USDT<input disabled value={marketInputValue(usdcUsdt)} placeholder="Waiting for live data" title="Updated automatically from the live Kraken feed" /></label>
+						<label>LBank · TBC/USDT<input disabled value={marketInputValue(lbankUsdt)} placeholder="Waiting for live data" title="Updated automatically from the live LBank feed" /></label>
+						<label>MEXC · TBC/USDT<input disabled value={marketInputValue(mexcUsdt)} placeholder="Waiting for live data" title="Updated automatically from the live MEXC feed" /></label>
+						<label>Kraken · USDT/USD<input disabled value={marketInputValue(usdtUsd)} placeholder="Waiting for live data" title="Updated automatically from the live Kraken feed" /></label>
 						<label>Example wallet · TBC<input inputMode="decimal" value={walletTbc} onChange={(event) => setWalletTbc(event.target.value)} /></label>
 					</div>
 					<div className="oracle-weight-list" aria-label="Source weights">
