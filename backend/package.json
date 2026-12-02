@@ -27,6 +27,8 @@
 		"market:quality-v2:python": "python3 scripts/verify-market-quality-v2-golden.py",
 		"market:quality-v2:replay": "tsx scripts/replay-market-quality-v2.ts",
 		"market:quality-v2:replay:test": "node --import tsx --test scripts/replay-market-quality-v2.test.ts",
+		"market:quality-v2:scenarios": "node --import tsx scripts/verify-market-quality-v2-scenarios.ts",
+		"market:quality-v2:scenarios:test": "node --import tsx --test scripts/verify-market-quality-v2-scenarios.test.ts",
 		"oracle-signer:dev": "tsx src/oracle-signer/main.ts",
 		"oracle-signer:start": "node dist/backend/src/oracle-signer/main.js",
 		"oracle-signer:test": "node --import tsx --test 'src/oracle-signer/**/*.test.ts'",

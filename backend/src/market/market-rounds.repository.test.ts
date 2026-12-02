@@ -189,7 +189,68 @@ test('paginates newest-first using a strict BigInt before cursor', async () => {
 	assert.deepEqual(findArguments!.where, { pair: 'TBC/USD', roundId: { lt: 11n } });
 });
 
-test('scans replay evidence oldest-first with fixed v1 identity filters and a strict cursor', async () => {
+test('captures one eligible replay manifest and fails closed on a missing explicit boundary', async () => {
+	let aggregateArguments: Record<string, unknown> | undefined;
+	const db = {
+		marketLearningRound: {
+			aggregate: async (value: Record<string, unknown>) => {
+				aggregateArguments = value;
+				return { _min: { roundId: 7n }, _max: { roundId: 9n }, _count: { _all: 3 } };
+			},
+		},
+	};
+	const rounds = repository(db);
+	assert.deepEqual(await rounds.captureReplayBoundary(9n), {
+		firstRoundId: '7',
+		throughRoundId: '9',
+		eligibleRoundCountAtStart: 3,
+	});
+	assert.deepEqual(aggregateArguments, {
+		where: {
+			pair: 'TBC/USD',
+			schemaVersion: 'learning-round-v1',
+			formulaVersion: 'weighted-midpoint-50-40-10-v1',
+			qualityPolicyVersion: 'learning-v1',
+			roundId: { lte: 9n },
+		},
+		_min: { roundId: true },
+		_max: { roundId: true },
+		_count: { _all: true },
+	});
+	assert.deepEqual(await rounds.captureReplayBoundary(), {
+		firstRoundId: '7',
+		throughRoundId: '9',
+		eligibleRoundCountAtStart: 3,
+	});
+	assert.deepEqual(aggregateArguments, {
+		where: {
+			pair: 'TBC/USD',
+			schemaVersion: 'learning-round-v1',
+			formulaVersion: 'weighted-midpoint-50-40-10-v1',
+			qualityPolicyVersion: 'learning-v1',
+		},
+		_min: { roundId: true },
+		_max: { roundId: true },
+		_count: { _all: true },
+	});
+	await assert.rejects(() => rounds.captureReplayBoundary(10n), /missing, pruned or ineligible/);
+});
+
+test('captures an empty automatic replay manifest without inventing a boundary', async () => {
+	const rounds = repository({
+		marketLearningRound: {
+			aggregate: async () => ({ _min: { roundId: null }, _max: { roundId: null }, _count: { _all: 0 } }),
+		},
+	});
+	assert.deepEqual(await rounds.captureReplayBoundary(), {
+		firstRoundId: null,
+		throughRoundId: null,
+		eligibleRoundCountAtStart: 0,
+	});
+	await assert.rejects(() => rounds.captureReplayBoundary(1n), /missing, pruned or ineligible/);
+});
+
+test('scans replay evidence oldest-first with fixed v1 identity filters, cursor and boundary', async () => {
 	let findArguments: Record<string, unknown> | undefined;
 	const rows = [
 		row(7n, '2026-12-01T12:00:00.000Z'),
@@ -204,7 +265,7 @@ test('scans replay evidence oldest-first with fixed v1 identity filters and a st
 			},
 		},
 	};
-	const page = await repository(db).listReplayBatch(2, 6n);
+	const page = await repository(db).listReplayBatch({ limit: 2, afterRoundId: 6n, throughRoundId: 9n });
 	assert.deepEqual(page.rounds.map((item) => item.roundId), ['7', '8']);
 	assert.equal(page.nextCursor, '8');
 	assert.equal(Object.isFrozen(page.rounds[0]?.snapshot), true);
@@ -215,7 +276,7 @@ test('scans replay evidence oldest-first with fixed v1 identity filters and a st
 		schemaVersion: 'learning-round-v1',
 		formulaVersion: 'weighted-midpoint-50-40-10-v1',
 		qualityPolicyVersion: 'learning-v1',
-		roundId: { gt: 6n },
+		roundId: { gt: 6n, lte: 9n },
 	});
 	assert.deepEqual(findArguments!.select, {
 		roundId: true,
@@ -228,9 +289,11 @@ test('scans replay evidence oldest-first with fixed v1 identity filters and a st
 test('rejects unsafe replay batch limits and cursors before querying the database', async () => {
 	let reads = 0;
 	const rounds = repository({ marketLearningRound: { findMany: async () => { reads += 1; return []; } } });
-	await assert.rejects(rounds.listReplayBatch(0), /Replay batch limit/);
-	await assert.rejects(rounds.listReplayBatch(501), /Replay batch limit/);
-	await assert.rejects(rounds.listReplayBatch(1, 0n), /Replay cursor/);
+	await assert.rejects(rounds.listReplayBatch({ limit: 0, throughRoundId: 1n }), /Replay batch limit/);
+	await assert.rejects(rounds.listReplayBatch({ limit: 501, throughRoundId: 1n }), /Replay batch limit/);
+	await assert.rejects(rounds.listReplayBatch({ limit: 1, afterRoundId: 0n, throughRoundId: 2n }), /Replay cursor/);
+	await assert.rejects(rounds.listReplayBatch({ limit: 1, throughRoundId: 0n }), /Replay boundary/);
+	await assert.rejects(rounds.listReplayBatch({ limit: 1, afterRoundId: 2n, throughRoundId: 2n }), /below/);
 	assert.equal(reads, 0);
 });
 

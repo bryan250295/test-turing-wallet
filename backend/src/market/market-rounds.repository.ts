@@ -48,7 +48,26 @@ export interface MarketLearningRoundReplayPage {
 	nextCursor: string | null;
 }
 
+export interface MarketLearningRoundReplayBoundary {
+	firstRoundId: string | null;
+	throughRoundId: string | null;
+	eligibleRoundCountAtStart: number;
+}
+
+export interface MarketLearningRoundReplayBatchRequest {
+	limit?: number;
+	afterRoundId?: bigint;
+	throughRoundId: bigint;
+}
+
 export const MARKET_LEARNING_REPLAY_BATCH_LIMIT = 500;
+
+const replayIdentityWhere = (): Prisma.MarketLearningRoundWhereInput => ({
+	pair: MARKET_LEARNING_ROUND_POLICY.pair,
+	schemaVersion: MARKET_LEARNING_ROUND_POLICY.schemaVersion,
+	formulaVersion: MARKET_LEARNING_ROUND_POLICY.formulaVersion,
+	qualityPolicyVersion: MARKET_QUALITY_POLICY.version,
+});
 
 function decimalText(value: MarketLearningRound['strictTbcUsd']) {
 	if (value === null) return null;
@@ -202,25 +221,64 @@ export class MarketLearningRoundsRepository {
 	}
 
 	/**
-	 * Internal read-only scan used by the database-backed quality replay CLI. It is not
-	 * exposed by the controller and is pinned to the active v1 evidence identity
-	 * so unrelated or future schemas cannot be mixed into one descriptive replay.
+	 * Capture the retained v1 replay endpoints and count in one read statement. The
+	 * returned maximum becomes the inclusive bound for every later page, excluding
+	 * round IDs above it. This does not isolate retention pruning or a lower ID that
+	 * was reserved before this read and committed later. This internal read is not
+	 * exposed by the controller.
 	 */
+	async captureReplayBoundary(requestedThroughRoundId?: bigint): Promise<MarketLearningRoundReplayBoundary> {
+		if (requestedThroughRoundId !== undefined && requestedThroughRoundId < 1n) {
+			throw new RangeError('Replay boundary must be positive.');
+		}
+		const aggregate = await this.db.marketLearningRound.aggregate({
+			where: {
+				...replayIdentityWhere(),
+				...(requestedThroughRoundId === undefined ? {} : { roundId: { lte: requestedThroughRoundId } }),
+			},
+			_min: { roundId: true },
+			_max: { roundId: true },
+			_count: { _all: true },
+		});
+		const firstRoundId = aggregate._min.roundId;
+		const throughRoundId = aggregate._max.roundId;
+		const eligibleRoundCountAtStart = aggregate._count._all;
+		if (!Number.isSafeInteger(eligibleRoundCountAtStart) || eligibleRoundCountAtStart < 0) {
+			throw new Error('Replay boundary returned an invalid eligible round count.');
+		}
+		if (requestedThroughRoundId !== undefined && throughRoundId !== requestedThroughRoundId) {
+			throw new Error('Requested replay boundary is missing, pruned or ineligible.');
+		}
+		if ((eligibleRoundCountAtStart === 0) !== (firstRoundId === null && throughRoundId === null)) {
+			throw new Error('Replay boundary aggregate is internally inconsistent.');
+		}
+		return {
+			firstRoundId: firstRoundId?.toString() ?? null,
+			throughRoundId: throughRoundId?.toString() ?? null,
+			eligibleRoundCountAtStart,
+		};
+	}
+
 	async listReplayBatch(
-		limit = MARKET_LEARNING_REPLAY_BATCH_LIMIT,
-		afterRoundId?: bigint,
+		request: MarketLearningRoundReplayBatchRequest,
 	): Promise<MarketLearningRoundReplayPage> {
+		const limit = request.limit ?? MARKET_LEARNING_REPLAY_BATCH_LIMIT;
+		const { afterRoundId, throughRoundId } = request;
 		if (!Number.isSafeInteger(limit) || limit < 1 || limit > MARKET_LEARNING_REPLAY_BATCH_LIMIT) {
 			throw new RangeError(`Replay batch limit must be between 1 and ${MARKET_LEARNING_REPLAY_BATCH_LIMIT}.`);
 		}
 		if (afterRoundId !== undefined && afterRoundId < 1n) throw new RangeError('Replay cursor must be positive.');
+		if (throughRoundId < 1n) throw new RangeError('Replay boundary must be positive.');
+		if (afterRoundId !== undefined && afterRoundId >= throughRoundId) {
+			throw new RangeError('Replay cursor must be below the inclusive boundary.');
+		}
 		const rows = await this.db.marketLearningRound.findMany({
 			where: {
-				pair: MARKET_LEARNING_ROUND_POLICY.pair,
-				schemaVersion: MARKET_LEARNING_ROUND_POLICY.schemaVersion,
-				formulaVersion: MARKET_LEARNING_ROUND_POLICY.formulaVersion,
-				qualityPolicyVersion: MARKET_QUALITY_POLICY.version,
-				...(afterRoundId === undefined ? {} : { roundId: { gt: afterRoundId } }),
+				...replayIdentityWhere(),
+				roundId: {
+					...(afterRoundId === undefined ? {} : { gt: afterRoundId }),
+					lte: throughRoundId,
+				},
 			},
 			orderBy: { roundId: 'asc' },
 			take: limit + 1,

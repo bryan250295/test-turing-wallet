@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import 'dotenv/config';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { rename, unlink, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import {
@@ -11,20 +11,26 @@ import { PrismaService } from '../src/database/prisma.service';
 import {
 	MARKET_LEARNING_REPLAY_BATCH_LIMIT,
 	MarketLearningRoundsRepository,
+	type MarketLearningRoundReplayBoundary,
 	type MarketLearningRoundReplayRecord,
 } from '../src/market/market-rounds.repository';
 import {
+	MARKET_QUALITY_REPLAY_V2_SCHEMA_VERSION,
 	replayMarketQualityV2,
 	type MarketQualityReplayResultV2,
 } from '../src/market/market-quality-replay-v2';
+import { MARKET_QUALITY_POLICY_V2 } from '../src/market/market-quality-v2';
 
-export const MARKET_QUALITY_REPLAY_CLI_SCHEMA_VERSION = 'market-quality-replay-cli-v1' as const;
+export const MARKET_QUALITY_REPLAY_CLI_SCHEMA_VERSION = 'market-quality-replay-cli-v2' as const;
+export const MARKET_QUALITY_REPLAY_INPUT_FINGERPRINT_VERSION = 'market-quality-replay-input-v1' as const;
 export const DEFAULT_MARKET_QUALITY_REPLAY_MAX_ROUNDS = 43_200;
 export const MAX_MARKET_QUALITY_REPLAY_ROUNDS = 43_200;
+export const MAX_POSTGRES_BIGINT = 9_223_372_036_854_775_807n;
 
 export interface MarketQualityReplayCliOptions {
 	maxRounds: number;
 	outputPath: string | null;
+	throughRoundId: bigint | null;
 }
 
 export interface MarketQualityReplayScan {
@@ -36,14 +42,30 @@ export interface MarketQualityReplayScan {
 		qualityPolicyVersion: typeof MARKET_QUALITY_POLICY.version;
 	};
 	order: 'roundId-ascending';
-	consistency: 'best-effort-live-read';
-	deterministicScope: 'fixed-input-only';
+	consistency: 'fixed-upper-bound-best-effort-live-read';
+	deterministicScope: 'fixed-boundary-and-observed-input-only';
 	batchLimit: typeof MARKET_LEARNING_REPLAY_BATCH_LIMIT;
 	maxRounds: number;
+	boundary: {
+		mode: 'captured-latest-eligible' | 'explicit-eligible-round';
+		requestedRoundId: string | null;
+		firstRoundIdAtStart: string | null;
+		throughRoundId: string | null;
+		inclusive: true;
+		eligibleRoundCountAtStart: number;
+		roundIdsAboveBoundaryExcluded: true;
+		retentionPruneIsolation: false;
+	};
 	scannedRounds: number;
 	firstRoundId: string | null;
 	lastRoundId: string | null;
 	truncated: boolean;
+	inputFingerprint: {
+		algorithm: 'sha256';
+		canonicalization: 'recursive-key-sorted-json-lines-v1';
+		scope: 'evaluator-source-boundary-and-ordered-scanned-records';
+		value: string;
+	};
 }
 
 export interface MarketQualityReplayCliDocument {
@@ -55,11 +77,15 @@ export interface MarketQualityReplayCliDocument {
 		replayOnly: true;
 		automaticThresholdSelection: false;
 	};
+	coverage: {
+		retainedInput: 'no-input' | 'complete-boundary' | 'truncated-prefix';
+		evaluation: 'no-input' | 'complete' | 'has-unavailable-rounds';
+	};
 	scan: MarketQualityReplayScan;
 	replay: MarketQualityReplayResultV2;
 }
 
-type ReplayReader = Pick<MarketLearningRoundsRepository, 'listReplayBatch'>;
+type ReplayReader = Pick<MarketLearningRoundsRepository, 'captureReplayBoundary' | 'listReplayBatch'>;
 
 function canonicalTimestampMs(value: string, label: string) {
 	const milliseconds = Date.parse(value);
@@ -83,9 +109,16 @@ function validateReplayRecordTime(record: MarketLearningRoundReplayRecord) {
 	}
 }
 
-function optionValue(argument: string, name: '--max-rounds' | '--output') {
+function optionValue(argument: string, name: '--max-rounds' | '--output' | '--through-round-id') {
 	const prefix = `${name}=`;
 	return argument.startsWith(prefix) ? argument.slice(prefix.length) : null;
+}
+
+function strictPostgresBigint(value: string, label: string) {
+	if (!/^[1-9]\d*$/.test(value)) throw new Error(`${label} must be a canonical positive base-10 integer.`);
+	const parsed = BigInt(value);
+	if (parsed > MAX_POSTGRES_BIGINT) throw new Error(`${label} exceeds the PostgreSQL BIGINT range.`);
+	return parsed;
 }
 
 function strictPositiveInteger(value: string, label: string) {
@@ -102,12 +135,14 @@ function strictOutputPath(value: string) {
 	return value;
 }
 
-/** Parse only the two documented flags; positional and duplicate arguments fail closed. */
+/** Parse only the documented flags; positional and duplicate arguments fail closed. */
 export function parseMarketQualityReplayCliArgs(argv: readonly string[]): MarketQualityReplayCliOptions {
 	let maxRounds = DEFAULT_MARKET_QUALITY_REPLAY_MAX_ROUNDS;
 	let outputPath: string | null = null;
+	let throughRoundId: bigint | null = null;
 	let sawMaxRounds = false;
 	let sawOutput = false;
+	let sawThroughRoundId = false;
 	for (let index = 0; index < argv.length; index += 1) {
 		const argument = argv[index]!;
 		const inlineMaxRounds = optionValue(argument, '--max-rounds');
@@ -131,70 +166,209 @@ export function parseMarketQualityReplayCliArgs(argv: readonly string[]): Market
 			outputPath = strictOutputPath(value);
 			continue;
 		}
+		const inlineThroughRoundId = optionValue(argument, '--through-round-id');
+		if (argument === '--through-round-id' || inlineThroughRoundId !== null) {
+			if (sawThroughRoundId) throw new Error('--through-round-id may be provided only once.');
+			sawThroughRoundId = true;
+			const value = inlineThroughRoundId ?? argv[++index];
+			if (value === undefined || value.startsWith('--')) throw new Error('--through-round-id requires a value.');
+			throughRoundId = strictPostgresBigint(value, '--through-round-id');
+			continue;
+		}
 		throw new Error(`Unknown argument: ${argument}`);
 	}
-	return { maxRounds, outputPath };
+	return { maxRounds, outputPath, throughRoundId };
+}
+
+export interface MarketQualityReplayScanOptions {
+	maxRounds: number;
+	throughRoundId: bigint | null;
+}
+
+function canonicalJson(value: unknown): string {
+	if (value === null || typeof value === 'string' || typeof value === 'boolean') return JSON.stringify(value);
+	if (typeof value === 'number') {
+		if (!Number.isFinite(value)) throw new Error('Replay fingerprint input contains a non-finite number.');
+		return JSON.stringify(value);
+	}
+	if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+	if (typeof value === 'object') {
+		return `{${Object.keys(value as Record<string, unknown>).sort().map((key) => {
+			const nested = (value as Record<string, unknown>)[key];
+			if (nested === undefined) throw new Error('Replay fingerprint input contains an undefined value.');
+			return `${JSON.stringify(key)}:${canonicalJson(nested)}`;
+		}).join(',')}}`;
+	}
+	throw new Error('Replay fingerprint input contains an unsupported value.');
+}
+
+const scanSource = () => ({
+	storage: 'market_learning_rounds' as const,
+	pair: MARKET_LEARNING_ROUND_POLICY.pair,
+	snapshotSchemaVersion: MARKET_LEARNING_ROUND_POLICY.schemaVersion,
+	formulaVersion: MARKET_LEARNING_ROUND_POLICY.formulaVersion,
+	qualityPolicyVersion: MARKET_QUALITY_POLICY.version,
+});
+
+export function fingerprintMarketLearningRounds(
+	rounds: readonly MarketLearningRoundReplayRecord[],
+	boundary: MarketLearningRoundReplayBoundary,
+	truncated: boolean,
+) {
+	const hash = createHash('sha256');
+	hash.update(`${MARKET_QUALITY_REPLAY_INPUT_FINGERPRINT_VERSION}\n`, 'utf8');
+	hash.update(`${canonicalJson({
+		evaluator: {
+			cliSchemaVersion: MARKET_QUALITY_REPLAY_CLI_SCHEMA_VERSION,
+			coreSchemaVersion: MARKET_QUALITY_REPLAY_V2_SCHEMA_VERSION,
+			activePolicyVersion: MARKET_QUALITY_POLICY.version,
+			replayPolicyVersion: MARKET_QUALITY_POLICY_V2.version,
+		},
+		source: scanSource(),
+		boundary: {
+			firstRoundIdAtStart: boundary.firstRoundId,
+			throughRoundId: boundary.throughRoundId,
+			eligibleRoundCountAtStart: boundary.eligibleRoundCountAtStart,
+		},
+		scannedRounds: rounds.length,
+		truncated,
+	})}\n`, 'utf8');
+	for (const round of rounds) {
+		hash.update(`${canonicalJson({
+			roundId: round.roundId,
+			bucketStart: round.bucketStart,
+			generatedAt: round.generatedAt,
+			snapshot: round.snapshot,
+		})}\n`, 'utf8');
+	}
+	return hash.digest('hex');
+}
+
+function validateBoundary(
+	boundary: MarketLearningRoundReplayBoundary,
+	requestedThroughRoundId: bigint | null,
+) {
+	if (!Number.isSafeInteger(boundary.eligibleRoundCountAtStart) || boundary.eligibleRoundCountAtStart < 0) {
+		throw new Error('Replay boundary has an invalid eligible round count.');
+	}
+	for (const value of [boundary.firstRoundId, boundary.throughRoundId]) {
+		if (value !== null && !/^[1-9]\d*$/.test(value)) throw new Error('Replay boundary has an invalid round ID.');
+	}
+	if (boundary.eligibleRoundCountAtStart === 0) {
+		if (boundary.firstRoundId !== null || boundary.throughRoundId !== null || requestedThroughRoundId !== null) {
+			throw new Error('Replay boundary is inconsistent with an empty history.');
+		}
+		return;
+	}
+	if (boundary.firstRoundId === null || boundary.throughRoundId === null) {
+		throw new Error('Replay boundary is missing a non-empty history endpoint.');
+	}
+	if (BigInt(boundary.firstRoundId) > BigInt(boundary.throughRoundId)) {
+		throw new Error('Replay boundary endpoints are reversed.');
+	}
+	if (requestedThroughRoundId !== null && BigInt(boundary.throughRoundId) !== requestedThroughRoundId) {
+		throw new Error('Replay repository did not honor the requested boundary.');
+	}
 }
 
 export async function scanMarketLearningRounds(
 	repository: ReplayReader,
-	maxRounds: number,
+	options: MarketQualityReplayScanOptions,
 ): Promise<{ rounds: MarketLearningRoundReplayRecord[]; scan: MarketQualityReplayScan }> {
+	const { maxRounds, throughRoundId: requestedThroughRoundId } = options;
 	if (!Number.isSafeInteger(maxRounds) || maxRounds < 1 || maxRounds > MAX_MARKET_QUALITY_REPLAY_ROUNDS) {
 		throw new RangeError(`Replay maximum must be between 1 and ${MAX_MARKET_QUALITY_REPLAY_ROUNDS}.`);
 	}
+	if (requestedThroughRoundId !== null
+		&& (requestedThroughRoundId < 1n || requestedThroughRoundId > MAX_POSTGRES_BIGINT)) {
+		throw new RangeError('Replay boundary is outside the PostgreSQL BIGINT range.');
+	}
+	const boundary = await repository.captureReplayBoundary(requestedThroughRoundId ?? undefined);
+	validateBoundary(boundary, requestedThroughRoundId);
 	const rounds: MarketLearningRoundReplayRecord[] = [];
 	let afterRoundId: bigint | undefined;
 	let lastRoundId: bigint | undefined;
-	let truncated = false;
-	while (rounds.length < maxRounds) {
-		const limit = Math.min(MARKET_LEARNING_REPLAY_BATCH_LIMIT, maxRounds - rounds.length);
-		const page = await repository.listReplayBatch(limit, afterRoundId);
+	const truncated = boundary.eligibleRoundCountAtStart > maxRounds;
+	const expectedRounds = Math.min(boundary.eligibleRoundCountAtStart, maxRounds);
+	const effectiveThroughRoundId = boundary.throughRoundId === null ? null : BigInt(boundary.throughRoundId);
+	while (rounds.length < expectedRounds) {
+		if (effectiveThroughRoundId === null) throw new Error('Replay boundary disappeared before paging.');
+		const limit = Math.min(MARKET_LEARNING_REPLAY_BATCH_LIMIT, expectedRounds - rounds.length);
+		const page = await repository.listReplayBatch({ limit, afterRoundId, throughRoundId: effectiveThroughRoundId });
 		if (page.rounds.length > limit) throw new Error('Replay repository exceeded the requested batch limit.');
+		if (page.rounds.length === 0) throw new Error('Replay history changed before the captured manifest was read.');
 		for (const round of page.rounds) {
 			validateReplayRecordTime(round);
 			if (!/^[1-9]\d*$/.test(round.roundId)) throw new Error('Replay repository returned an invalid round ID.');
 			const roundId = BigInt(round.roundId);
+			if (roundId > effectiveThroughRoundId) throw new Error('Replay repository returned a round above the fixed boundary.');
 			if (lastRoundId !== undefined && roundId <= lastRoundId) {
 				throw new Error('Replay repository rounds are not strictly ascending.');
 			}
 			lastRoundId = roundId;
 		}
 		rounds.push(...page.rounds);
-		if (page.nextCursor === null) break;
-		if (!/^[1-9]\d*$/.test(page.nextCursor)) throw new Error('Replay repository returned an invalid cursor.');
-		const nextCursor = BigInt(page.nextCursor);
-		if (page.rounds.length === 0 || nextCursor !== lastRoundId) {
-			throw new Error('Replay repository cursor does not identify the final returned round.');
+		if (page.nextCursor !== null) {
+			if (!/^[1-9]\d*$/.test(page.nextCursor)) throw new Error('Replay repository returned an invalid cursor.');
+			const nextCursor = BigInt(page.nextCursor);
+			if (nextCursor !== lastRoundId) throw new Error('Replay repository cursor does not identify the final returned round.');
+			if (nextCursor >= effectiveThroughRoundId) throw new Error('Replay repository cursor reached or exceeded the fixed boundary.');
+			if (afterRoundId !== undefined && nextCursor <= afterRoundId) {
+				throw new Error('Replay repository cursor did not advance.');
+			}
+			afterRoundId = nextCursor;
 		}
-		if (afterRoundId !== undefined && nextCursor <= afterRoundId) {
-			throw new Error('Replay repository cursor did not advance.');
+		if (rounds.length < expectedRounds && page.nextCursor === null) {
+			throw new Error('Replay history was pruned or changed before the captured manifest was complete.');
 		}
-		afterRoundId = nextCursor;
-		if (rounds.length === maxRounds) {
-			truncated = true;
+		if (rounds.length === expectedRounds) {
+			if (truncated !== (page.nextCursor !== null)) {
+				throw new Error('Replay truncation does not match the captured manifest.');
+			}
 			break;
 		}
 	}
+	if (rounds.length !== expectedRounds) throw new Error('Replay scan count does not match the captured manifest.');
+	if (expectedRounds > 0 && rounds[0]?.roundId !== boundary.firstRoundId) {
+		throw new Error('Replay scan first round does not match the captured manifest.');
+	}
+	if (!truncated && expectedRounds > 0) {
+		if (rounds.at(-1)?.roundId !== boundary.throughRoundId) {
+			throw new Error('Replay scan final round does not match the captured manifest.');
+		}
+	} else if (truncated && lastRoundId !== undefined && effectiveThroughRoundId !== null && lastRoundId >= effectiveThroughRoundId) {
+		throw new Error('Truncated replay prefix unexpectedly reached the fixed boundary.');
+	}
+	const fingerprint = fingerprintMarketLearningRounds(rounds, boundary, truncated);
 	return {
 		rounds,
 		scan: {
-			source: {
-				storage: 'market_learning_rounds',
-				pair: MARKET_LEARNING_ROUND_POLICY.pair,
-				snapshotSchemaVersion: MARKET_LEARNING_ROUND_POLICY.schemaVersion,
-				formulaVersion: MARKET_LEARNING_ROUND_POLICY.formulaVersion,
-				qualityPolicyVersion: MARKET_QUALITY_POLICY.version,
-			},
+			source: scanSource(),
 			order: 'roundId-ascending',
-			consistency: 'best-effort-live-read',
-			deterministicScope: 'fixed-input-only',
+			consistency: 'fixed-upper-bound-best-effort-live-read',
+			deterministicScope: 'fixed-boundary-and-observed-input-only',
 			batchLimit: MARKET_LEARNING_REPLAY_BATCH_LIMIT,
 			maxRounds,
+			boundary: {
+				mode: requestedThroughRoundId === null ? 'captured-latest-eligible' : 'explicit-eligible-round',
+				requestedRoundId: requestedThroughRoundId?.toString() ?? null,
+				firstRoundIdAtStart: boundary.firstRoundId,
+				throughRoundId: boundary.throughRoundId,
+				inclusive: true,
+				eligibleRoundCountAtStart: boundary.eligibleRoundCountAtStart,
+				roundIdsAboveBoundaryExcluded: true,
+				retentionPruneIsolation: false,
+			},
 			scannedRounds: rounds.length,
 			firstRoundId: rounds[0]?.roundId ?? null,
 			lastRoundId: rounds.at(-1)?.roundId ?? null,
 			truncated,
+			inputFingerprint: {
+				algorithm: 'sha256',
+				canonicalization: 'recursive-key-sorted-json-lines-v1',
+				scope: 'evaluator-source-boundary-and-ordered-scanned-records',
+				value: fingerprint,
+			},
 		},
 	};
 }
@@ -206,6 +380,13 @@ export function buildMarketQualityReplayCliDocument(
 	if (scan.scannedRounds !== replay.totals.inputRounds) {
 		throw new Error('Replay input count does not match the database scan count.');
 	}
+	const unavailableRounds = replay.totals.inputRounds - replay.totals.evaluatedRounds;
+	const retainedInput = replay.totals.inputRounds === 0
+		? 'no-input'
+		: scan.truncated ? 'truncated-prefix' : 'complete-boundary';
+	const evaluation = replay.totals.inputRounds === 0
+		? 'no-input'
+		: unavailableRounds > 0 ? 'has-unavailable-rounds' : 'complete';
 	return {
 		schemaVersion: MARKET_QUALITY_REPLAY_CLI_SCHEMA_VERSION,
 		purpose: 'historical-replay-evidence',
@@ -215,6 +396,7 @@ export function buildMarketQualityReplayCliDocument(
 			replayOnly: true,
 			automaticThresholdSelection: false,
 		},
+		coverage: { retainedInput, evaluation },
 		scan,
 		replay,
 	};
@@ -240,9 +422,9 @@ export async function writeReplayOutputAtomically(outputPath: string, json: stri
 
 export async function executeMarketQualityReplay(
 	repository: ReplayReader,
-	options: Pick<MarketQualityReplayCliOptions, 'maxRounds'>,
+	options: Pick<MarketQualityReplayCliOptions, 'maxRounds' | 'throughRoundId'>,
 ) {
-	const { rounds, scan } = await scanMarketLearningRounds(repository, options.maxRounds);
+	const { rounds, scan } = await scanMarketLearningRounds(repository, options);
 	const replay = replayMarketQualityV2(rounds.map((round) => ({ roundId: round.roundId, snapshot: round.snapshot })));
 	return buildMarketQualityReplayCliDocument(scan, replay);
 }

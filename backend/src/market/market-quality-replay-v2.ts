@@ -65,7 +65,11 @@ export interface MarketQualityReplayMetricSummaryV2 {
 		minimumInclusive: string | null;
 		maximumInclusive: string;
 	};
+	inputRoundCount: number;
+	evaluatedRoundCount: number;
+	replayUnavailableRoundCount: number;
 	sampleCount: number;
+	/** Missing metric values among evaluated rounds only. */
 	missingSampleCount: number;
 	belowMinimumCount: number;
 	aboveMaximumCount: number;
@@ -115,6 +119,7 @@ export interface MarketQualityReplayResultV2 {
 			'unavailable-source-values-are-censored',
 			'derived-metrics-are-conditionally-observed',
 			'future-lead-distribution-is-not-summarized',
+			'replay-unavailable-rounds-are-separated-from-source-missing-values',
 		];
 	};
 	totals: {
@@ -248,6 +253,41 @@ function canonicalRejectionCodes(quality: MarketSourceQuality) {
 	return codes;
 }
 
+const V1_QUALITY_METRIC_FIELDS = [
+	'spreadBps',
+	'sourceAgeMs',
+	'receiptLagMs',
+	'observationSkewMs',
+	'deviationFromMedianBps',
+	'stablecoinPegDeviationBps',
+] as const satisfies readonly (keyof MarketSourceQuality)[];
+
+function sameStoredV1Quality(stored: MarketSourceQuality, recomputed: MarketSourceQuality) {
+	if (!stored || typeof stored !== 'object' || stored.accepted !== recomputed.accepted) return false;
+	if (!V1_QUALITY_METRIC_FIELDS.every((field) => Object.is(stored[field], recomputed[field]))) return false;
+	if (!Array.isArray(stored.rejectionReasons)
+		|| stored.rejectionReasons.length !== recomputed.rejectionReasons.length) return false;
+	return stored.rejectionReasons.every((reason, index) => {
+		const expected = recomputed.rejectionReasons[index];
+		return expected !== undefined && reason !== null && typeof reason === 'object'
+			&& reason.code === expected.code
+			&& reason.message === expected.message;
+	});
+}
+
+function canonicalTimestampMs(value: string) {
+	const match = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})\.(\d{3,9})Z$/.exec(value);
+	if (!match) return null;
+	// Quality policies operate on integer epoch milliseconds. Exchange payloads may
+	// preserve micro/nanosecond text, so make the precision loss explicit instead of
+	// depending on a runtime's permissive Date.parse handling.
+	const normalized = `${match[1]}.${match[2]!.slice(0, 3)}Z`;
+	const parsed = Date.parse(normalized);
+	return Number.isSafeInteger(parsed) && parsed >= 0 && new Date(parsed).toISOString() === normalized
+		? parsed
+		: null;
+}
+
 function parseMetricUnits(definition: MetricDefinition, value: string) {
 	if (definition.scaleDecimals === 0) {
 		if (!/^-?(?:0|[1-9]\d*)$/.test(value)) throw new Error('Replay millisecond metric is not canonical.');
@@ -279,7 +319,12 @@ function nearestRank(samples: readonly MetricSample[], percentile: 50 | 95 | 99)
 	return samples[rank - 1]!.value;
 }
 
-function metricSummary(key: MarketSourceKey, accumulator: MetricAccumulator, evaluatedRounds: number): MarketQualityReplayMetricSummaryV2 {
+function metricSummary(
+	key: MarketSourceKey,
+	accumulator: MetricAccumulator,
+	inputRounds: number,
+	evaluatedRounds: number,
+): MarketQualityReplayMetricSummaryV2 {
 	const samples = [...accumulator.samples].sort((left, right) => left.units < right.units ? -1 : left.units > right.units ? 1 : 0);
 	const definition = accumulator.definition;
 	return {
@@ -293,6 +338,9 @@ function metricSummary(key: MarketSourceKey, accumulator: MetricAccumulator, eva
 				: formatScaledUnits(definition.minimumUnits, definition.scaleDecimals),
 			maximumInclusive: formatScaledUnits(definition.maximumUnits, definition.scaleDecimals),
 		},
+		inputRoundCount: inputRounds,
+		evaluatedRoundCount: evaluatedRounds,
+		replayUnavailableRoundCount: inputRounds - evaluatedRounds,
 		sampleCount: samples.length,
 		missingSampleCount: evaluatedRounds - samples.length,
 		belowMinimumCount: samples.filter((sample) => sample.belowMinimum).length,
@@ -378,6 +426,11 @@ export function replayMarketQualityV2(
 	rounds: readonly MarketQualityReplayInputRoundV2[],
 	options: MarketQualityReplayOptionsV2 = {},
 ): MarketQualityReplayResultV2 {
+	for (const round of rounds) {
+		if (!/^[1-9]\d*$/.test(round.roundId)) {
+			throw new Error('Replay round IDs must be canonical positive decimal integers.');
+		}
+	}
 	const orderedRounds = [...rounds].sort((left, right) => compareRoundIds(left.roundId, right.roundId));
 	const seenRoundIds = new Set<string>();
 	for (const round of orderedRounds) {
@@ -414,8 +467,8 @@ export function replayMarketQualityV2(
 	};
 
 	for (const round of orderedRounds) {
-		const generatedAtMs = Date.parse(round.snapshot.generatedAt);
-		if (!Number.isSafeInteger(generatedAtMs) || generatedAtMs < 0) {
+		const generatedAtMs = canonicalTimestampMs(round.snapshot.generatedAt);
+		if (generatedAtMs === null) {
 			unavailable(round, 'invalid-evaluation-time');
 			continue;
 		}
@@ -425,6 +478,14 @@ export function replayMarketQualityV2(
 		}
 		const sourceByKey = new Map(round.snapshot.sources.map((source) => [source.key, source] as const));
 		const v1Candidates = MARKET_SOURCE_SPECS.map((spec) => candidate(sourceByKey.get(spec.key)!));
+		const invalidTimestampSource = MARKET_SOURCE_SPECS.find((spec) => {
+			const source = sourceByKey.get(spec.key)!;
+			return [source.observedAt, source.receivedAt].some((value) => value !== null && canonicalTimestampMs(value) === null);
+		});
+		if (invalidTimestampSource) {
+			unavailable(round, 'candidate-adaptation-failed', invalidTimestampSource.key);
+			continue;
+		}
 
 		const adapted = [];
 		let adaptationFailure: MarketSourceKey | null = null;
@@ -463,14 +524,13 @@ export function replayMarketQualityV2(
 			const source = sourceByKey.get(spec.key)!;
 			const sourceV2 = v2ByKey.get(spec.key)!;
 			try {
-				const recordedCodes = canonicalRejectionCodes(source.quality);
 				const recomputedV1 = v1.get(spec.key);
 				if (!recomputedV1) throw new Error('Recomputed v1 result is incomplete.');
-				const recomputedCodes = canonicalRejectionCodes(recomputedV1);
-				if (source.quality.accepted !== recomputedV1.accepted || !sameCodes(recordedCodes, recomputedCodes)) {
+				if (!sameStoredV1Quality(source.quality, recomputedV1)) {
 					integrityFailure = spec.key;
 					break;
 				}
+				const recomputedCodes = canonicalRejectionCodes(recomputedV1);
 				decisions.push({
 					key: spec.key,
 					v1Accepted: recomputedV1.accepted,
@@ -527,6 +587,7 @@ export function replayMarketQualityV2(
 			metrics.push(metricSummary(
 				spec.key,
 				metricAccumulators.get(`${spec.key}:${definition.metric}`)!,
+				rounds.length,
 				evaluatedRounds,
 			));
 		}
@@ -547,6 +608,7 @@ export function replayMarketQualityV2(
 				'unavailable-source-values-are-censored',
 				'derived-metrics-are-conditionally-observed',
 				'future-lead-distribution-is-not-summarized',
+				'replay-unavailable-rounds-are-separated-from-source-missing-values',
 			],
 		},
 		totals: {

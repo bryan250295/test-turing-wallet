@@ -206,31 +206,53 @@ npm run market:quality-v2:python
 
 Retained v1 learning rounds can also be replayed through v2 as a read-only,
 database-backed, exchange-offline descriptive inspection. The command reads
-only the append-only snapshot history, scans ascending public round IDs in
-batches of at most 500, and uses each snapshot's saved `generatedAt` as its
-evaluation time. It does not contact an exchange, write to PostgreSQL, invoke a
-signer, publish an API or alter the active policy:
+only retained snapshot history: stored rounds are update-immutable, while the
+retention job can prune old rounds. It scans ascending public round IDs in
+batches of at most 500 and uses each snapshot's saved `generatedAt` as its
+evaluation time. It does not contact an exchange, write to PostgreSQL, invoke
+a signer, publish an API or alter the active policy:
 
 ```bash
 npm run market:quality-v2:replay
 npm run market:quality-v2:replay -- --max-rounds 10000 --output ./market-quality-replay.json
+npm run market:quality-v2:replay -- --through-round-id 12345 --output ./market-quality-replay.json
 ```
 
-The default and maximum scan are both 43,200 rounds (30 days at one round per
-minute). For a fixed retained input set, standard output is deterministic JSON
-containing source identity, scan and truncation metadata, recomputed-v1 versus
-recomputed-v2 decision transitions after a stored-v1 integrity check,
-unavailable-adapter counts and nearest-rank metric distributions against the
-replay v2 example boundaries.
+The default and maximum scan are both 43,200 rounds (a nominal 30-day prefix at
+one round per minute). Retention boundary timing can leave slightly more rows,
+in which case the artifact is explicitly a truncated prefix rather than a full
+retained-window scan. Before paging, the command captures an inclusive eligible upper round,
+first round and eligible count with the same v1 identity filters. Every page is
+then constrained by that upper round, so round IDs above the captured boundary
+cannot enter the run. This is deliberately narrower than claiming that every
+later commit is excluded: a transaction can reserve a lower BIGSERIAL ID before
+the boundary read and commit it later. `--through-round-id` selects an existing
+eligible retained boundary and fails closed if it is missing, pruned or belongs
+to another evidence identity.
+
+For a fixed observed input set, standard output is deterministic JSON containing
+source identity, boundary / scan / truncation metadata, an evaluator-bound
+canonical SHA-256 input fingerprint, recomputed-v1 versus recomputed-v2 decision
+transitions after a complete stored-v1 quality integrity check, replay-unavailable
+counts and nearest-rank metric distributions against the replay v2 example
+boundaries. Each metric states its input, evaluated, replay-unavailable, sampled
+and evaluated-source-missing counts so an adapter or integrity failure cannot be
+mistaken for a complete distribution. Top-level coverage reports retained-input
+coverage separately from evaluator coverage, so a truncated prefix and an
+unavailable replay round cannot be conflated with complete calibration.
 `--output` writes the same JSON through a temporary file and an atomic rename;
 the destination path itself is not embedded in the document. Raw snapshots,
 database configuration, current wall-clock time and secrets are not emitted.
 
-The scan is explicitly marked `best-effort-live-read`: it does not hold a
-point-in-time database snapshot, so rounds appended while a multi-batch scan is
-running may enter that run. Its deterministic scope is therefore
-`fixed-input-only`; compare runs only when the retained input set or an external
-operational cutoff is held constant.
+The scan remains explicitly marked
+`fixed-upper-bound-best-effort-live-read`: it is not a point-in-time database
+transaction. A pre-reserved lower ID may become visible after boundary capture,
+and retention pruning may remove input while pages are read. The captured first
+endpoint is checked even for a truncated prefix; a complete scan also checks its
+captured count and final endpoint. A truncated prefix still cannot prove that its
+unscanned tail was retained or unchanged. Compare artifacts by their canonical
+input fingerprint and boundary metadata; the digest is an integrity/comparison
+value, not a digital signature.
 
 This output is evidence for human review, not an automatic policy proposal.
 `learning-v1` remains active, v2 stays replay-only, and the tool deliberately
@@ -240,6 +262,17 @@ versioned cutover decision. Metrics are descriptive post-gate evidence: values
 for unavailable sources are censored, some derived metrics exist only after
 earlier gates pass, and the report does not summarize the future-timestamp lead
 distribution. It must not be described as complete production calibration.
+
+The automated replay suite also exercises deterministic synthetic injected-fault
+scenarios (time boundaries, lag, skew, spread, TBC deviation, stablecoin depeg and
+source unavailability). Their labels are expected policy decisions only: they are
+not observed exchange truth, execution or liquidation outcomes, and are kept out
+of retained-history percentiles and threshold selection.
+
+```bash
+npm run market:quality-v2:scenarios
+npm run market:quality-v2:scenarios:test
+```
 
 Activating v2 would require explicit new evidence/report/stream versioning,
 reviewed historical and stress replay evidence, risk-approved threshold
@@ -256,7 +289,7 @@ minute. Recording is independent of browser WebSocket ticks and page refreshes:
 Exchange WebSockets -> in-memory quality snapshot -> 1-minute recorder
                                                     |
                                                     v
-                                      append-only PostgreSQL round
+                                      update-immutable, retention-pruned round
                                                     |
                           +-------------------------+------------------+
                           v                                            v
