@@ -16,6 +16,7 @@ import {
 } from '../../../shared/src/config/market';
 import { backendData } from '../services/backendClient';
 import { openBoundedWebSocket, type BoundedSocketState } from '../utils/boundedWebSocket';
+import RecentLearningRounds from '../components/market/RecentLearningRounds';
 
 const HYPERLIQUID_WEIGHT = marketCompositeWeight('hyperliquid-tbc-usdc');
 const LBANK_WEIGHT = marketCompositeWeight('lbank-tbc-usdt');
@@ -585,6 +586,8 @@ export default function MarketPage() {
 				{live && <p className="oracle-live-disclaimer">{live.disclaimer}</p>}
 			</section>
 
+			<RecentLearningRounds />
+
 			<aside className="oracle-learning-notice">
 				<strong>Live-linked learning simulator below.</strong> Step 1 market prices update automatically from the backend aggregator; only the example wallet amount is editable in that step. This is not a signed Oracle report or safe for borrowing and liquidation.
 			</aside>
@@ -628,7 +631,7 @@ export default function MarketPage() {
 			<section className="oracle-market-panel oracle-report-panel" aria-labelledby="report-lifecycle-heading">
 				<div className="oracle-section-heading">
 					<div><span>Step 3</span><h2 id="report-lifecycle-heading">Report lifecycle</h2></div>
-					<strong className={`oracle-quote-status oracle-quote-status-${quote.status}`} role="status">{quote.status === 'usable' ? 'Locally usable' : quote.status === 'expired' ? 'Expired' : 'Invalid'}</strong>
+					<strong className={`oracle-quote-status oracle-quote-status-${quote.status}`} role="status">{quote.status === 'usable' ? 'Learning checks pass' : quote.status === 'expired' ? 'Expired' : 'Invalid'}</strong>
 				</div>
 				<div className="oracle-report-grid">
 					<label>Round ID<input value={roundId} maxLength={128} pattern="[A-Za-z0-9][A-Za-z0-9._:-]*" aria-invalid={!validRoundId(roundId)} onChange={(event) => setRoundId(event.target.value)} /></label>

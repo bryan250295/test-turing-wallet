@@ -167,9 +167,59 @@ price.
 Quality Gate v1 still does **not** inspect order-book depth, quoted size, recent
 trades, volume or executable slippage. It also does not prove that an exchange
 symbol maps to the intended asset or contract, produce signed reports, establish
-an independent signer quorum, persist immutable rounds, or provide on-chain
-verification and replay protection. Consequently this stream remains unsuitable
-for borrowing, liquidation or any other value-moving decision.
+an independent signer quorum, or provide on-chain verification and replay
+protection. The bounded learning history below preserves aggregator observations;
+it does not change those trust boundaries. Consequently this stream remains
+unsuitable for borrowing, liquidation or any other value-moving decision.
+
+### Append-only learning rounds
+
+The backend records at most one first-write-wins observation per aligned UTC
+minute. Recording is independent of browser WebSocket ticks and page refreshes:
+
+```text
+Exchange WebSockets -> in-memory quality snapshot -> 1-minute recorder
+                                                    |
+                                                    v
+                                      append-only PostgreSQL round
+                                                    |
+                          +-------------------------+------------------+
+                          v                                            v
+             public read-only history API                    fixed 30-day prune
+                          |
+                          v
+                 recent rounds on Market page
+```
+
+Each row freezes the full generated snapshot plus scalar fields needed for
+bounded list queries. PostgreSQL enforces one `TBC/USD` row per minute, strictly
+increasing `BIGSERIAL` public cursors (gaps are allowed), valid strict/indicative
+relationships and an UPDATE-rejection trigger. Both strict-available and
+strict-suspended observations are retained so later calibration does not erase
+quality failures. Database or retention errors fail open: the live market stream
+continues and the recorder waits for its next scheduled interval rather than
+starting a tight retry loop.
+
+The runtime role has `SELECT` on the round table, but no direct table or column
+`INSERT`, `UPDATE`, `DELETE`, or sequence access. Appends go through a fixed
+`SECURITY DEFINER` database function that supplies the pair and schema/formula
+versions, uses database-owned IDs and recording timestamps, and preserves
+first-write-wins semantics. A second fixed function removes rows whose
+database-owned `recordedAt` is older than 30 days and is invoked at most daily.
+This bounded history is intended for learning replay and threshold calibration;
+consumers must not treat retention-bounded rows as a permanent ledger.
+
+Public read-only resources:
+
+- `GET /api/market/tbc-usd/rounds?limit=10&before=<roundId>` returns newest-first
+  summaries with decimal-string prices and a cursor. Limits are capped at 100.
+- `GET /api/market/tbc-usd/rounds/:roundId` returns the public summary and the
+  frozen source snapshot for one retained round.
+
+Every response explicitly reports `signerKeyId: null` and `signature: null`.
+These IDs are database observation cursors, not signed Oracle round IDs. The
+Market page loads recent history once and on manual refresh; it does not query
+the database for every upstream price event.
 
 Each upstream WebSocket uses heartbeat checks, an initial-quote timeout and a
 90-second accepted-quote inactivity timeout. It reconnects after 1, 3 and 10

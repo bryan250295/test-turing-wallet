@@ -1,6 +1,11 @@
 import { Module } from '@nestjs/common';
 import { MarketController } from './market.controller';
+import { MarketRoundRecorderService } from './market-round-recorder.service';
+import { MarketLearningRoundsRepository } from './market-rounds.repository';
 import { MarketService } from './market.service';
 
-@Module({ controllers: [MarketController], providers: [MarketService] })
+@Module({
+	controllers: [MarketController],
+	providers: [MarketService, MarketLearningRoundsRepository, MarketRoundRecorderService],
+})
 export class MarketModule {}

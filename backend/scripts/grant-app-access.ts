@@ -20,6 +20,17 @@ async function main() {
 			// All identifiers are either fixed here or validated above. No user API input enters this SQL.
 			await tx.$executeRawUnsafe(`GRANT SELECT, INSERT, UPDATE, DELETE ON ${tables.map((name) => `"${name}"`).join(', ')} TO "${user}"`);
 			await tx.$executeRawUnsafe(`GRANT SELECT, INSERT ON "audit_events" TO "${user}"`);
+			// Learning rounds are append-only. The application may read and append,
+			// while a fixed SECURITY DEFINER function owns the 30-day retention delete.
+			// Revoke possible direct-write grants from older deployments. Appends go
+			// through a fixed SECURITY DEFINER function so roundId, recordedAt and
+			// version metadata always come from trusted database code.
+			await tx.$executeRawUnsafe(`REVOKE ALL PRIVILEGES ON "market_learning_rounds" FROM "${user}"`);
+			await tx.$executeRawUnsafe(`REVOKE INSERT ("roundId", "pair", "bucketStart", "generatedAt", "recordedAt", "schemaVersion", "formulaVersion", "qualityPolicyVersion", "strictStatus", "strictTbcUsdt", "strictTbcUsd", "indicativeTbcUsdt", "indicativeTbcUsd", "coverageWeight", "sourceCount", "acceptedSourceCount", "snapshot") ON "market_learning_rounds" FROM "${user}"`);
+			await tx.$executeRawUnsafe(`REVOKE USAGE, SELECT ON SEQUENCE "market_learning_rounds_roundId_seq" FROM "${user}"`);
+			await tx.$executeRawUnsafe(`GRANT SELECT ON "market_learning_rounds" TO "${user}"`);
+			await tx.$executeRawUnsafe(`GRANT EXECUTE ON FUNCTION public.insert_market_learning_round(timestamptz, timestamptz, text, numeric, numeric, numeric, numeric, numeric, smallint, smallint, jsonb) TO "${user}"`);
+			await tx.$executeRawUnsafe(`GRANT EXECUTE ON FUNCTION public.prune_market_learning_rounds() TO "${user}"`);
 			await tx.$executeRawUnsafe(`GRANT SELECT, INSERT, UPDATE ON "bridge_assets" TO "${user}"`);
 			await tx.$executeRawUnsafe(`GRANT SELECT, INSERT, UPDATE ON "bridge_deployments" TO "${user}"`);
 			await tx.$executeRawUnsafe(`GRANT SELECT, INSERT ON "bridge_orders" TO "${user}"`);

@@ -678,3 +678,30 @@ model RedemptionWalletCall {
 	@@index([redemptionId, createdAt])
 	@@map("redemption_wallet_calls")
 }
+
+/// Append-only, unsigned learning evidence captured from the public market
+/// aggregator. The database migration rejects UPDATE statements and enforces
+/// one first-write-wins observation per UTC minute.
+model MarketLearningRound {
+	roundId                BigInt   @id @default(autoincrement())
+	pair                   String   @db.VarChar(16)
+	bucketStart            DateTime @db.Timestamptz(3)
+	generatedAt            DateTime @db.Timestamptz(3)
+	recordedAt             DateTime @default(now()) @db.Timestamptz(3)
+	schemaVersion          String   @db.VarChar(32)
+	formulaVersion         String   @db.VarChar(64)
+	qualityPolicyVersion   String   @db.VarChar(64)
+	strictStatus           String   @db.VarChar(16)
+	strictTbcUsdt          Decimal? @db.Decimal(30, 12)
+	strictTbcUsd           Decimal? @db.Decimal(30, 12)
+	indicativeTbcUsdt      Decimal? @db.Decimal(30, 12)
+	indicativeTbcUsd       Decimal? @db.Decimal(30, 12)
+	coverageWeight         Decimal  @db.Decimal(6, 5)
+	sourceCount            Int      @db.SmallInt
+	acceptedSourceCount    Int      @db.SmallInt
+	snapshot               Json
+
+	@@unique([pair, bucketStart])
+	@@index([pair, roundId(sort: Desc)])
+	@@map("market_learning_rounds")
+}

@@ -1,6 +1,21 @@
 export const MARKET_STREAM_VERSION = 2 as const;
 
 /**
+ * Bounded, append-only evidence for the learning aggregator. A round is a
+ * frozen observation, not a signed Oracle attestation and not a price that is
+ * safe for borrowing or liquidation.
+ */
+export const MARKET_LEARNING_ROUND_POLICY = {
+	schemaVersion: 'learning-round-v1',
+	pair: 'TBC/USD',
+	formulaVersion: 'weighted-midpoint-50-40-10-v1',
+	cadenceMs: 60_000,
+	retentionDays: 30,
+	defaultPageLimit: 10,
+	maxPageLimit: 100,
+} as const;
+
+/**
  * Learning-lab thresholds for the first source quality gate. These values are
  * deliberately explicit and versioned, but they are not vendor-prescribed or
  * calibrated for production borrowing/liquidation. Production limits must be

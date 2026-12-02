@@ -469,6 +469,33 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 .oracle-live-sources .oracle-source-time { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid #24384d; color: #758ba4; }
 .oracle-live-sources .unavailable .oracle-source-time { border-top-color: #51313a; }
 .oracle-live-disclaimer { margin: 14px 0 0; color: #8299b4; font-size: .69rem; line-height: 1.5; }
+.oracle-round-history { margin: 18px 0; padding: clamp(18px, 3vw, 24px); border: 1px solid #304862; border-radius: 16px; background: #0d192b; }
+.oracle-round-heading, .oracle-round-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.oracle-round-heading h2 { margin: 5px 0 0; font-size: 1.15rem; }
+.oracle-round-heading .eyebrow { margin: 0; }
+.oracle-round-actions { justify-content: flex-end; flex-wrap: wrap; }
+.oracle-round-badge, .oracle-round-row-badges > span { display: inline-flex; align-items: center; padding: 5px 8px; border: 1px solid #63542e; border-radius: 999px; color: #f8d990; background: #332b1b; font-size: .62rem; font-weight: 800; white-space: nowrap; }
+.oracle-round-badge.unsigned, .oracle-round-row-badges > span:last-child { border-color: #516078; color: #c3d0e2; background: #253044; }
+.oracle-round-warning { margin: 16px 0; padding: 13px 15px; border-left: 3px solid #f3c96c; color: #efdcae; background: #2a2418; font-size: .76rem; line-height: 1.55; }
+.oracle-round-loading { margin: 20px 0 0; color: #9cb0c8; font-size: .8rem; }
+.oracle-round-error { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.oracle-round-error span { line-height: 1.5; }
+.oracle-round-error button { flex: none; }
+.oracle-round-table-region { margin-top: 16px; }
+.oracle-round-table { min-width: 1050px; }
+.oracle-round-table td:first-child { width: 190px; min-width: 190px; }
+.oracle-round-table td { font-variant-numeric: tabular-nums; }
+.oracle-round-table td > small { display: block; margin-top: 5px; color: #8197b1; font-size: .63rem; line-height: 1.4; }
+.oracle-round-id { display: block; max-width: 180px; color: #d8e5f5; font-size: .75rem; overflow-wrap: anywhere; }
+.oracle-round-row-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.oracle-round-row-badges > span { padding: 3px 6px; font-size: .54rem; }
+.oracle-round-quality { display: inline-flex; padding: 5px 8px; border-radius: 6px; font-size: .68rem; font-weight: 800; white-space: nowrap; }
+.oracle-round-quality.available { color: #82edc2; background: #123b31; }
+.oracle-round-quality.suspended { color: #ffb2be; background: #48202a; }
+.oracle-round-price { color: #78e2b7; font-weight: 800; }
+.oracle-round-indicative { color: #a9bdd3; }
+.oracle-round-footnote { margin: 12px 0 0; color: #8197b1; font-size: .68rem; }
+.oracle-round-empty { padding: 28px 16px; border: 1px dashed #30445f; border-radius: 10px; }
 .oracle-learning-notice { border-color: #f5c76f; color: #f6deb0; background: #2b2417; }
 .oracle-learning-notice strong { color: #ffe4a3; }
 .oracle-market-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 18px; }
@@ -514,12 +541,16 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 	.oracle-live-heading { flex-direction: column; align-items: flex-start; }
 	.oracle-live-actions { width: 100%; justify-content: space-between; }
 	.oracle-live-sources { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.oracle-round-heading { align-items: flex-start; flex-direction: column; }
+	.oracle-round-actions { width: 100%; justify-content: flex-start; }
 	.oracle-market-grid { grid-template-columns: 1fr; }
 	.oracle-input-grid, .oracle-report-grid, .oracle-checks { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
 	.oracle-live-sources { grid-template-columns: 1fr; }
 	.oracle-live-actions button { width: 100%; }
+	.oracle-round-actions button, .oracle-round-error button { width: 100%; }
+	.oracle-round-error { align-items: stretch; flex-direction: column; }
 }
 
 /* Read-only learning bridge reconciliation. */

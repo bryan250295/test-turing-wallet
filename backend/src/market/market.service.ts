@@ -54,11 +54,11 @@ interface BaseMarketSourceQuote {
 	error: string | null;
 }
 
-interface MarketSourceQuote extends BaseMarketSourceQuote {
+export interface MarketSourceQuote extends BaseMarketSourceQuote {
 	quality: MarketSourceQuality;
 }
 
-interface TbcMarketSnapshot {
+export interface TbcMarketSnapshot {
 	mode: 'websocket-aggregator';
 	generatedAt: string;
 	/** Kept for older clients; this is now the REST fallback poll interval. */
