@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { MARKET_LEARNING_ROUND_POLICY, MARKET_SOURCE_SPECS } from '../../../shared/src/config/market';
+import { MARKET_LEARNING_ROUND_POLICY, MARKET_QUALITY_POLICY, MARKET_SOURCE_SPECS } from '../../../shared/src/config/market';
 import { Prisma, type MarketLearningRound } from '../../generated/prisma/client';
 import { PrismaService } from '../database/prisma.service';
 import type { TbcMarketSnapshot } from './market.service';
@@ -35,6 +35,20 @@ export interface MarketLearningRoundPage {
 	rounds: MarketLearningRoundSummary[];
 	nextCursor: string | null;
 }
+
+export interface MarketLearningRoundReplayRecord {
+	roundId: string;
+	bucketStart: string;
+	generatedAt: string;
+	snapshot: TbcMarketSnapshot;
+}
+
+export interface MarketLearningRoundReplayPage {
+	rounds: MarketLearningRoundReplayRecord[];
+	nextCursor: string | null;
+}
+
+export const MARKET_LEARNING_REPLAY_BATCH_LIMIT = 500;
 
 function decimalText(value: MarketLearningRound['strictTbcUsd']) {
 	if (value === null) return null;
@@ -185,6 +199,48 @@ export class MarketLearningRoundsRepository {
 			where: { roundId, pair: MARKET_LEARNING_ROUND_POLICY.pair },
 		});
 		return row ? { ...marketLearningRoundPublic(row), snapshot: frozenStoredSnapshot(row.snapshot) } : null;
+	}
+
+	/**
+	 * Internal read-only scan used by the database-backed quality replay CLI. It is not
+	 * exposed by the controller and is pinned to the active v1 evidence identity
+	 * so unrelated or future schemas cannot be mixed into one descriptive replay.
+	 */
+	async listReplayBatch(
+		limit = MARKET_LEARNING_REPLAY_BATCH_LIMIT,
+		afterRoundId?: bigint,
+	): Promise<MarketLearningRoundReplayPage> {
+		if (!Number.isSafeInteger(limit) || limit < 1 || limit > MARKET_LEARNING_REPLAY_BATCH_LIMIT) {
+			throw new RangeError(`Replay batch limit must be between 1 and ${MARKET_LEARNING_REPLAY_BATCH_LIMIT}.`);
+		}
+		if (afterRoundId !== undefined && afterRoundId < 1n) throw new RangeError('Replay cursor must be positive.');
+		const rows = await this.db.marketLearningRound.findMany({
+			where: {
+				pair: MARKET_LEARNING_ROUND_POLICY.pair,
+				schemaVersion: MARKET_LEARNING_ROUND_POLICY.schemaVersion,
+				formulaVersion: MARKET_LEARNING_ROUND_POLICY.formulaVersion,
+				qualityPolicyVersion: MARKET_QUALITY_POLICY.version,
+				...(afterRoundId === undefined ? {} : { roundId: { gt: afterRoundId } }),
+			},
+			orderBy: { roundId: 'asc' },
+			take: limit + 1,
+			select: {
+				roundId: true,
+				bucketStart: true,
+				generatedAt: true,
+				snapshot: true,
+			},
+		});
+		const page = rows.slice(0, limit);
+		return {
+			rounds: page.map((row) => ({
+				roundId: row.roundId.toString(),
+				bucketStart: row.bucketStart.toISOString(),
+				generatedAt: row.generatedAt.toISOString(),
+				snapshot: frozenStoredSnapshot(row.snapshot),
+			})),
+			nextCursor: rows.length > limit ? page.at(-1)!.roundId.toString() : null,
+		};
 	}
 
 	async pruneExpired() {

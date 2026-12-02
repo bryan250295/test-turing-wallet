@@ -189,6 +189,51 @@ test('paginates newest-first using a strict BigInt before cursor', async () => {
 	assert.deepEqual(findArguments!.where, { pair: 'TBC/USD', roundId: { lt: 11n } });
 });
 
+test('scans replay evidence oldest-first with fixed v1 identity filters and a strict cursor', async () => {
+	let findArguments: Record<string, unknown> | undefined;
+	const rows = [
+		row(7n, '2026-12-01T12:00:00.000Z'),
+		row(8n, '2026-12-01T12:01:00.000Z'),
+		row(9n, '2026-12-01T12:02:00.000Z'),
+	];
+	const db = {
+		marketLearningRound: {
+			findMany: async (value: Record<string, unknown>) => {
+				findArguments = value;
+				return rows;
+			},
+		},
+	};
+	const page = await repository(db).listReplayBatch(2, 6n);
+	assert.deepEqual(page.rounds.map((item) => item.roundId), ['7', '8']);
+	assert.equal(page.nextCursor, '8');
+	assert.equal(Object.isFrozen(page.rounds[0]?.snapshot), true);
+	assert.deepEqual(findArguments!.orderBy, { roundId: 'asc' });
+	assert.equal(findArguments!.take, 3);
+	assert.deepEqual(findArguments!.where, {
+		pair: 'TBC/USD',
+		schemaVersion: 'learning-round-v1',
+		formulaVersion: 'weighted-midpoint-50-40-10-v1',
+		qualityPolicyVersion: 'learning-v1',
+		roundId: { gt: 6n },
+	});
+	assert.deepEqual(findArguments!.select, {
+		roundId: true,
+		bucketStart: true,
+		generatedAt: true,
+		snapshot: true,
+	});
+});
+
+test('rejects unsafe replay batch limits and cursors before querying the database', async () => {
+	let reads = 0;
+	const rounds = repository({ marketLearningRound: { findMany: async () => { reads += 1; return []; } } });
+	await assert.rejects(rounds.listReplayBatch(0), /Replay batch limit/);
+	await assert.rejects(rounds.listReplayBatch(501), /Replay batch limit/);
+	await assert.rejects(rounds.listReplayBatch(1, 0n), /Replay cursor/);
+	assert.equal(reads, 0);
+});
+
 test('finds a public round and invokes only the fixed database prune function', async () => {
 	let pruneSql = '';
 	const expected = row(7n, '2026-12-01T12:00:00.000Z');

@@ -69,7 +69,7 @@ function timestampMs(value: string | null, key: MarketSourceKey, field: 'observe
 	return BigInt(parsed);
 }
 
-function adaptCandidate(candidate: MarketQualityCandidate): MarketQualityCandidateV2 {
+export function adaptMarketQualityCandidateV2(candidate: MarketQualityCandidate): MarketQualityCandidateV2 {
 	if (candidate.status === 'unavailable') {
 		return {
 			key: candidate.key,
@@ -113,7 +113,7 @@ export function compareMarketQualityV2Shadow(
 
 	let adapted: MarketQualityCandidateV2[];
 	try {
-		adapted = candidates.map(adaptCandidate);
+		adapted = candidates.map(adaptMarketQualityCandidateV2);
 	} catch {
 		return unavailable('candidate-adaptation-failed');
 	}
