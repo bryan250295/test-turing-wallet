@@ -172,6 +172,43 @@ protection. The bounded learning history below preserves aggregator observations
 it does not change those trust boundaries. Consequently this stream remains
 unsuitable for borrowing, liquidation or any other value-moving decision.
 
+### Fixed-point Quality Gate v2 reference and shadow evaluation
+
+The repository also contains `learning-fixed-point-v2`, a parallel reference
+implementation for testing deterministic quality decisions. It does **not**
+replace `learning-v1`, change market stream v2, alter a composite, or change any
+`market-report-v1` signature. Existing v1 reports and stored observations keep
+their original meaning.
+
+The v2 reference accepts canonical unsigned decimal strings with exactly 12
+fractional digits, converts them to integer units, and uses `BigInt`
+cross-products for spread, deviation and parity thresholds. A value exactly on
+a threshold passes; a value one atomic price unit beyond it fails. Half-up
+rounding is used only to display metrics and never decides acceptance. Timestamp
+limits are also compared as integers, and source and rejection output order is
+canonical.
+
+At runtime the backend may evaluate the same in-memory candidates with v1 and v2
+and compare their acceptance decisions in a bounded, internal shadow diagnostic.
+An adapter or comparison failure cannot affect the snapshot: the diagnostic is
+marked unavailable, warnings are rate-limited, and v1 remains authoritative.
+This is migration evidence, not a production activation mechanism.
+
+Language-neutral golden vectors cover arithmetic boundaries and complete
+five-source assessments. TypeScript consumes them in the normal market test
+suite, while a separate Python standard-library implementation independently
+recomputes the same integer decisions:
+
+```bash
+npm run market:test
+npm run market:quality-v2:python
+```
+
+Activating v2 would require explicit new evidence/report/stream versioning,
+historical replay and threshold calibration, an agreed cutover boundary, and
+consumer migration. It must not be activated by renaming or mutating a v1
+identifier.
+
 ### Append-only learning rounds
 
 The backend records at most one first-write-wins observation per aligned UTC

@@ -16,6 +16,7 @@ interface MarketServiceHarness {
 	getTbcUsd(): ReturnType<MarketService['getTbcUsd']>;
 	onModuleDestroy(): void;
 	started: boolean;
+	logger: { warn(message: string): void };
 	latest: Map<MarketSourceKey, StoredTestQuote>;
 	feedStatuses: Map<MarketFeedId, MarketFeedStatus>;
 	lastRestAttempt: Map<MarketSourceKey, number>;
@@ -34,6 +35,7 @@ const PRICES: Record<MarketSourceKey, number> = {
 function serviceHarness() {
 	process.env.DATABASE_URL ??= 'postgresql://market-test:market-test@127.0.0.1:5432/market-test';
 	const service = new MarketService() as unknown as MarketServiceHarness;
+	service.logger = { warn: () => undefined };
 	// Keep these unit tests deterministic: quotes are injected below and no real
 	// exchange sockets should be opened by the public read method.
 	service.started = true;
@@ -216,6 +218,29 @@ test('blocks a strict USD estimate when the stablecoin conversion risk gate fail
 	assert.equal(snapshot.indicativeEstimate.coverageWeight, 1);
 	assert.equal(snapshot.indicativeEstimate.tbcUsdt, 10);
 	assert.equal(snapshot.indicativeEstimate.tbcUsd, null);
+});
+
+test('keeps v2 shadow diagnostics private and rate-limits mismatch warnings', async (context) => {
+	const service = serviceHarness();
+	context.after(() => service.onModuleDestroy());
+	const warnings: string[] = [];
+	service.logger = { warn: (message) => warnings.push(message) };
+	seedAllSources(service, {
+		'lbank-tbc-usdt': quote('lbank-tbc-usdt', {
+			bid: 9.95,
+			ask: 10.050000000001,
+		}),
+	});
+
+	const first = await service.getTbcUsd();
+	const second = await service.getTbcUsd();
+
+	assert.equal(first.sources.find(({ key }) => key === 'lbank-tbc-usdt')?.quality.accepted, true);
+	assert.equal(second.sources.find(({ key }) => key === 'lbank-tbc-usdt')?.quality.accepted, true);
+	assert.equal('qualityShadow' in first, false);
+	assert.equal(warnings.length, 1);
+	assert.match(warnings[0] ?? '', /Quality Gate v2 shadow differs for lbank-tbc-usdt/);
+	assert.match(warnings[0] ?? '', /learning-v1 remains authoritative/);
 });
 
 test('does not let a later receipt overwrite a newer market observation', () => {

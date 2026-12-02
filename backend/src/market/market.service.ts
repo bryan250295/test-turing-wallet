@@ -24,11 +24,13 @@ import {
 } from './feeds/market-feed.types';
 import { MexcFeed } from './feeds/mexc.feed';
 import { assessMarketQuality, type MarketSourceQuality } from './market-quality';
+import { compareMarketQualityV2Shadow } from './market-quality-shadow-v2';
 
 const FALLBACK_POLL_MS = 20_000;
 const BROADCAST_COALESCE_MS = 500;
 const REQUEST_TIMEOUT_MS = 7_000;
 const REJECTION_LOG_INTERVAL_MS = 60_000;
+const QUALITY_SHADOW_LOG_INTERVAL_MS = 60_000;
 
 type SourceStatus = 'available' | 'unavailable';
 type ActiveTransport = Exclude<MarketTransport, 'none'>;
@@ -119,6 +121,7 @@ export class MarketService implements OnModuleDestroy {
 	private readonly rejectionWarningAt = new Map<MarketFeedId, number>();
 	private readonly subscribers = new Set<(snapshot: TbcMarketSnapshot) => void>();
 	private readonly mexcApiBaseUrl: string;
+	private qualityShadowWarningAt = 0;
 	private restInFlight: Promise<void> | undefined;
 	private maintenanceTimer: NodeJS.Timeout | undefined;
 	private broadcastTimer: NodeJS.Timeout | undefined;
@@ -377,6 +380,7 @@ export class MarketService implements OnModuleDestroy {
 		const now = Date.now();
 		const baseSources = MARKET_SOURCE_SPECS.map((spec) => this.publicSource(spec.key, now));
 		const qualityByKey = assessMarketQuality(baseSources, now);
+		this.observeQualityV2Shadow(baseSources, qualityByKey, now);
 		const sources: MarketSourceQuote[] = baseSources.map((source) => ({
 			...source,
 			quality: qualityByKey.get(source.key)!,
@@ -441,6 +445,22 @@ export class MarketService implements OnModuleDestroy {
 			sources,
 			disclaimer: 'Learning-only public exchange bid/ask midpoint estimate with uncalibrated example quality thresholds. Depth and recent trades are not evaluated. It is not a signed TBC Oracle report and must not be used for borrowing or liquidation.',
 		};
+	}
+
+	private observeQualityV2Shadow(
+		candidates: readonly BaseMarketSourceQuote[],
+		qualityByKey: ReadonlyMap<MarketSourceKey, MarketSourceQuality>,
+		now: number,
+	) {
+		const diagnostic = compareMarketQualityV2Shadow(candidates, qualityByKey, now);
+		if (diagnostic.status === 'matched' || now - this.qualityShadowWarningAt < QUALITY_SHADOW_LOG_INTERVAL_MS) return;
+		this.qualityShadowWarningAt = now;
+		if (diagnostic.status === 'unavailable') {
+			this.logger.warn(`Quality Gate v2 shadow unavailable (${diagnostic.unavailableReason}); learning-v1 remains authoritative.`);
+			return;
+		}
+		const mismatchedKeys = diagnostic.mismatches.map((source) => source.key).join(', ');
+		this.logger.warn(`Quality Gate v2 shadow differs for ${mismatchedKeys}; learning-v1 remains authoritative.`);
 	}
 
 	private scheduleBroadcast() {

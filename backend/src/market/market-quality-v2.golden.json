@@ -1,0 +1,257 @@
+{
+  "schemaVersion": "market-quality-v2-golden-v1",
+  "policyVersion": "learning-fixed-point-v2",
+  "priceDecimals": 12,
+  "rounding": "round-half-up-for-display-only",
+  "thresholdRule": "distance*10000 > limitBps*reference",
+  "quoteVectors": [
+    {
+      "id": "audit-example-2.74-2.76",
+      "bid": "2.740000000000",
+      "ask": "2.760000000000",
+      "limitBps": "100",
+      "expectedMidpoint": "2.750000000000",
+      "expectedBps": "72.727272727273",
+      "expectedExceeds": false
+    },
+    {
+      "id": "spread-exact-100-bps-boundary",
+      "bid": "9.950000000000",
+      "ask": "10.050000000000",
+      "limitBps": "100",
+      "expectedMidpoint": "10.000000000000",
+      "expectedBps": "100.000000000000",
+      "expectedExceeds": false
+    },
+    {
+      "id": "spread-one-atomic-unit-over-100-bps",
+      "bid": "9.949999999999",
+      "ask": "10.050000000000",
+      "limitBps": "100",
+      "expectedMidpoint": "10.000000000000",
+      "expectedBps": "100.000000001000",
+      "expectedExceeds": true
+    },
+    {
+      "id": "conversion-exact-50-bps-boundary",
+      "bid": "0.997500000000",
+      "ask": "1.002500000000",
+      "limitBps": "50",
+      "expectedMidpoint": "1.000000000000",
+      "expectedBps": "50.000000000000",
+      "expectedExceeds": false
+    },
+    {
+      "id": "conversion-one-atomic-unit-over-50-bps",
+      "bid": "0.997499999999",
+      "ask": "1.002500000000",
+      "limitBps": "50",
+      "expectedMidpoint": "1.000000000000",
+      "expectedBps": "50.000000010000",
+      "expectedExceeds": true
+    },
+    {
+      "id": "odd-unit-midpoint-rounds-up",
+      "bid": "1.000000000000",
+      "ask": "1.000000000001",
+      "limitBps": "50",
+      "expectedMidpoint": "1.000000000001",
+      "expectedBps": "0.000000010000",
+      "expectedExceeds": false
+    }
+  ],
+  "ratioVectors": [
+    {
+      "id": "deviation-exact-300-bps-boundary",
+      "distanceUnits": "300000000000",
+      "referenceUnits": "10000000000000",
+      "limitBps": "300",
+      "expectedBps": "300.000000000000",
+      "expectedExceeds": false
+    },
+    {
+      "id": "deviation-one-atomic-unit-over-300-bps",
+      "distanceUnits": "300000000001",
+      "referenceUnits": "10000000000000",
+      "limitBps": "300",
+      "expectedBps": "300.000000001000",
+      "expectedExceeds": true
+    },
+    {
+      "id": "stablecoin-exact-300-bps-boundary",
+      "distanceUnits": "30000000000",
+      "referenceUnits": "1000000000000",
+      "limitBps": "300",
+      "expectedBps": "300.000000000000",
+      "expectedExceeds": false
+    },
+    {
+      "id": "stablecoin-one-atomic-unit-over-300-bps",
+      "distanceUnits": "30000000001",
+      "referenceUnits": "1000000000000",
+      "limitBps": "300",
+      "expectedBps": "300.000000010000",
+      "expectedExceeds": true
+    }
+  ],
+  "assessmentMergeRule": "Start with assessmentBase.candidates; for each vector, replace only fields named in overridesByKey before evaluating the complete catalog.",
+  "assessmentBase": {
+    "nowMs": "1796198400000",
+    "candidates": [
+      {
+        "key": "hyperliquid-tbc-usdc",
+        "status": "available",
+        "bid": "9.995000000000",
+        "ask": "10.005000000000",
+        "observedAtMs": "1796198399000",
+        "receivedAtMs": "1796198399000"
+      },
+      {
+        "key": "lbank-tbc-usdt",
+        "status": "available",
+        "bid": "9.995000000000",
+        "ask": "10.005000000000",
+        "observedAtMs": "1796198399000",
+        "receivedAtMs": "1796198399000"
+      },
+      {
+        "key": "mexc-tbc-usdt",
+        "status": "available",
+        "bid": "9.995000000000",
+        "ask": "10.005000000000",
+        "observedAtMs": "1796198399000",
+        "receivedAtMs": "1796198399000"
+      },
+      {
+        "key": "kraken-usdc-usdt",
+        "status": "available",
+        "bid": "0.999900000000",
+        "ask": "1.000100000000",
+        "observedAtMs": "1796198399000",
+        "receivedAtMs": "1796198399000"
+      },
+      {
+        "key": "kraken-usdt-usd",
+        "status": "available",
+        "bid": "0.999900000000",
+        "ask": "1.000100000000",
+        "observedAtMs": "1796198399000",
+        "receivedAtMs": "1796198399000"
+      }
+    ]
+  },
+  "assessmentVectors": [
+    {
+      "id": "complete-aligned-catalog",
+      "overridesByKey": {},
+      "expectedAcceptedKeys": [
+        "hyperliquid-tbc-usdc",
+        "lbank-tbc-usdt",
+        "mexc-tbc-usdt",
+        "kraken-usdc-usdt",
+        "kraken-usdt-usd"
+      ],
+      "expectedRejectionCodesByKey": {},
+      "expectedMetricsByKey": {
+        "hyperliquid-tbc-usdc": {
+          "midpoint": "10.000000000000",
+          "spreadBps": "10.000000000000",
+          "sourceAgeMs": "1000",
+          "receiptLagMs": "0",
+          "observationSkewMs": "0",
+          "deviationFromMedianBps": "0.000000000000",
+          "stablecoinPegDeviationBps": null
+        },
+        "kraken-usdc-usdt": {
+          "midpoint": "1.000000000000",
+          "spreadBps": "2.000000000000",
+          "sourceAgeMs": "1000",
+          "receiptLagMs": "0",
+          "observationSkewMs": null,
+          "deviationFromMedianBps": null,
+          "stablecoinPegDeviationBps": "0.000000000000"
+        }
+      }
+    },
+    {
+      "id": "exact-deviation-and-peg-boundaries-pass",
+      "overridesByKey": {
+        "hyperliquid-tbc-usdc": { "bid": "10.000000000000", "ask": "10.000000000000" },
+        "lbank-tbc-usdt": { "bid": "10.000000000000", "ask": "10.000000000000" },
+        "mexc-tbc-usdt": { "bid": "10.300000000000", "ask": "10.300000000000" },
+        "kraken-usdt-usd": { "bid": "0.970000000000", "ask": "0.970000000000" }
+      },
+      "expectedAcceptedKeys": [
+        "hyperliquid-tbc-usdc",
+        "lbank-tbc-usdt",
+        "mexc-tbc-usdt",
+        "kraken-usdc-usdt",
+        "kraken-usdt-usd"
+      ],
+      "expectedRejectionCodesByKey": {},
+      "expectedMetricsByKey": {
+        "mexc-tbc-usdt": {
+          "deviationFromMedianBps": "300.000000000000"
+        },
+        "kraken-usdt-usd": {
+          "stablecoinPegDeviationBps": "300.000000000000"
+        }
+      }
+    },
+    {
+      "id": "one-atomic-unit-beyond-deviation-and-peg-rejects",
+      "overridesByKey": {
+        "hyperliquid-tbc-usdc": { "bid": "10.000000000000", "ask": "10.000000000000" },
+        "lbank-tbc-usdt": { "bid": "10.000000000000", "ask": "10.000000000000" },
+        "mexc-tbc-usdt": { "bid": "10.300000000001", "ask": "10.300000000001" },
+        "kraken-usdt-usd": { "bid": "0.969999999999", "ask": "0.969999999999" }
+      },
+      "expectedAcceptedKeys": [
+        "hyperliquid-tbc-usdc",
+        "lbank-tbc-usdt",
+        "kraken-usdc-usdt"
+      ],
+      "expectedRejectionCodesByKey": {
+        "mexc-tbc-usdt": ["tbc-deviation"],
+        "kraken-usdt-usd": ["stablecoin-depeg"]
+      },
+      "expectedMetricsByKey": {
+        "mexc-tbc-usdt": {
+          "deviationFromMedianBps": "300.000000001000"
+        },
+        "kraken-usdt-usd": {
+          "stablecoinPegDeviationBps": "300.000000010000"
+        }
+      }
+    },
+    {
+      "id": "canonical-multi-rejection-order",
+      "overridesByKey": {
+        "hyperliquid-tbc-usdc": {
+          "bid": "9.000000000000",
+          "ask": "11.000000000000",
+          "observedAtMs": "1796198309999",
+          "receivedAtMs": "1796198340000"
+        }
+      },
+      "expectedAcceptedKeys": [
+        "lbank-tbc-usdt",
+        "mexc-tbc-usdt",
+        "kraken-usdc-usdt",
+        "kraken-usdt-usd"
+      ],
+      "expectedRejectionCodesByKey": {
+        "hyperliquid-tbc-usdc": ["stale-source", "receipt-lag", "wide-spread"]
+      },
+      "expectedMetricsByKey": {
+        "hyperliquid-tbc-usdc": {
+          "spreadBps": "2000.000000000000",
+          "sourceAgeMs": "90001",
+          "receiptLagMs": "30001",
+          "observationSkewMs": null,
+          "deviationFromMedianBps": null
+        }
+      }
+    }
+  ]
+}
