@@ -164,7 +164,10 @@ function validateSourceCatalog(snapshot: TbcMarketSnapshot) {
 
 @Injectable()
 export class MarketLearningRoundsRepository {
-	constructor(@Inject(PrismaService) private readonly db: PrismaService) {}
+	constructor(
+		@Inject(PrismaService)
+		private readonly db: Pick<Prisma.TransactionClient, 'marketLearningRound' | '$queryRaw'>,
+	) {}
 
 	async insertSnapshot(bucketStart: Date, snapshot: TbcMarketSnapshot) {
 		const generatedAt = positiveDate(snapshot.generatedAt, 'Learning round generation time');
@@ -223,9 +226,10 @@ export class MarketLearningRoundsRepository {
 	/**
 	 * Capture the retained v1 replay endpoints and count in one read statement. The
 	 * returned maximum becomes the inclusive bound for every later page, excluding
-	 * round IDs above it. This does not isolate retention pruning or a lower ID that
-	 * was reserved before this read and committed later. This internal read is not
-	 * exposed by the controller.
+	 * round IDs above it. Transaction isolation is owned by the caller: the replay
+	 * CLI supplies one read-only REPEATABLE READ transaction, while direct callers
+	 * receive only this statement-level manifest. This internal read is not exposed
+	 * by the controller.
 	 */
 	async captureReplayBoundary(requestedThroughRoundId?: bigint): Promise<MarketLearningRoundReplayBoundary> {
 		if (requestedThroughRoundId !== undefined && requestedThroughRoundId < 1n) {

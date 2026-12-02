@@ -10,8 +10,11 @@ import type {
 import type { MarketQualityReplayResultV2 } from '../src/market/market-quality-replay-v2';
 import {
 	DEFAULT_MARKET_QUALITY_REPLAY_MAX_ROUNDS,
+	MARKET_QUALITY_REPLAY_TRANSACTION_MAX_WAIT_MS,
+	MARKET_QUALITY_REPLAY_TRANSACTION_TIMEOUT_MS,
 	MAX_POSTGRES_BIGINT,
 	buildMarketQualityReplayCliDocument,
+	executeMarketQualityReplaySnapshot,
 	fingerprintMarketLearningRounds,
 	parseMarketQualityReplayCliArgs,
 	scanMarketLearningRounds,
@@ -55,6 +58,72 @@ interface FakeCall {
 	limit: number;
 	cursor: bigint | undefined;
 	throughRoundId: bigint;
+}
+
+function replayDatabaseRow(roundId: number) {
+	const bucketStart = new Date('2026-12-01T00:00:00.000Z');
+	const generatedAt = new Date('2026-12-01T00:00:01.000Z');
+	return {
+		roundId: BigInt(roundId),
+		bucketStart,
+		generatedAt,
+		snapshot: {
+			mode: 'websocket-aggregator',
+			generatedAt: generatedAt.toISOString(),
+			sources: [],
+		},
+	};
+}
+
+function snapshotDatabaseHarness(
+	roundIds: readonly number[],
+	options: { failBatch?: number; failCommit?: boolean } = {},
+) {
+	const events: string[] = [];
+	let batch = 0;
+	const rows = roundIds.map(replayDatabaseRow);
+	const transactionClient = {
+		$executeRaw: async () => { events.push('set-read-only'); return 0; },
+		marketLearningRound: {
+			aggregate: async () => {
+				events.push('capture-boundary');
+				return {
+					_min: { roundId: rows[0]?.roundId ?? null },
+					_max: { roundId: rows.at(-1)?.roundId ?? null },
+					_count: { _all: rows.length },
+				};
+			},
+			findMany: async (request: Record<string, unknown>) => {
+				batch += 1;
+				events.push(`batch-${batch}`);
+				if (options.failBatch === batch) throw new Error(`batch ${batch} failed`);
+				const where = request.where as { roundId: { gt?: bigint; lte: bigint } };
+				const take = request.take as number;
+				return rows.filter((row) => (
+					(where.roundId.gt === undefined || row.roundId > where.roundId.gt)
+					&& row.roundId <= where.roundId.lte
+				)).slice(0, take);
+			},
+		},
+	};
+	const database = {
+		$transaction: async (callback: (transaction: typeof transactionClient) => Promise<unknown>) => {
+			events.push('begin');
+			try {
+				const result = await callback(transactionClient);
+				if (options.failCommit) throw new Error('commit failed');
+				events.push('commit');
+				return result;
+			} catch (error) {
+				events.push('rollback');
+				throw error;
+			}
+		},
+	};
+	return {
+		database: database as unknown as Parameters<typeof executeMarketQualityReplaySnapshot>[0],
+		events,
+	};
 }
 
 function fakeRepository(manifestTotal: number, calls: FakeCall[], visibleTotal = manifestTotal) {
@@ -115,6 +184,136 @@ test('replay scan captures one inclusive boundary, excludes higher round IDs and
 	assert.equal(result.scan.lastRoundId, '501');
 	assert.equal(result.scan.truncated, true);
 	assert.match(result.scan.inputFingerprint.value, /^[0-9a-f]{64}$/);
+});
+
+test('database replay uses one bounded read-only repeatable-read snapshot before evaluation', async () => {
+	const events: string[] = [];
+	let transactionOptions: Record<string, unknown> | undefined;
+	const transactionClient = {
+		$executeRaw: async (strings: TemplateStringsArray) => {
+			events.push('set-read-only');
+			assert.equal(strings.join(''), 'SET TRANSACTION READ ONLY');
+			return 0;
+		},
+		marketLearningRound: {
+			aggregate: async () => {
+				events.push('capture-boundary');
+				return { _min: { roundId: null }, _max: { roundId: null }, _count: { _all: 0 } };
+			},
+		},
+	};
+	const database = {
+		$transaction: async (
+			callback: (transaction: typeof transactionClient) => Promise<unknown>,
+			options: Record<string, unknown>,
+		) => {
+			events.push('begin');
+			transactionOptions = options;
+			const result = await callback(transactionClient);
+			events.push('commit');
+			return result;
+		},
+	};
+	const document = await executeMarketQualityReplaySnapshot(
+		database as unknown as Parameters<typeof executeMarketQualityReplaySnapshot>[0],
+		{ maxRounds: 1, throughRoundId: null },
+	);
+	assert.deepEqual(events, ['begin', 'set-read-only', 'capture-boundary', 'commit']);
+	assert.deepEqual(transactionOptions, {
+		isolationLevel: 'RepeatableRead',
+		maxWait: MARKET_QUALITY_REPLAY_TRANSACTION_MAX_WAIT_MS,
+		timeout: MARKET_QUALITY_REPLAY_TRANSACTION_TIMEOUT_MS,
+	});
+	assert.equal(document.scan.consistency, 'postgres-repeatable-read-read-only-snapshot');
+	assert.equal(document.scan.deterministicScope, 'transaction-snapshot-and-observed-input-only');
+	assert.equal(document.scan.boundary.retentionPruneIsolation, true);
+	assert.deepEqual(document.replay.totals, {
+		inputRounds: 0,
+		evaluatedRounds: 0,
+		matchedRounds: 0,
+		mismatchedRounds: 0,
+		acceptanceMismatchRounds: 0,
+		rejectionCodeOnlyMismatchRounds: 0,
+		adapterUnavailableRounds: 0,
+		storedV1IntegrityUnavailableRounds: 0,
+		otherUnavailableRounds: 0,
+	});
+});
+
+test('database replay stops before reading when read-only transaction setup fails', async () => {
+	let reads = 0;
+	const transactionClient = {
+		$executeRaw: async () => { throw new Error('read-only setup failed'); },
+		marketLearningRound: {
+			aggregate: async () => {
+				reads += 1;
+				return { _min: { roundId: null }, _max: { roundId: null }, _count: { _all: 0 } };
+			},
+		},
+	};
+	const database = {
+		$transaction: async (callback: (transaction: typeof transactionClient) => Promise<unknown>) => (
+			callback(transactionClient)
+		),
+	};
+	await assert.rejects(() => executeMarketQualityReplaySnapshot(
+		database as unknown as Parameters<typeof executeMarketQualityReplaySnapshot>[0],
+		{ maxRounds: 1, throughRoundId: null },
+	), /read-only setup failed/);
+	assert.equal(reads, 0);
+});
+
+test('database replay keeps a 500 plus remainder scan on one transaction client', async () => {
+	const harness = snapshotDatabaseHarness(Array.from({ length: 501 }, (_, index) => index + 1));
+	const document = await executeMarketQualityReplaySnapshot(harness.database, {
+		maxRounds: 501,
+		throughRoundId: 501n,
+	});
+	assert.deepEqual(harness.events, [
+		'begin', 'set-read-only', 'capture-boundary', 'batch-1', 'batch-2', 'commit',
+	]);
+	assert.equal(document.scan.scannedRounds, 501);
+	assert.equal(document.scan.truncated, false);
+	assert.equal(document.scan.firstRoundId, '1');
+	assert.equal(document.scan.lastRoundId, '501');
+	assert.equal(document.replay.totals.inputRounds, 501);
+	assert.equal(document.replay.totals.evaluatedRounds, 0);
+	assert.equal(document.replay.totals.otherUnavailableRounds, 501);
+});
+
+test('database replay rejects a mid-batch failure without committing an artifact', async () => {
+	const harness = snapshotDatabaseHarness(
+		Array.from({ length: 501 }, (_, index) => index + 1),
+		{ failBatch: 2 },
+	);
+	await assert.rejects(() => executeMarketQualityReplaySnapshot(harness.database, {
+		maxRounds: 501,
+		throughRoundId: 501n,
+	}), /batch 2 failed/);
+	assert.deepEqual(harness.events, [
+		'begin', 'set-read-only', 'capture-boundary', 'batch-1', 'batch-2', 'rollback',
+	]);
+});
+
+test('database replay propagates acquisition and commit failures without returning a document', async () => {
+	let callbackRuns = 0;
+	const unavailableDatabase = {
+		$transaction: async () => { throw new Error('transaction acquisition timed out'); },
+	};
+	await assert.rejects(() => executeMarketQualityReplaySnapshot(
+		unavailableDatabase as unknown as Parameters<typeof executeMarketQualityReplaySnapshot>[0],
+		{ maxRounds: 1, throughRoundId: null },
+	), /acquisition timed out/);
+	assert.equal(callbackRuns, 0);
+
+	const commitFailure = snapshotDatabaseHarness([], { failCommit: true });
+	await assert.rejects(() => executeMarketQualityReplaySnapshot(commitFailure.database, {
+		maxRounds: 1,
+		throughRoundId: null,
+	}), /commit failed/);
+	assert.deepEqual(commitFailure.events, [
+		'begin', 'set-read-only', 'capture-boundary', 'rollback',
+	]);
 });
 
 test('truncated replay fails closed when its first retained round drifts after boundary capture', async () => {

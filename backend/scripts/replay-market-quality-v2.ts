@@ -7,6 +7,7 @@ import {
 	MARKET_LEARNING_ROUND_POLICY,
 	MARKET_QUALITY_POLICY,
 } from '../../shared/src/config/market';
+import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../src/database/prisma.service';
 import {
 	MARKET_LEARNING_REPLAY_BATCH_LIMIT,
@@ -26,6 +27,8 @@ export const MARKET_QUALITY_REPLAY_INPUT_FINGERPRINT_VERSION = 'market-quality-r
 export const DEFAULT_MARKET_QUALITY_REPLAY_MAX_ROUNDS = 43_200;
 export const MAX_MARKET_QUALITY_REPLAY_ROUNDS = 43_200;
 export const MAX_POSTGRES_BIGINT = 9_223_372_036_854_775_807n;
+export const MARKET_QUALITY_REPLAY_TRANSACTION_MAX_WAIT_MS = 10_000;
+export const MARKET_QUALITY_REPLAY_TRANSACTION_TIMEOUT_MS = 300_000;
 
 export interface MarketQualityReplayCliOptions {
 	maxRounds: number;
@@ -42,8 +45,12 @@ export interface MarketQualityReplayScan {
 		qualityPolicyVersion: typeof MARKET_QUALITY_POLICY.version;
 	};
 	order: 'roundId-ascending';
-	consistency: 'fixed-upper-bound-best-effort-live-read';
-	deterministicScope: 'fixed-boundary-and-observed-input-only';
+	consistency:
+		| 'fixed-upper-bound-best-effort-live-read'
+		| 'postgres-repeatable-read-read-only-snapshot';
+	deterministicScope:
+		| 'fixed-boundary-and-observed-input-only'
+		| 'transaction-snapshot-and-observed-input-only';
 	batchLimit: typeof MARKET_LEARNING_REPLAY_BATCH_LIMIT;
 	maxRounds: number;
 	boundary: {
@@ -54,7 +61,7 @@ export interface MarketQualityReplayScan {
 		inclusive: true;
 		eligibleRoundCountAtStart: number;
 		roundIdsAboveBoundaryExcluded: true;
-		retentionPruneIsolation: false;
+		retentionPruneIsolation: boolean;
 	};
 	scannedRounds: number;
 	firstRoundId: string | null;
@@ -185,6 +192,14 @@ export interface MarketQualityReplayScanOptions {
 	throughRoundId: bigint | null;
 }
 
+interface MarketQualityReplayCollection {
+	rounds: MarketLearningRoundReplayRecord[];
+	boundary: MarketLearningRoundReplayBoundary;
+	truncated: boolean;
+	maxRounds: number;
+	requestedThroughRoundId: bigint | null;
+}
+
 function canonicalJson(value: unknown): string {
 	if (value === null || typeof value === 'string' || typeof value === 'boolean') return JSON.stringify(value);
 	if (typeof value === 'number') {
@@ -271,10 +286,10 @@ function validateBoundary(
 	}
 }
 
-export async function scanMarketLearningRounds(
+async function collectMarketLearningRounds(
 	repository: ReplayReader,
 	options: MarketQualityReplayScanOptions,
-): Promise<{ rounds: MarketLearningRoundReplayRecord[]; scan: MarketQualityReplayScan }> {
+): Promise<MarketQualityReplayCollection> {
 	const { maxRounds, throughRoundId: requestedThroughRoundId } = options;
 	if (!Number.isSafeInteger(maxRounds) || maxRounds < 1 || maxRounds > MAX_MARKET_QUALITY_REPLAY_ROUNDS) {
 		throw new RangeError(`Replay maximum must be between 1 and ${MAX_MARKET_QUALITY_REPLAY_ROUNDS}.`);
@@ -339,6 +354,13 @@ export async function scanMarketLearningRounds(
 	} else if (truncated && lastRoundId !== undefined && effectiveThroughRoundId !== null && lastRoundId >= effectiveThroughRoundId) {
 		throw new Error('Truncated replay prefix unexpectedly reached the fixed boundary.');
 	}
+	return { rounds, boundary, truncated, maxRounds, requestedThroughRoundId };
+}
+
+function finalizeMarketLearningRoundScan(
+	collection: MarketQualityReplayCollection,
+): { rounds: MarketLearningRoundReplayRecord[]; scan: MarketQualityReplayScan } {
+	const { rounds, boundary, truncated, maxRounds, requestedThroughRoundId } = collection;
 	const fingerprint = fingerprintMarketLearningRounds(rounds, boundary, truncated);
 	return {
 		rounds,
@@ -371,6 +393,13 @@ export async function scanMarketLearningRounds(
 			},
 		},
 	};
+}
+
+export async function scanMarketLearningRounds(
+	repository: ReplayReader,
+	options: MarketQualityReplayScanOptions,
+): Promise<{ rounds: MarketLearningRoundReplayRecord[]; scan: MarketQualityReplayScan }> {
+	return finalizeMarketLearningRoundScan(await collectMarketLearningRounds(repository, options));
 }
 
 export function buildMarketQualityReplayCliDocument(
@@ -420,13 +449,40 @@ export async function writeReplayOutputAtomically(outputPath: string, json: stri
 	}
 }
 
-export async function executeMarketQualityReplay(
-	repository: ReplayReader,
+/**
+ * Read one immutable PostgreSQL MVCC view, then close the transaction before the
+ * CPU-only evaluator runs. The read-only characteristic is deliberately the
+ * first statement in the callback and the transaction has a bounded wait/time.
+ */
+export async function executeMarketQualityReplaySnapshot(
+	db: Pick<PrismaService, '$transaction'>,
 	options: Pick<MarketQualityReplayCliOptions, 'maxRounds' | 'throughRoundId'>,
 ) {
-	const { rounds, scan } = await scanMarketLearningRounds(repository, options);
-	const replay = replayMarketQualityV2(rounds.map((round) => ({ roundId: round.roundId, snapshot: round.snapshot })));
-	return buildMarketQualityReplayCliDocument(scan, replay);
+	const collection = await db.$transaction(async (transaction) => {
+		await transaction.$executeRaw`SET TRANSACTION READ ONLY`;
+		return collectMarketLearningRounds(new MarketLearningRoundsRepository(transaction), options);
+	}, {
+		isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
+		maxWait: MARKET_QUALITY_REPLAY_TRANSACTION_MAX_WAIT_MS,
+		timeout: MARKET_QUALITY_REPLAY_TRANSACTION_TIMEOUT_MS,
+	});
+	// Canonical hashing and policy evaluation are CPU-only and intentionally run
+	// after COMMIT so they cannot prolong the database snapshot.
+	const { rounds, scan } = finalizeMarketLearningRoundScan(collection);
+	const snapshotScan: MarketQualityReplayScan = {
+		...scan,
+		consistency: 'postgres-repeatable-read-read-only-snapshot',
+		deterministicScope: 'transaction-snapshot-and-observed-input-only',
+		boundary: {
+			...scan.boundary,
+			retentionPruneIsolation: true,
+		},
+	};
+	const replay = replayMarketQualityV2(rounds.map((round) => ({
+		roundId: round.roundId,
+		snapshot: round.snapshot,
+	})));
+	return buildMarketQualityReplayCliDocument(snapshotScan, replay);
 }
 
 async function main() {
@@ -434,7 +490,7 @@ async function main() {
 	const db = new PrismaService();
 	try {
 		await db.$connect();
-		const document = await executeMarketQualityReplay(new MarketLearningRoundsRepository(db), options);
+		const document = await executeMarketQualityReplaySnapshot(db, options);
 		const json = serializeMarketQualityReplayCliDocument(document);
 		if (options.outputPath !== null) await writeReplayOutputAtomically(options.outputPath, json);
 		process.stdout.write(json);
