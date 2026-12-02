@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rename as renameFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -9,6 +9,11 @@ import type {
 } from '../src/market/market-rounds.repository';
 import type { MarketQualityReplayResultV2 } from '../src/market/market-quality-replay-v2';
 import {
+	buildMarketQualityReplayArtifactManifest,
+	serializeMarketQualityReplayArtifactManifest,
+	verifyMarketQualityReplayArtifact,
+} from '../src/market/market-quality-replay-artifact';
+import {
 	DEFAULT_MARKET_QUALITY_REPLAY_MAX_ROUNDS,
 	MARKET_QUALITY_REPLAY_TRANSACTION_MAX_WAIT_MS,
 	MARKET_QUALITY_REPLAY_TRANSACTION_TIMEOUT_MS,
@@ -16,10 +21,11 @@ import {
 	buildMarketQualityReplayCliDocument,
 	executeMarketQualityReplaySnapshot,
 	fingerprintMarketLearningRounds,
+	marketQualityReplayManifestPath,
 	parseMarketQualityReplayCliArgs,
 	scanMarketLearningRounds,
 	serializeMarketQualityReplayCliDocument,
-	writeReplayOutputAtomically,
+	writeReplayBundleDurably,
 } from './replay-market-quality-v2';
 
 test('replay CLI accepts only bounded documented arguments', () => {
@@ -449,17 +455,114 @@ test('CLI document distinguishes a truncated prefix from replay-unavailable roun
 	});
 });
 
-test('output file is replaced atomically with private mode and no temporary file', async () => {
+test('artifact and detached manifest are durably replaced with private modes and no temporary files', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'market-replay-'));
 	try {
 		const target = join(directory, 'result.json');
-		await writeReplayOutputAtomically(target, '{"version":1}\n');
+		const manifest = marketQualityReplayManifestPath(target);
+		await writeReplayBundleDurably(target, '{"version":1}\n', '{"digest":"first"}\n');
 		assert.equal(await readFile(target, 'utf8'), '{"version":1}\n');
+		assert.equal(await readFile(manifest, 'utf8'), '{"digest":"first"}\n');
 		assert.equal((await stat(target)).mode & 0o777, 0o600);
-		assert.deepEqual(await readdir(directory), ['result.json']);
-		await writeReplayOutputAtomically(target, '{"version":2}\n');
+		assert.equal((await stat(manifest)).mode & 0o777, 0o600);
+		assert.deepEqual((await readdir(directory)).sort(), ['result.json', 'result.json.manifest.json']);
+		await writeReplayBundleDurably(target, '{"version":2}\n', '{"digest":"second"}\n');
 		assert.equal(await readFile(target, 'utf8'), '{"version":2}\n');
-		assert.deepEqual(await readdir(directory), ['result.json']);
+		assert.equal(await readFile(manifest, 'utf8'), '{"digest":"second"}\n');
+		assert.deepEqual((await readdir(directory)).sort(), ['result.json', 'result.json.manifest.json']);
+	} finally {
+		await rm(directory, { recursive: true, force: true });
+	}
+});
+
+test('bundle persistence installs the durable artifact before the candidate manifest', async () => {
+	const events: string[] = [];
+	const classify = (path: string) => path.includes('.manifest.json.') || path.endsWith('.manifest.json')
+		? 'manifest' : 'artifact';
+	await writeReplayBundleDurably('/tmp/replay-order.json', 'artifact', 'manifest', {
+		writePrivateDurableTemporary: async (path) => { events.push(`write-${classify(path)}`); },
+		rename: async (_existingPath, newPath) => { events.push(`rename-${classify(newPath)}`); },
+		syncDirectory: async () => { events.push('sync-directory'); },
+		unlinkTemporary: async (path) => { events.push(`cleanup-${classify(path)}`); },
+	});
+	assert.deepEqual(events, [
+		'write-artifact',
+		'write-manifest',
+		'rename-artifact',
+		'sync-directory',
+		'rename-manifest',
+		'sync-directory',
+		'cleanup-artifact',
+		'cleanup-manifest',
+	]);
+});
+
+test('bundle persistence cleans both temporary names when manifest installation fails', async () => {
+	const events: string[] = [];
+	let renameCount = 0;
+	await assert.rejects(() => writeReplayBundleDurably('/tmp/replay-failure.json', 'artifact', 'manifest', {
+		writePrivateDurableTemporary: async () => { events.push('write'); },
+		rename: async () => {
+			renameCount += 1;
+			events.push(`rename-${renameCount}`);
+			if (renameCount === 2) throw new Error('manifest install failed');
+		},
+		syncDirectory: async () => { events.push('sync-directory'); },
+		unlinkTemporary: async () => { events.push('cleanup'); },
+	}), /manifest install failed/);
+	assert.deepEqual(events, [
+		'write', 'write', 'rename-1', 'sync-directory', 'rename-2', 'cleanup', 'cleanup',
+	]);
+});
+
+test('overwriting an existing pair cannot be considered complete when the second manifest install fails', async () => {
+	const directory = await mkdtemp(join(tmpdir(), 'market-replay-overwrite-'));
+	try {
+		const target = join(directory, 'result.json');
+		const manifestPath = marketQualityReplayManifestPath(target);
+		const firstDocument = await executeMarketQualityReplaySnapshot(
+			snapshotDatabaseHarness([]).database,
+			{ maxRounds: 1, throughRoundId: null },
+		);
+		const firstArtifact = serializeMarketQualityReplayCliDocument(firstDocument);
+		const firstManifest = serializeMarketQualityReplayArtifactManifest(
+			buildMarketQualityReplayArtifactManifest(firstArtifact),
+		);
+		await writeReplayBundleDurably(target, firstArtifact, firstManifest);
+		assert.doesNotThrow(() => verifyMarketQualityReplayArtifact(firstManifest, firstArtifact));
+
+		const secondDocument = await executeMarketQualityReplaySnapshot(
+			snapshotDatabaseHarness([]).database,
+			{ maxRounds: 2, throughRoundId: null },
+		);
+		const secondArtifact = serializeMarketQualityReplayCliDocument(secondDocument);
+		const secondManifest = serializeMarketQualityReplayArtifactManifest(
+			buildMarketQualityReplayArtifactManifest(secondArtifact),
+		);
+		assert.notEqual(secondArtifact, firstArtifact);
+
+		await assert.rejects(() => writeReplayBundleDurably(
+			target,
+			secondArtifact,
+			secondManifest,
+			{
+				rename: async (existingPath, newPath) => {
+					if (newPath === manifestPath) throw new Error('simulated manifest install failure');
+					await renameFile(existingPath, newPath);
+				},
+			},
+		), /simulated manifest install failure/);
+
+		const installedArtifact = await readFile(target, 'utf8');
+		const installedManifest = await readFile(manifestPath, 'utf8');
+		assert.equal(installedArtifact, secondArtifact, 'the new artifact was already installed');
+		assert.equal(installedManifest, firstManifest, 'the old manifest remains after the failed replacement');
+		assert.throws(
+			() => verifyMarketQualityReplayArtifact(installedManifest, installedArtifact),
+			/does not match the supplied artifact bytes and critical fields/,
+			'a manifest file merely being present must not be treated as successful completion',
+		);
+		assert.deepEqual((await readdir(directory)).sort(), ['result.json', 'result.json.manifest.json']);
 	} finally {
 		await rm(directory, { recursive: true, force: true });
 	}

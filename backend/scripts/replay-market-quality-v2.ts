@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import 'dotenv/config';
 import { createHash, randomUUID } from 'node:crypto';
-import { rename, unlink, writeFile } from 'node:fs/promises';
+import { open, rename, unlink } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import {
 	MARKET_LEARNING_ROUND_POLICY,
@@ -21,6 +21,10 @@ import {
 	type MarketQualityReplayResultV2,
 } from '../src/market/market-quality-replay-v2';
 import { MARKET_QUALITY_POLICY_V2 } from '../src/market/market-quality-v2';
+import {
+	buildMarketQualityReplayArtifactManifest,
+	serializeMarketQualityReplayArtifactManifest,
+} from '../src/market/market-quality-replay-artifact';
 
 export const MARKET_QUALITY_REPLAY_CLI_SCHEMA_VERSION = 'market-quality-replay-cli-v2' as const;
 export const MARKET_QUALITY_REPLAY_INPUT_FINGERPRINT_VERSION = 'market-quality-replay-input-v1' as const;
@@ -435,17 +439,92 @@ export function serializeMarketQualityReplayCliDocument(document: MarketQualityR
 	return `${JSON.stringify(document, null, 2)}\n`;
 }
 
-/** Write on the target filesystem and rename only after the complete JSON exists. */
-export async function writeReplayOutputAtomically(outputPath: string, json: string) {
-	const target = resolve(outputPath);
-	const temporary = join(dirname(target), `.${basename(target)}.${process.pid}.${randomUUID()}.tmp`);
+export function marketQualityReplayManifestPath(outputPath: string) {
+	return `${resolve(outputPath)}.manifest.json`;
+}
+
+async function writePrivateDurableTemporary(path: string, contents: string) {
+	const handle = await open(path, 'wx', 0o600);
 	try {
-		await writeFile(temporary, json, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
-		await rename(temporary, target);
+		await handle.writeFile(contents, 'utf8');
+		await handle.sync();
 	} finally {
-		await unlink(temporary).catch((error: unknown) => {
-			if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-		});
+		await handle.close();
+	}
+}
+
+async function syncDirectory(path: string) {
+	const handle = await open(path, 'r');
+	try {
+		await handle.sync();
+	} finally {
+		await handle.close();
+	}
+}
+
+async function unlinkTemporary(path: string) {
+	try {
+		await unlink(path);
+	} catch (error) {
+		if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+	}
+}
+
+export interface ReplayBundleStorageOperations {
+	writePrivateDurableTemporary(path: string, contents: string): Promise<void>;
+	rename(existingPath: string, newPath: string): Promise<void>;
+	syncDirectory(path: string): Promise<void>;
+	unlinkTemporary(path: string): Promise<void>;
+}
+
+const DEFAULT_REPLAY_BUNDLE_STORAGE_OPERATIONS: ReplayBundleStorageOperations = {
+	writePrivateDurableTemporary,
+	rename,
+	syncDirectory,
+	unlinkTemporary,
+};
+
+/**
+ * Durably installs the artifact first and its detached manifest last. The two
+ * renames are not a filesystem transaction: an interruption can leave a
+ * missing or mismatched pair, which the offline verifier rejects fail closed.
+ */
+export async function writeReplayBundleDurably(
+	outputPath: string,
+	artifactJson: string,
+	manifestJson: string,
+	storageOperations: Partial<ReplayBundleStorageOperations> = {},
+) {
+	const operations = { ...DEFAULT_REPLAY_BUNDLE_STORAGE_OPERATIONS, ...storageOperations };
+	const artifactTarget = resolve(outputPath);
+	const manifestTarget = marketQualityReplayManifestPath(outputPath);
+	const directory = dirname(artifactTarget);
+	const id = `${process.pid}.${randomUUID()}`;
+	const artifactTemporary = join(directory, `.${basename(artifactTarget)}.${id}.tmp`);
+	const manifestTemporary = join(directory, `.${basename(manifestTarget)}.${id}.tmp`);
+	let persistenceError: unknown;
+	try {
+		await operations.writePrivateDurableTemporary(artifactTemporary, artifactJson);
+		await operations.writePrivateDurableTemporary(manifestTemporary, manifestJson);
+		await operations.rename(artifactTemporary, artifactTarget);
+		await operations.syncDirectory(directory);
+		await operations.rename(manifestTemporary, manifestTarget);
+		await operations.syncDirectory(directory);
+	} catch (error) {
+		persistenceError = error;
+	}
+	const cleanupErrors: unknown[] = [];
+	for (const temporary of [artifactTemporary, manifestTemporary]) {
+		try {
+			await operations.unlinkTemporary(temporary);
+		} catch (error) {
+			cleanupErrors.push(error);
+		}
+	}
+	if (persistenceError !== undefined || cleanupErrors.length > 0) {
+		const errors = persistenceError === undefined ? cleanupErrors : [persistenceError, ...cleanupErrors];
+		if (errors.length === 1) throw errors[0];
+		throw new AggregateError(errors, 'Replay artifact bundle persistence failed.');
 	}
 }
 
@@ -492,7 +571,14 @@ async function main() {
 		await db.$connect();
 		const document = await executeMarketQualityReplaySnapshot(db, options);
 		const json = serializeMarketQualityReplayCliDocument(document);
-		if (options.outputPath !== null) await writeReplayOutputAtomically(options.outputPath, json);
+		if (options.outputPath !== null) {
+			const manifest = buildMarketQualityReplayArtifactManifest(Buffer.from(json, 'utf8'));
+			await writeReplayBundleDurably(
+				options.outputPath,
+				json,
+				serializeMarketQualityReplayArtifactManifest(manifest),
+			);
+		}
 		process.stdout.write(json);
 	} finally {
 		await db.$disconnect();

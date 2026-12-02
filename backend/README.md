@@ -217,6 +217,7 @@ publish an API or alter the active policy:
 npm run market:quality-v2:replay
 npm run market:quality-v2:replay -- --max-rounds 10000 --output ./market-quality-replay.json
 npm run market:quality-v2:replay -- --through-round-id 12345 --output ./market-quality-replay.json
+npm run market:quality-v2:replay:verify -- --input ./market-quality-replay.json
 ```
 
 The default and maximum scan are both 43,200 rounds (a nominal 30-day prefix at
@@ -245,9 +246,53 @@ and evaluated-source-missing counts so an adapter or integrity failure cannot be
 mistaken for a complete distribution. Top-level coverage reports retained-input
 coverage separately from evaluator coverage, so a truncated prefix and an
 unavailable replay round cannot be conflated with complete calibration.
-`--output` writes the same JSON through a temporary file and an atomic rename;
-the destination path itself is not embedded in the document. Raw snapshots,
-database configuration, current wall-clock time and secrets are not emitted.
+`--output` writes the same JSON artifact and automatically creates a detached
+integrity manifest at `${output}.manifest.json`. For example, an output of
+`./market-quality-replay.json` also creates
+`./market-quality-replay.json.manifest.json`. The manifest binds the exact UTF-8
+artifact bytes with their SHA-256 digest and byte length, then repeats selected
+identity, boundary, coverage, evaluator and input-fingerprint fields so an
+offline verifier can reject either byte tampering or a mismatched artifact /
+manifest pair. The destination path itself is not embedded in either document.
+Raw snapshots, database configuration, current wall-clock time and secrets are
+not emitted.
+
+Both files are private (`0600`) and each is installed by same-directory temporary
+file plus atomic rename with file and directory synchronization. The artifact is
+made durable first and the candidate manifest is published last. This is
+crash-durable ordering, not a single atomic rename of two files. On a new target,
+a crash can leave an artifact without its manifest. When an existing pair is
+overwritten, a crash after the artifact rename but before the manifest rename can
+instead leave the new artifact beside the old manifest. In both cases the offline
+verifier rejects the pair.
+
+Manifest presence by itself is therefore **not** a completion marker. A replay
+bundle is complete only after
+`npm run market:quality-v2:replay:verify -- --input <artifact>` succeeds for the
+exact pair. Use a new, unique output target for every replay run; do not overwrite
+an earlier pair or run concurrent writers against the same target. Compare or
+archive pairs only after successful verification.
+
+The verifier is deliberately offline. It reads only the supplied artifact and
+manifest; it does not connect to PostgreSQL or an exchange, invoke a signer, or
+write either file. The manifest path defaults to `${input}.manifest.json` and can
+be supplied explicitly when the pair has been renamed:
+
+```bash
+npm run market:quality-v2:replay:verify -- --input ./market-quality-replay.json
+npm run market:quality-v2:replay:verify -- \
+  --input ./renamed-replay.json \
+  --manifest ./renamed-replay.manifest.json
+```
+
+Successful verification means only that the exact bytes match the unsigned
+manifest and that its repeated fields agree with the parsed replay artifact. It
+does not prove who created the files, when they were created, the provenance or
+truth of the retained database rows, or the truth of the original exchange
+observations. Because raw snapshots are intentionally absent from the artifact,
+the verifier also cannot independently recompute its canonical input fingerprint;
+it can only verify that the artifact and manifest bind the same recorded value.
+The manifest is not a signature, timestamp or external commitment.
 
 CLI artifacts are marked `postgres-repeatable-read-read-only-snapshot`. The
 captured first endpoint is checked even for a truncated prefix; a complete scan
@@ -256,11 +301,13 @@ not evaluate its unscanned tail. Canonical hashing and v2 policy evaluation run
 after the read transaction commits, so CPU work does not unnecessarily extend
 the database snapshot. Separate replay executions can still observe different
 committed database states; compare artifacts by their canonical input fingerprint
-and boundary metadata. The digest is an integrity/comparison value, not a digital
-signature or proof that the retained history itself was originally truthful.
+and boundary metadata. The input fingerprint and detached artifact digest are
+integrity/comparison values, not digital signatures or proof that the retained
+history itself was originally truthful.
 
 This output is evidence for human review, not an automatic policy proposal.
-`learning-v1` remains active, v2 stays replay-only, and the tool deliberately
+`learning-v1` remains active, v2 stays replay-only, and producing or verifying a
+manifest does not activate any policy, signer or consumer. The tool deliberately
 selects no thresholds. Retention limits, unavailable snapshots, top-of-book
 quotes and the absence of outcome labels must be considered before any explicit
 versioned cutover decision. Metrics are descriptive post-gate evidence: values
