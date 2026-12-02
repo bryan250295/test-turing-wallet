@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Consolidated Weekly Project Progress Report — 6 Dec 2026</title>
+  <style>
+    :root {
+      --ink: #132238;
+      --muted: #586a80;
+      --line: #d6e1eb;
+      --panel: #f3f7fb;
+      --navy: #0b1e36;
+      --blue: #1769aa;
+      --cyan: #42b8db;
+      --green: #11865b;
+      --amber: #a86508;
+      --red: #b34343;
+      --purple: #7656b5;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      color: var(--ink);
+      background: #dfe8f1;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+      font-size: 9.8pt;
+      line-height: 1.43;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page {
+      position: relative;
+      width: 210mm;
+      min-height: 297mm;
+      margin: 10mm auto;
+      padding: 14mm 16mm 15mm;
+      background: #fff;
+      box-shadow: 0 12px 40px rgba(22, 49, 80, .14);
+      overflow: hidden;
+      page-break-after: always;
+    }
+
+    .page:last-child { page-break-after: auto; }
+    .page-number, .page-footer { position: absolute; bottom: 7mm; color: #8291a2; font-size: 8pt; }
+    .page-number { right: 16mm; }
+    .page-footer { left: 16mm; }
+
+    h1, h2, h3, h4, p { margin-top: 0; }
+    h1 { margin-bottom: 6mm; font-size: 30pt; line-height: 1.08; letter-spacing: -.035em; }
+    h2 { margin: 0 0 4.5mm; font-size: 19pt; line-height: 1.18; letter-spacing: -.02em; }
+    h3 { margin: 0 0 2mm; font-size: 12pt; line-height: 1.3; }
+    h4 { margin: 0 0 1.5mm; font-size: 10pt; }
+    p { margin-bottom: 2.7mm; }
+    ul, ol { margin: 1.5mm 0 0; padding-left: 5mm; }
+    li { margin: 0 0 1.3mm; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+
+    .eyebrow {
+      margin: 0 0 3.5mm;
+      color: var(--blue);
+      font-size: 8.4pt;
+      font-weight: 850;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .section-label {
+      margin: 0 0 2.5mm;
+      color: var(--blue);
+      font-size: 8.1pt;
+      font-weight: 850;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .muted { color: var(--muted); }
+    .small { font-size: 8.3pt; }
+    .tiny { font-size: 7.5pt; }
+    .status-pass { color: var(--green); font-weight: 800; }
+    .status-watch { color: var(--amber); font-weight: 800; }
+    .status-stop { color: var(--red); font-weight: 800; }
+
+    .cover {
+      color: white;
+      background:
+        radial-gradient(circle at 83% 18%, rgba(66, 184, 219, .40), transparent 31%),
+        radial-gradient(circle at 13% 86%, rgba(77, 116, 206, .33), transparent 36%),
+        linear-gradient(145deg, #07172b 0%, #0d2846 54%, #0a4264 100%);
+    }
+    .cover::after {
+      content: "";
+      position: absolute;
+      width: 150mm;
+      height: 150mm;
+      right: -58mm;
+      bottom: -51mm;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 50%;
+      box-shadow: 0 0 0 20mm rgba(255,255,255,.025), 0 0 0 42mm rgba(255,255,255,.018);
+    }
+    .brand-line { display: flex; align-items: center; gap: 3mm; margin-bottom: 38mm; font-size: 11pt; font-weight: 750; letter-spacing: .04em; }
+    .brand-mark { display: grid; place-items: center; width: 9mm; height: 9mm; border-radius: 2.5mm; color: var(--navy); background: #66d4f1; font-weight: 900; }
+    .cover h1 { max-width: 158mm; }
+    .cover-subtitle { max-width: 155mm; margin-bottom: 14mm; color: #cce4f2; font-size: 13.2pt; line-height: 1.55; }
+    .cover-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; max-width: 151mm; padding-top: 7mm; border-top: 1px solid rgba(255,255,255,.24); }
+    .cover-meta small { display: block; margin-bottom: 1mm; color: #83cce4; font-size: 7.7pt; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .cover-meta strong { font-size: 10.7pt; }
+
+    .callout { margin: 0 0 5mm; padding: 4.2mm 5mm; border-left: 1.4mm solid var(--cyan); border-radius: 1.5mm; background: linear-gradient(90deg, #e7f7fc, #f5f9fc); color: #173d59; }
+    .callout.amber { border-color: #e5a62f; background: #fff8e9; color: #654512; }
+    .callout.green { border-color: #3bb887; background: #ebfaf4; color: #18563f; }
+    .callout.red { border-color: #d16b6b; background: #fff2f2; color: #732d2d; }
+
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-bottom: 6mm; }
+    .metric { padding: 4mm; background: var(--panel); border: 1px solid var(--line); border-radius: 3mm; }
+    .metric strong { display: block; margin-bottom: 1mm; color: var(--blue); font-size: 20pt; line-height: 1; }
+    .metric span { color: var(--muted); font-size: 8.1pt; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5mm; }
+    .card { padding: 4mm; border: 1px solid var(--line); border-radius: 3mm; background: #fff; break-inside: avoid; }
+    .card.panel { background: var(--panel); }
+    .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+    .card .num { display: inline-grid; place-items: center; width: 7mm; height: 7mm; margin-bottom: 2.5mm; border-radius: 50%; background: var(--blue); color: #fff; font-size: 8pt; font-weight: 800; }
+
+    .flow-row { display: grid; grid-template-columns: 1fr 9mm 1fr 9mm 1fr 9mm 1fr; align-items: stretch; margin: 3mm 0 5mm; }
+    .flow-step { padding: 3.4mm 2.5mm; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 3mm; }
+    .flow-step.current { color: #fff; background: linear-gradient(135deg, #0e3152, #176987); border-color: #176987; }
+    .flow-step.done { color: #fff; background: linear-gradient(135deg, #0d684b, #13936a); border-color: #13936a; }
+    .flow-step.partial { color: #fff; background: linear-gradient(135deg, #174c76, #277fa6); border-color: #277fa6; }
+    .flow-step.blocked { background: #fff2f2; border-color: #e8bcbc; }
+    .flow-step.future { background: #fff8e9; border-color: #e7cf9f; }
+    .flow-step strong { display: block; margin-bottom: .8mm; font-size: 9.2pt; }
+    .flow-step span { color: var(--muted); font-size: 7.6pt; line-height: 1.35; }
+    .flow-step.current span { color: #d6edf5; }
+    .flow-step.done span, .flow-step.partial span { color: #d9f3ed; }
+    .flow-row.five { grid-template-columns: 1fr 7mm 1fr 7mm 1fr 7mm 1fr 7mm 1fr; }
+    .arrow { display: grid; place-items: center; color: var(--cyan); font-size: 16pt; }
+
+    .vertical-flow { display: grid; grid-template-columns: 35mm 9mm 1fr; gap: 0; align-items: center; margin-bottom: 2.5mm; }
+    .vertical-flow .source { padding: 3mm; text-align: center; color: #fff; background: var(--navy); border-radius: 2.5mm; font-weight: 750; }
+    .vertical-flow .desc { padding: 3mm 4mm; background: var(--panel); border-radius: 2.5mm; color: var(--muted); }
+
+    .work-list { display: grid; grid-template-columns: 36mm 1fr; margin-bottom: 3mm; border: 1px solid var(--line); border-radius: 3mm; overflow: hidden; break-inside: avoid; }
+    .work-list .label { padding: 3.7mm; color: #fff; background: var(--navy); font-weight: 800; }
+    .work-list .content { padding: 3.7mm 4.5mm; background: #fff; }
+    .work-list .content p:last-child, .work-list .content ul:last-child { margin-bottom: 0; }
+
+    .badge { display: inline-block; margin: 0 1mm 1mm 0; padding: .9mm 2mm; color: #1b506e; background: #e3f4fa; border: 1px solid #b9ddea; border-radius: 999px; font-size: 7.4pt; font-weight: 750; }
+    .badge.green { color: #146344; background: #e8f8f1; border-color: #b8e2d0; }
+    .badge.amber { color: #795111; background: #fff6e3; border-color: #ead19d; }
+    .badge.red { color: #8a3434; background: #fff0f0; border-color: #ebc0c0; }
+
+    table { width: 100%; border-collapse: collapse; margin-bottom: 5mm; font-size: 8.5pt; }
+    th, td { padding: 2.7mm 2.8mm; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    th { color: #fff; background: var(--navy); font-size: 7.7pt; letter-spacing: .03em; }
+    tbody tr:nth-child(even) td { background: #f7fafc; }
+    table.compact { font-size: 7.7pt; line-height: 1.35; }
+    table.compact th, table.compact td { padding: 2.1mm 2.3mm; }
+
+    .formula { margin: 3mm 0 4mm; padding: 4mm 5mm; color: #d9f1fb; background: #0c223a; border-radius: 3mm; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 8.5pt; line-height: 1.65; }
+    .formula strong { color: #79e0bb; }
+
+    .learning { display: grid; grid-template-columns: 11mm 1fr; gap: 3mm; margin-bottom: 3mm; padding: 3.5mm; background: var(--panel); border-radius: 2.5mm; }
+    .learning .icon { display: grid; place-items: center; width: 9mm; height: 9mm; color: #fff; background: var(--purple); border-radius: 2.5mm; font-weight: 900; }
+    .learning p { margin: 0; color: var(--muted); }
+
+    .term-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3mm; }
+    .term { padding: 3.5mm; background: var(--panel); border-radius: 2.5mm; }
+    .term strong { display: block; margin-bottom: 1mm; color: var(--blue); }
+    .term span { color: var(--muted); font-size: 8.3pt; }
+
+    .risk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; margin-bottom: 5mm; }
+    .risk { padding: 3.8mm; background: #fff8ea; border: 1px solid #ead3a6; border-radius: 3mm; }
+    .risk.high { background: #fff2f2; border-color: #e8bcbc; }
+    .risk small { display: block; margin-bottom: 1mm; color: var(--amber); font-size: 7.3pt; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+    .risk.high small { color: var(--red); }
+    .risk p { margin: 0; color: var(--muted); font-size: 8.3pt; }
+
+    .next-list { counter-reset: next; margin: 0; padding: 0; list-style: none; }
+    .next-list li { counter-increment: next; display: grid; grid-template-columns: 9mm 1fr; gap: 3mm; margin: 0 0 2.6mm; padding: 3mm 3.5mm; background: var(--panel); border-radius: 2.5mm; }
+    .next-list li::before { content: counter(next); display: grid; place-items: center; width: 7mm; height: 7mm; color: #fff; background: var(--blue); border-radius: 50%; font-size: 7.5pt; font-weight: 800; }
+
+    .decision-box { margin-top: 5mm; padding: 4.5mm 5.5mm; color: #fff; background: linear-gradient(110deg, var(--navy), #124f77); border-radius: 3mm; }
+    .decision-box h3 { color: #7ed9ef; }
+    .decision-box p, .decision-box ul { margin-bottom: 0; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 2mm; margin: 2mm 0 4mm; }
+    .legend span { padding: 1.3mm 2.5mm; border-radius: 99px; color: #fff; font-size: 7.3pt; font-weight: 750; }
+    .legend .done { background: var(--green); }
+    .legend .learn { background: var(--blue); }
+    .legend .limit { background: var(--amber); }
+    .legend .future { background: var(--purple); }
+
+    @page { size: A4; margin: 0; }
+    @media print {
+      html, body { background: #fff; }
+      .page { width: 210mm; height: 297mm; min-height: 297mm; max-height: 297mm; margin: 0; box-shadow: none; overflow: hidden; break-after: page; page-break-after: always; }
+      .page:last-child { break-after: auto; page-break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <section class="page cover" id="page-1">
+    <div class="brand-line"><span class="brand-mark">T</span><span>TBC DEVNET · ENGINEERING &amp; RESEARCH</span></div>
+    <p class="eyebrow" style="color:#70d3ec">Weekly Project Progress Report</p>
+    <h1>项目进度、学习与验证综合报告</h1>
+    <p class="cover-subtitle">Bridge 往返自动化、Market / Oracle 聚合与质量过滤、TuringUSD 实测、Learning Round，以及 Signed Report 安全基础</p>
+    <div class="cover-meta">
+      <div><small>Reporting period</small><strong>30 November – 6 December 2026</strong></div>
+      <div><small>Document purpose</small><strong>Management Delivery &amp; Learning Review</strong></div>
+      <div><small>Environment</small><strong>Testnet / Devnet / Learning Lab</strong></div>
+      <div><small>Overall status</small><strong>Core flows verified; production activation blocked</strong></div>
+    </div>
+    <div class="page-footer" style="color:#8db9cd">Internal progress report · No secrets included</div>
+    <div class="page-number" style="color:#8db9cd">01</div>
+  </section>
+
+  <section class="page" id="page-2">
+    <p class="eyebrow">Executive Summary</p>
+    <h2>本周成果一页看懂</h2>
+    <div class="callout">
+      报告把 Bridge、Market / Oracle、TuringUSD 与工具工作整理成一条完整学习路径：跨链资产可往返、行情可实时聚合与拒绝异常、分钟证据可重放，并已建立 deterministic report、EIP-712 与 2-of-3 quorum 的安全基础。
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><strong>5</strong><span>实时市场／换算 feeds</span></div>
+      <div class="metric"><strong>7/7</strong><span>Bridge focused safety tests</span></div>
+      <div class="metric"><strong>57/57</strong><span>完整 Market regression</span></div>
+      <div class="metric"><strong>2/3</strong><span>Signed-report quorum rule</span></div>
+    </div>
+
+    <p class="section-label">Key outcomes</p>
+    <div class="grid-2">
+      <article class="card"><span class="num">1</span><h3>Bridge 往返流程完整化</h3><p class="muted">完成 TT → wTT → burn → TT release；Return 页面与历史列表显示明确的 5 个阶段，并保留确认数、交易与 payout 证据。</p></article>
+      <article class="card"><span class="num">2</span><h3>后台自动化与韧性</h3><p class="muted">自动 minter、2-of-2 Admin signer、后台 observer、身份隔离 WebSocket、有限次数恢复与一次性 session reconnect 已接入。</p></article>
+      <article class="card"><span class="num">3</span><h3>Market / Oracle 安全推进</h3><p class="muted">5 路实时行情、Quality Gate、50/40/10 composite、append-only Learning Round，以及 canonical signed-report codec 已完成。</p></article>
+      <article class="card"><span class="num">4</span><h3>TuringUSD 与 Oracle 深度学习</h3><p class="muted">通过 live 借贷实测理解抵押率、利息、还款、提款及清算；并对比主流 Oracle 的 signer、quorum 与交付模型。</p></article>
+    </div>
+
+    <div class="decision-box">
+      <h3>本周最重要的认知</h3>
+      <p><strong>WebSocket 解决“更新快”，Oracle 解决“数据可信”。</strong>目前已具备实时采集、校验、聚合、重放与签名格式基础；但 live report 尚未由独立 signer 发布，也未接入链上 verifier，因此仍不能用于真实借贷或清算。</p>
+    </div>
+    <div class="page-footer">Weekly Project Progress Report · 6 Dec 2026</div><div class="page-number">02</div>
+  </section>
+
+  <section class="page" id="page-3">
+    <p class="eyebrow">System Map</p>
+    <h2>这些项目之间是什么关系？</h2>
+    <div class="legend"><span class="done">本周已实现</span><span class="learn">已学习 / 已实测</span><span class="limit">当前限制</span><span class="future">下一阶段</span></div>
+
+    <p class="section-label">A. Market / Oracle → TuringUSD → 生态应用</p>
+    <div class="flow-row">
+      <div class="flow-step current"><strong>交易所行情</strong><span>Hyperliquid / LBank / MEXC / Kraken</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>Backend Aggregator</strong><span>校验、换算、50/40/10 聚合</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>我们的 WebSocket</strong><span>实时发送学习型 snapshot</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>Market Page</strong><span>展示、公式与钱包价值练习</span></div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-step current"><strong>Unsigned Learning Round</strong><span>append-only、30-day history、read API</span></div><div class="arrow">→</div>
+      <div class="flow-step partial"><strong>Signed Report Foundation</strong><span>canonical codec、EIP-712、2-of-3 vectors</span></div><div class="arrow">→</div>
+      <div class="flow-step future"><strong>TuringUSD Risk Engine</strong><span>安全借贷、抵押率与清算</span></div><div class="arrow">→</div>
+      <div class="flow-step future"><strong>DEX / GameFi / RWA</strong><span>必须另有 token integration 与流动性</span></div>
+    </div>
+    <div class="callout amber small"><strong>边界：</strong>实时聚合、unsigned learning history 与 signed-report codec / quorum 验证基础已完成；独立 signer 部署、签名持久化、链上 verifier 与真实生态使用仍属于生产级差距。</div>
+
+    <p class="section-label">B. Bridge 往返路径</p>
+    <div class="flow-row">
+      <div class="flow-step current"><strong>TT on TBC</strong><span>锁定 / source deposit</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>wTT on Sepolia</strong><span>Backend minter 自动 mint</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>Burn wTT</strong><span>钱包签名并等待 6 confirmations</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>Return TT</strong><span>后台 signer 验证后释放原资产</span></div>
+    </div>
+
+    <div class="grid-3">
+      <article class="card panel"><h3>Bridge</h3><p class="muted small">负责资产在两条链之间的表示与返回。</p></article>
+      <article class="card panel"><h3>Oracle</h3><p class="muted small">负责把链外市场数据变成可验证的链上输入。</p></article>
+      <article class="card panel"><h3>TuringUSD</h3><p class="muted small">以 TBC 抵押借出的债务 token；不是 Bridge 本身。</p></article>
+    </div>
+    <div class="page-footer">System relationship map</div><div class="page-number">03</div>
+  </section>
+
+  <section class="page" id="page-4">
+    <p class="eyebrow">Completed Work · Bridge</p>
+    <h2>Bridge 往返、自动化与实时状态</h2>
+
+    <div class="work-list"><div class="label">Burn-return<br/>完整流程</div><div class="content"><ul>
+      <li>Return 与原来的 bridge-out request 绑定，不另建一笔无关联订单。</li>
+      <li>冻结并校验 sender、contract、nonce、recipient、amount 与 replay key；只有正确 burn 才可授权 TBC release。</li>
+      <li>确认数达到门槛后才签名并广播 payout；保存 burn / release TXID 与状态。</li>
+    </ul></div></div>
+
+    <div class="work-list"><div class="label">可理解的<br/>5 个阶段</div><div class="content">
+      <div class="flow-row" style="grid-template-columns:repeat(5,1fr);gap:2mm;margin:0 0 2mm">
+        <div class="flow-step"><strong>1</strong><span>Fund TBC fee</span></div><div class="flow-step"><strong>2</strong><span>Review burn</span></div><div class="flow-step"><strong>3</strong><span>Burn wTT</span></div><div class="flow-step"><strong>4</strong><span>Verify burn</span></div><div class="flow-step"><strong>5</strong><span>Receive TT</span></div>
+      </div>
+      <p class="muted small">Reconciliation 不再只显示 “In progress”，而会显示例如 <strong>Return 5/5 · Receive TT</strong> 与当前等待原因。</p>
+    </div></div>
+
+    <div class="work-list"><div class="label">后台 relayer<br/>与 signer</div><div class="content"><ul>
+      <li>Source deposit 达 6 confirmations 后，backend minter 可自动 mint wTT。</li>
+      <li>Signer 1 与 Signer 2 以独立只读 key file 接入，保留链上 2-of-2 操作顺序。</li>
+      <li>交易 hash、nonce、确认数与结果会持久化并复核，降低重复广播和条件被篡改的风险。</li>
+    </ul></div></div>
+
+    <div class="work-list"><div class="label">连接恢复<br/>与 Session</div><div class="content"><ul>
+      <li>身份隔离的 reconciliation WebSocket 只推送所属 wallet / request 的更新。</li>
+      <li>网络恢复要求健康探测连续成功；WebSocket 自动重连次数有限，失败后停止并提示用户。</li>
+      <li>受保护页面加载时只尝试一次 backend session reconnect；失败立即显示可点击的重试状态。</li>
+    </ul></div></div>
+
+    <div class="callout red small"><strong>安全说明：</strong>两个 Admin signer 虽然逻辑上是 2-of-2，但目前密钥仍处于同一个 backend trust boundary；生产环境应迁移到独立 operator / KMS / HSM，并建立审批与轮换机制。</div>
+    <div class="page-footer">Delivered work · Bridge</div><div class="page-number">04</div>
+  </section>
+
+  <section class="page" id="page-5">
+    <p class="eyebrow">Completed Work · Market / Oracle</p>
+    <h2>已完成：Backend Oracle Aggregator + Quality Gate v1</h2>
+    <div class="callout green"><strong>实际架构：</strong>交易所 WebSocket → Backend Aggregator → Source Quality Gate → 我们的 WebSocket → Frontend。前端不直接连接交易所，backend 统一管理来源、重连、fallback、接受／拒绝与计算。</div>
+
+    <div class="grid-3" style="margin-bottom:4mm">
+      <article class="card panel"><h3>3 个 TBC 来源</h3><p class="muted small">Hyperliquid 50% · LBank 40% · MEXC 10%</p></article>
+      <article class="card panel"><h3>2 个换算来源</h3><p class="muted small">Kraken USDC/USDT · Kraken USDT/USD</p></article>
+      <article class="card panel"><h3>5 个 WebSocket</h3><p class="muted small">实时 feed；失效时才进入受控 REST fallback。</p></article>
+    </div>
+
+    <p class="section-label">Quote calculation</p>
+    <div class="formula">
+      ① midpoint = (bid + ask) ÷ 2<br/>
+      ② Hyperliquid TBC/USDT = TBC/USDC × Kraken USDC/USDT<br/>
+      ③ TBC/USDT = (Hyperliquid × <strong>50%</strong>) + (LBank × <strong>40%</strong>) + (MEXC × <strong>10%</strong>)<br/>
+      ④ TBC/USD = TBC/USDT × Kraken USDT/USD
+    </div>
+
+    <div class="grid-2">
+      <article class="card"><h3>Source Quality Gate v1</h3><ul class="small muted">
+        <li>量化 age、receipt lag、TBC time skew、spread、median deviation 与 stablecoin parity risk。</li>
+        <li>拒绝来源仍显示 raw quote 与原因，但不会进入 composite；strict 会 fail closed。</li>
+        <li>partial source 只能形成重新归一化、明确标示的 indicative estimate。</li>
+      </ul></article>
+      <article class="card"><h3>连接与 fallback</h3><ul class="small muted">
+        <li>WebSocket 采用 1s / 3s / 10s 有限重试，避免无限 reconnect。</li>
+        <li>失败后 REST 每 20 秒提供 fallback；新鲜 WS 数据不会被旧 REST 覆盖。</li>
+        <li>Backend 再以 same-origin WebSocket 推送 snapshot 给 React。</li>
+      </ul></article>
+    </div>
+
+    <p class="section-label" style="margin-top:4mm">Frontend learning page</p>
+    <div class="work-list"><div class="label">/market</div><div class="content">
+      <p>显示 1 TBC 实时参考市值、每个来源的 bid / ask、更新时间、连接状态、Accepted / Rejected、质量指标与原因。Step 1 自动连接已接受的 live source；市场 input 为 read-only，只有 Example wallet TBC 数量可修改。</p>
+    </div></div>
+
+    <div class="callout amber small"><strong>当前定位：</strong>live snapshot 仍由单一 backend 产生，并保留 retention-bounded、append-only、unsigned learning history。Canonical codec 与 2-of-3 verifier foundation 已完成，但独立 Oracle signer services、已激活 quorum、签名持久化及 on-chain verifier 尚未部署，因此不能用于真实借贷和清算。</div>
+    <div class="page-footer">Delivered work · Market / Oracle</div><div class="page-number">05</div>
+  </section>
+
+  <section class="page" id="page-6">
+    <p class="eyebrow">Learning Outcome · TuringUSD</p>
+    <h2>已学习并实测：TuringUSD 借贷机制</h2>
+    <div class="callout"><strong>Live 实测：</strong>用 2 TBC 成功借出 1.5546 TUSD；当 TBC 约为 US$3.1092 时，抵押率正好约 400%。</div>
+
+    <div class="formula">
+      抵押品价值 = 2 TBC × US$3.1092 = US$6.2184<br/>
+      抵押率 = US$6.2184 ÷ 1.5546 TUSD × 100% = <strong>400%</strong>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:4mm">
+      <article class="card panel"><h3>观察到的协议参数</h3><ul>
+        <li>Opening ratio：<strong>200%</strong></li>
+        <li>Liquidation ratio：<strong>120%</strong></li>
+        <li>Borrow rate：<strong>5% APY</strong></li>
+        <li>Minimum remaining debt：<strong>1 TUSD</strong></li>
+      </ul></article>
+      <article class="card panel"><h3>四个动作的区别</h3><ul>
+        <li><strong>Borrow：</strong>增加 TUSD 债务。</li>
+        <li><strong>Repay：</strong>用 TUSD 减少债务。</li>
+        <li><strong>Withdraw：</strong>取回部分 TBC 抵押品。</li>
+        <li><strong>Close：</strong>全额还债并取回全部抵押品。</li>
+      </ul></article>
+    </div>
+
+    <div class="learning"><div class="icon">1</div><div><h3>为什么 Partial Repay 只允许 0.5546？</h3><p>因为债务 1.5546 TUSD 减去系统要求保留的最低 1 TUSD，最多只能 partial repay 0.5546。不是钱包余额限制。</p></div></div>
+    <div class="learning"><div class="icon">2</div><div><h3>为什么 Repay All 仍可能不够？</h3><p>5% APY 会让债务随时间增长。最初借到的本金可能略低于“本金 + 利息”，所以需要从外部获得额外 TUSD，或有协议定义的利息处理 / redemption 机制。</p></div></div>
+    <div class="learning"><div class="icon">3</div><div><h3>继续 Borrow 来还旧债可以吗？</h3><p>不会消灭总债务，只会把债务扩大；只有新增抵押品、外部取得 TUSD、协议补贴或 liquidation/settlement 机制才能真正解决还款缺口。</p></div></div>
+
+    <div class="callout red small"><strong>重要结论：</strong>协议计算中通常把 1 TUSD 视为约 1 USD 的目标单位，但这不等于外部市场已证明 TUSD=USD。还需要 TUSD/USD 市场、流动性、赎回机制与同一 token contract 的生态支持。</div>
+    <div class="page-footer">Learning notes · TuringUSD mechanics</div><div class="page-number">06</div>
+  </section>
+
+  <section class="page" id="page-7">
+    <p class="eyebrow">Learning Outcome · Oracle Landscape</p>
+    <h2>主流 Oracle 怎么工作？不只是借贷</h2>
+    <table class="compact">
+      <thead><tr><th style="width:15%">Oracle</th><th style="width:36%">核心信任 / 计算方式</th><th style="width:19%">Delivery</th><th>适合用途</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Chainlink</strong></td><td>多个独立 node operator；OCR 在链下聚合并形成 quorum 签名，链上验证。</td><td>Push feeds；Data Streams pull</td><td>借贷、衍生品、储备证明、自动化</td></tr>
+        <tr><td><strong>Pyth</strong></td><td>交易机构 / publisher 提供 price + confidence；router quorum 验证签名更新。</td><td>以 pull 为主</td><td>高频交易、永续合约、跨链价格</td></tr>
+        <tr><td><strong>RedStone</strong></td><td>授权 signer 产生独立 data package；链上验证 signer threshold 与 median。</td><td>Pull + Push</td><td>长尾资产、模块化 DeFi、LST/LRT</td></tr>
+        <tr><td><strong>API3</strong></td><td>数据提供者直接运行 Airnode；多个 Beacon 可在链上取 median。</td><td>First-party push/pull</td><td>API 数据、RWA、第一方数据</td></tr>
+        <tr><td><strong>Chronicle</strong></td><td>各 validator 先取 median，再做 median-of-medians 与 Schnorr 签名。</td><td>Push；可 optimistic</td><td>DeFi 风险、可审计价格数据</td></tr>
+        <tr><td><strong>Switchboard</strong></td><td>可配置 jobs、TEE workers、最小响应数、variance 与 freshness。</td><td>On-demand pull</td><td>Solana / 多链应用、随机数、自定义数据</td></tr>
+        <tr><td><strong>UMA</strong></td><td>Optimistic assertion：先发布，只有争议时进入 DVM 投票裁决。</td><td>Optimistic</td><td>事件结果、保险、prediction market</td></tr>
+        <tr><td><strong>Tellor</strong></td><td>开放的 staked reporters 上报，配合争议、投票与 slashing。</td><td>On-chain reporting</td><td>抗审查数据、长尾数据、fallback</td></tr>
+      </tbody>
+    </table>
+
+    <p class="section-label">Oracle 的用途</p>
+    <div class="grid-3">
+      <article class="card panel"><h3>金融</h3><p class="muted small">借贷抵押率、perpetual、期权、稳定币、保险、RWA NAV 与储备证明。</p></article>
+      <article class="card panel"><h3>应用</h3><p class="muted small">Prediction market 结果、GameFi 随机数、体育 / 天气事件与自动结算。</p></article>
+      <article class="card panel"><h3>基础设施</h3><p class="muted small">跨链消息、自动化 keeper、Proof of Reserve、可信 API 数据。</p></article>
+    </div>
+
+    <div class="decision-box">
+      <h3>与我们的 Oracle 有什么差别？</h3>
+      <p>我们的实现已经完成「采集、基本校验、固定权重聚合、实时分发、append-only learning rounds，以及 canonical codec / 2-of-3 验证基础」；主流 production Oracle 还具备独立节点 / signer、已部署 quorum、签名／attested round、链上 verifier、治理、争议或 slashing 等可信机制。</p>
+    </div>
+    <div class="page-footer">Learning notes · Oracle landscape</div><div class="page-number">07</div>
+  </section>
+
+  <section class="page" id="page-8">
+    <p class="eyebrow">Verification Evidence</p>
+    <h2>本周测试了什么？结果如何？</h2>
+    <p class="muted">下列证据截至 2 Dec 2026；测试结果按执行日期记录，并与“手动观察”分开，避免把界面截图当成自动测试。</p>
+
+    <table>
+      <thead><tr><th style="width:29%">检查项目</th><th style="width:17%">结果</th><th>覆盖范围 / 说明</th></tr></thead>
+      <tbody>
+        <tr><td>Market / Oracle regression</td><td class="status-pass">57 / 57 通过</td><td>Feed lifecycle、venue parser、quality boundaries、50/40/10 聚合、Learning Round，以及 Signed Report codec / quorum / consumer safety vectors。</td></tr>
+        <tr><td>Signed Report focused vectors</td><td class="status-pass">8 / 8 通过</td><td>Fixed-point 编码、EIP-712 digest、timing invariants、signer-set ID、2-of-3 quorum，以及 stale / suspended / replay / out-of-order 拒绝。</td></tr>
+        <tr><td>Bridge focused safety tests</td><td class="status-pass">7 / 7 通过</td><td>身份隔离进度、普通与 EIP-7702 burn、错误 signer、额外 execution 拒绝、精确 TBC payout 与篡改收款人拒绝。</td></tr>
+        <tr><td>Backend TypeScript</td><td class="status-pass">通过</td><td><code>npm run typecheck</code>，无 type error。</td></tr>
+        <tr><td>Wallet TypeScript</td><td class="status-pass">通过</td><td><code>npm run typecheck</code>，无 type error。</td></tr>
+        <tr><td>Wallet production build</td><td class="status-pass">通过</td><td>Vite 转换 550 modules；React Router 的 module-level directive 有非阻断 warning。</td></tr>
+        <tr><td>Faucet helper static checks</td><td class="status-pass">通过</td><td>Shell syntax、extension JavaScript syntax 与 manifest JSON 均可解析；这不等于 faucet claim 功能已自动化。</td></tr>
+      </tbody>
+    </table>
+
+    <p class="section-label">Manual / live evidence</p>
+    <div class="grid-2">
+      <article class="card"><h3>已手动验证</h3><ul class="small muted">
+        <li>Bridge-out、自动 mint、burn fee funding、burn confirmations 与 TBC release 状态。</li>
+        <li>Reconciliation 可显示 Return 1/5–5/5 与具体等待阶段。</li>
+        <li>用 2 TBC 成功借出 1.5546 TUSD，并观察 repay / withdraw / close 限制。</li>
+        <li>Market 页面实测 5 个来源 Accepted、Quality passed；Step 1 只读值与 composite 同步。</li>
+        <li>Migration 004、minute round 写入、list/detail API 与 runtime 最小数据库权限已 live 检查。</li>
+      </ul></article>
+      <article class="card"><h3>本次未覆盖</h3><ul class="small muted">
+        <li>完整无人值守 live testnet E2E 与故障注入。</li>
+        <li>Downstream Market WebSocket 与浏览器 UI 的自动化测试。</li>
+        <li>钱包 session patch、faucet prefill 与自动登录的自动化回归。</li>
+        <li>GameFi 外部项目的 <code>pnpm test</code> / economy simulation。</li>
+      </ul></article>
+    </div>
+
+    <div class="callout amber small"><strong>测试解释：</strong>1 Dec 的阶段快照为 Market 30/30；Learning Round 后为 49/49；加入 Signed Report vectors 后完整回归为 57/57。受限 sandbox 的 localhost listener 权限问题与产品逻辑分开记录，允许测试 listener 后套件通过。</div>
+    <div class="page-footer">Verification evidence · Through 2 Dec 2026</div><div class="page-number">08</div>
+  </section>
+
+  <section class="page" id="page-9">
+    <p class="eyebrow">Supporting Work</p>
+    <h2>钱包、Faucet、GameFi、代码与报告自动化</h2>
+
+    <div class="work-list"><div class="label">Wallet<br/>Session</div><div class="content">
+      <ul><li>新增同一 Chrome session 的 unlock marker；关闭 Auto Lock 后，重新打开 popup / side panel 不应立即要求密码。</li><li>不保存 password 或 private key；Chrome 重启、extension reload、manual lock 或 logout 后仍会要求密码。</li></ul>
+    </div></div>
+
+    <div class="work-list"><div class="label">Sepolia<br/>Faucet</div><div class="content">
+      <ul><li>Reminder 从 <code>.env</code> 读取 <code>METAMASK_TESTER_ADDRESS</code>、检查到期时间与 endpoint、复制地址、打开 Google Sepolia Faucet 并播放系统提示音。</li><li>本地 extension 只负责预填地址；不会绕过网页限制，也不会替用户点击 Claim。</li></ul>
+    </div></div>
+
+    <div class="work-list"><div class="label">GameFi<br/>Research</div><div class="content">
+      <ul><li>更新 Farmer 游戏资料与 live URL：<strong>https://farmer.f1nd.fun/</strong>，记录 farming 机制与潜在 token 使用场景。</li><li>当前是外部项目研究与文档，不代表 TUSD 已被游戏集成，也不代表本仓库拥有游戏源码。</li></ul>
+    </div></div>
+
+    <div class="work-list"><div class="label">Code<br/>Cleanup</div><div class="content">
+      <ul><li>删除无法使用且不再需要的旧 BitBus Markets API、hooks、UI 与 types；导航中的 Market 现在指向新的 Oracle 学习页面。</li><li>把 Market source catalog、公式、transport 状态集中到 shared/backend，避免前端复制交易所连接逻辑。</li></ul>
+    </div></div>
+
+    <div class="work-list"><div class="label">Weekly<br/>Report</div><div class="content">
+      <ul><li>新增可重复使用的 <code>weekly-progress-pdf</code> Skill，并通过仓库 <code>AGENTS.md</code> 绑定 living-report 更新规则；源码与本地安装版本均通过 Codex 官方结构验证器。</li><li>后续完成学习、开发、测试或验证时，会综合更新 HTML/PDF，并区分自动测试、手动观察、研究发现、推论与未验证计划。</li><li>Skill 包含周期间安全 rollover、临时 PDF 验证后再替换，以及按需使用 diagram、flowchart、table 或证据截图的规则。</li></ul>
+    </div></div>
+
+    <p class="section-label">Ecosystem destination finding</p>
+    <div class="grid-2">
+      <article class="card panel"><h3>可能的去处</h3><p class="muted">DEX、GameFi、Bridge、支付或 RWA 应用都可能使用 TUSD，但必须明确集成相同 token contract，并且有交易、兑换或结算流动性。</p></article>
+      <article class="card panel"><h3>目前能证明的</h3><p class="muted">已看到 TBC ecosystem 概念页面与 Farmer 游戏，但未发现足以证明 TUSD 已正式接入、可以自由兑换或可按 1 USD redemption 的证据。</p></article>
+    </div>
+
+    <div class="callout small"><strong>学习重点：</strong>“网页上显示某个 token”不等于它具有外部市场价值；价值需要可验证的价格来源、真实流动性、赎回或实际使用需求共同支撑。</div>
+    <div class="page-footer">Supporting work &amp; ecosystem research</div><div class="page-number">09</div>
+  </section>
+
+  <section class="page" id="page-10">
+    <p class="eyebrow">Risk &amp; Current Boundary</p>
+    <h2>现在能做什么，还不能做什么？</h2>
+
+    <table>
+      <thead><tr><th style="width:24%">能力</th><th style="width:18%">当前状态</th><th>准确说明</th></tr></thead>
+      <tbody>
+        <tr><td>Market 实时报价</td><td class="status-pass">可学习 / 可展示</td><td>5 个 WebSocket feed、固定公式、受控 fallback 与可解释 Source Quality Gate v1 已实现。</td></tr>
+        <tr><td>生产级 Oracle</td><td class="status-stop">尚未达到</td><td>已有 unsigned learning history、canonical codec、EIP-712 与 2-of-3 verification foundation；仍缺独立 signer deployment、signed-report DB/API、治理、长期外部承诺与 on-chain verifier。</td></tr>
+        <tr><td>Bridge testnet round trip</td><td class="status-pass">核心路径可用</td><td>自动 minter、burn-return、确认追踪与 payout 已实现并有 focused tests。</td></tr>
+        <tr><td>生产级 signer custody</td><td class="status-watch">需强化</td><td>两个 signer 仍在同一 backend trust boundary；不是独立 operator quorum。</td></tr>
+        <tr><td>TuringUSD 学习借贷</td><td class="status-pass">已实测</td><td>Borrow、Repay、Withdraw、Close 与 200% / 120% / 5% APY 行为已观察。</td></tr>
+        <tr><td>TUSD 外部稳定性 / 流动性</td><td class="status-stop">未证明</td><td>缺 TUSD/USD 市场、redemption、公开 faucet/mint 或已确认的 DEX / GameFi integration。</td></tr>
+      </tbody>
+    </table>
+
+    <p class="section-label">Priority risks</p>
+    <div class="risk-grid">
+      <article class="risk high"><small>High · Authenticity</small><h3>实时不等于可信</h3><p>WebSocket 只保证更快收到数据；live pipeline 尚未由独立 signer 发布，因此前端仍不能密码学验证当前价格。</p></article>
+      <article class="risk high"><small>High · Financial safety</small><h3>仍不能直接接借贷 / 清算</h3><p>v1 已有 spread、时间、deviation、parity gate 与 quorum verification foundation；仍缺 depth、recent trades、阈值校准、独立运行的 quorum 与 consumer breaker。</p></article>
+      <article class="risk"><small>Medium · Auditability</small><h3>历史仍非永久审计账本</h3><p>已有 30 天 append-only learning history，但它 unsigned、会按 retention 删除，也尚未持久化 canonical signatures 或形成外部 commitment。</p></article>
+      <article class="risk"><small>Medium · Liquidity</small><h3>TUSD 还款来源不清晰</h3><p>利息让 repay-all 需要额外 TUSD，但目前未确认可获得额外 TUSD 的公开、可持续渠道。</p></article>
+      <article class="risk"><small>Medium · Test coverage</small><h3>自动化仍需补齐</h3><p>缺浏览器 E2E、真实交易所断线/乱序故障注入、session 与 faucet functional tests。</p></article>
+      <article class="risk"><small>Medium · Operations</small><h3>Signer 与 feed 运维</h3><p>需独立密钥托管、rotation、alert、rate limit、source outage playbook 与 observability。</p></article>
+    </div>
+
+    <div class="callout red small"><strong>Go / No-Go：</strong>当前适合 testnet 学习、UI 展示、历史重放与 gate 行为验证；在完成生产校准、深度／成交证据、signed history／external commitment、on-chain verifier 与独立安全审计前，不应成为生产借贷或清算的唯一价格来源。</div>
+    <div class="page-footer">Risk register &amp; readiness boundary</div><div class="page-number">10</div>
+  </section>
+
+  <section class="page" id="page-11">
+    <p class="eyebrow">Next Steps &amp; Learning Summary</p>
+    <h2>建议下一阶段路线</h2>
+
+    <ol class="next-list">
+      <li><div><strong>校准并扩展 Source Quality Gate</strong><br/><span class="muted small">v1 已实现 age、lag、skew、spread、deviation 与 parity risk；下一步加入 depth、recent trades、volume、历史 percentile 与稳定恢复窗口。</span></div></li>
+      <li><div><strong>部署独立 Oracle signer</strong><br/><span class="muted small">为三套 purpose-specific identity 定义独立 custody / operator、rotation、revocation、health 与 failure threshold；不得复用 Bridge keys。</span></div></li>
+      <li><div><strong>新增 immutable report + signature persistence</strong><br/><span class="muted small">保留 unsigned Learning Round；另建 signed-report v1 tables/API。少于 2 票只能 pending，不能降级发布。</span></div></li>
+      <li><div><strong>建立 verifier harness 与 replay protection</strong><br/><span class="muted small">基于已冻结的 canonical codec 验证 pair、round、freshness、expiry、domain、signer set 与 monotonic sequence。</span></div></li>
+      <li><div><strong>取得 TuringUSD consumer 规格并集成</strong><br/><span class="muted small">确认实际 chain、contract interface、pause / fail-closed policy；在规格明确前不声称已接入借贷或清算。</span></div></li>
+      <li><div><strong>补齐 TUSD、E2E 与运维证据</strong><br/><span class="muted small">确认 TUSD/USD、mint/redemption、流动性；增加 browser E2E、断线恢复、signer 故障、告警与真实 testnet regression。</span></div></li>
+    </ol>
+
+    <p class="section-label" style="margin-top:4mm">Quick glossary</p>
+    <div class="term-grid">
+      <div class="term"><strong>Aggregator</strong><span>收集多个来源并计算结果的 backend 服务。</span></div>
+      <div class="term"><strong>Oracle</strong><span>让链上系统可以验证和使用链外数据的可信机制。</span></div>
+      <div class="term"><strong>Round</strong><span>Live Learning Round 目前是 unsigned DB observation；signed report foundation 已定义 round / validity 语义，但仍待独立发布与持久化。</span></div>
+      <div class="term"><strong>Quorum</strong><span>达到规定数量的独立 signer 同意后，报告才有效。</span></div>
+      <div class="term"><strong>Freshness</strong><span>数据是否仍在允许的时间范围内；不是只看收到时间。</span></div>
+      <div class="term"><strong>Fallback</strong><span>实时 feed 失败时的备用数据路径；不能静默降低安全标准。</span></div>
+    </div>
+
+    <div class="decision-box">
+      <h3>本周总结</h3>
+      <p>已完成可运行的 testnet Bridge round-trip、实时 Market 学习系统、Source Quality Gate v1、可重放的 bounded learning history，以及 canonical Signed Report / 2-of-3 verifier foundation，并用自动测试和 live 操作验证核心逻辑。系统已清楚区分“显示价格”“保留证据”“验证签名基础”与“生产级 Oracle activation”。</p>
+    </div>
+
+    <div class="page-footer">Next steps &amp; learning summary</div><div class="page-number">11</div>
+  </section>
+
+  <section class="page" id="page-12">
+    <p class="eyebrow">Learning Roadmap · Oracle · Updated</p>
+    <h2>下一步该学什么：从“有价格”到“价格可安全使用”</h2>
+
+    <div class="callout green small">
+      <strong>P0 进度：Source Quality Gate v1 已实现并经自动测试／live inspection 验证。</strong>
+      目前能拒绝明显 stale、future、lag、skew、wide spread、单源离群与 parity risk；但阈值仍是未校准的 learning policy，depth、recent trades 与 production trust chain 仍属计划。
+    </div>
+
+    <div class="flow-row">
+      <div class="flow-step current"><strong>1 · Market truth · 部分完成</strong><span>bid/ask、时间与单位已检查；depth/trade/身份仍缺</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>2 · Robust aggregate · v1</strong><span>stale、spread、median outlier、parity 与 fail closed</span></div><div class="arrow">→</div>
+      <div class="flow-step partial"><strong>3 · Signed report · 基础完成</strong><span>codec、domain、2-of-3 vectors；部署与 rotation 待完成</span></div><div class="arrow">→</div>
+      <div class="flow-step future"><strong>4 · Safe consumption</strong><span>链上 verifier、consumer guard、监控、治理与应急</span></div>
+    </div>
+
+    <p class="section-label">Learning tracks and completion evidence</p>
+    <table class="compact" style="margin-bottom:3mm">
+      <thead><tr><th style="width:8%">优先级</th><th style="width:24%">学习模块</th><th style="width:34%">需要回答的问题</th><th>完成证据</th></tr></thead>
+      <tbody>
+        <tr><td><strong>P0</strong></td><td>资产身份与单位</td><td>pair、chain、contract、decimals、quote currency 和倒数换算是否一致？</td><td>Source registry + 转换单元测试</td></tr>
+        <tr><td><strong>P0</strong></td><td>市场微结构</td><td>midpoint 何时失真？spread、depth、slippage、recent trades 如何表示可交易价格？</td><td>拒绝 crossed / wide spread / low depth / stale</td></tr>
+        <tr><td><strong>P0</strong></td><td>聚合与 confidence</td><td>fixed mean、median、weighted median、TWAP 在 outlier、depeg 和 source outage 下如何表现？</td><td>同一 snapshot 可重算 + 故障注入对比</td></tr>
+        <tr><td><strong>P1</strong></td><td>时间与不可变 round</td><td>observedAt、receivedAt、issuedAt、validUntil、roundId 如何防止乱序和过期？</td><td>Unsigned append-only round、freshness / replay consumer gate foundation 已完成；独立发布、持久化与链上 monotonic enforcement 待完成</td></tr>
+        <tr><td><strong>P1</strong></td><td>签名、domain 与 quorum</td><td>签名证明什么？如何防止 tamper、duplicate signer、wrong deployment 和 replay？</td><td>Canonical codec/domain + 2-of-3 verifier vectors 已完成；independent custody、rotation 与 deployment 待完成</td></tr>
+        <tr><td><strong>P1</strong></td><td>Consumer safety 与 TUSD</td><td>Oracle 失效时哪些操作必须 pause？TUSD peg、流动性和赎回如何与 TBC/USD 区分？</td><td>Verifier/circuit-breaker tests + 独立 TUSD 风险文档</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2">
+      <article class="card"><h3>推荐的下一个学习 Sprint</h3><ul class="small muted">
+        <li>累积 30 天 multi-source rounds，并用历史分布 / backtest 校准阈值。</li>
+        <li>用 percentile / backtest 校准 v1 阈值，而不是沿用示例数字。</li>
+        <li>加入 depth、quoted size、recent trades、volume 与 executable slippage。</li>
+        <li>比较 weighted mean / median / weighted median / TWAP 的故障表现。</li>
+      </ul></article>
+      <article class="card"><h3>Production learning gate</h3><ul class="small muted">
+        <li>能解释每个 source、单位、换算与为何接受/拒绝。</li>
+        <li>故障注入证明不合格时 fail closed，且恢复需连续健康窗口。</li>
+        <li>存在独立 signer、signed rounds、防 replay、external commitment 与 on-chain consumer checks。</li>
+        <li>不把 TUSD 的 peg/流动性假设当成 TBC 抵押价格的结论。</li>
+      </ul></article>
+    </div>
+
+    <div class="decision-box" style="margin-top:2mm;padding:2.5mm 4mm">
+      <h3 style="margin-bottom:1mm">数据质量与签名必须分层</h3>
+      <p class="small">Quality Gate 与 signature verification foundation 已完成；独立 signer、持久化和链上 consumer 未部署，现有 unsigned price 不能改名为 production Oracle。</p>
+    </div>
+
+    <div class="page-footer">Oracle learning roadmap</div><div class="page-number">12</div>
+  </section>
+
+  <section class="page" id="page-13">
+    <p class="eyebrow">Completed Sprint · Source Quality Gate v1</p>
+    <h2>从“实时价格”升级为“可解释的接受／拒绝”</h2>
+
+    <div class="callout green"><strong>Outcome：</strong>stream v2 现在保留每个 raw quote 供检查，同时用独立 quality decision 决定它能否进入 composite。任何必要来源被拒绝时，strict estimate fail closed；indicative estimate 只使用已接受来源并明确标示非 Oracle 价格。</div>
+
+    <div class="flow-row">
+      <div class="flow-step current"><strong>Raw top-of-book</strong><span>bid / ask / observedAt / receivedAt</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>Measure</strong><span>age、lag、skew、spread、median Δ、peg Δ</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>Decide</strong><span>Accepted / Rejected + structured reasons</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>Consume safely</strong><span>strict fail closed；raw evidence remains visible</span></div>
+    </div>
+
+    <p class="section-label">Learning-v1 policy（项目自定、尚未校准）</p>
+    <table class="compact">
+      <thead><tr><th>检查</th><th>当前边界</th><th>目的</th></tr></thead>
+      <tbody>
+        <tr><td>Source age / future</td><td>90s / +10s</td><td>拒绝过期或明显未来时间戳。</td></tr>
+        <tr><td>Receipt lag / TBC time skew</td><td>−10…+30s / 30s</td><td>识别延迟、乱序与时间不一致。</td></tr>
+        <tr><td>TBC / conversion spread</td><td>100 / 50 bps</td><td>拒绝过宽 top-of-book；不代表已检查深度。</td></tr>
+        <tr><td>Normalized TBC median Δ</td><td>300 bps</td><td>换算到 TBC/USDT 后排除单一明显离群来源。</td></tr>
+        <tr><td>Stablecoin parity risk</td><td>300 bps</td><td>应用层保守暂停；真实 depeg 可能是正确市场信息。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2">
+      <article class="card"><h3>Automated verification · Through 2 Dec</h3><ul class="small muted">
+        <li><strong>Market regression 57/57：</strong>含 quality gate、feed lifecycle、Learning Round 与 Signed Report foundation。</li>
+        <li>Learning-round targeted <strong>21/21</strong>、Signed Report focused <strong>8/8</strong>；Backend / Wallet TypeScript 通过；Wallet build 550 modules。</li>
+      </ul></article>
+      <article class="card"><h3>Manual / live observation · 1 Dec</h3><ul class="small muted">
+        <li>本地 <code>/market</code> 显示 5 个来源 Accepted、Complete composite、Quality passed。</li>
+        <li>来源卡显示 quality metrics；Step 1 只读值与 backend 计算同步。</li>
+      </ul></article>
+    </div>
+
+    <div class="learning" style="margin-top:4mm"><div class="icon">✓</div><div><h3>Research finding</h3><p>Chainlink 与 Pyth 官方资料支持 freshness、时间顺序、异常监控、confidence／分歧、稳健聚合与 fail-safe 原则；它们没有提供适用于所有资产的通用阈值。当前数字必须用 TBC 的真实分布、流动性和风险政策校准。</p></div></div>
+
+    <div class="callout amber small"><strong>Current limitation：</strong>仍未检查 order-book depth、quoted size、recent trades、volume、executable slippage 或资产 contract identity；learning rounds 仍 unsigned、retention-bounded。虽然 codec / quorum verification foundation 已存在，但 runtime 尚无独立 signer quorum 与 on-chain verifier，因此仍不可用于真实借贷／清算。</div>
+
+    <p class="tiny muted">Direct sources：<a href="https://docs.chain.link/data-feeds/overview">Chainlink Data Feeds overview</a>、<a href="https://docs.chain.link/data-feeds/api-reference">API reference</a>；<a href="https://docs.pyth.network/pro/best-practices">Pyth Best Practices</a>、<a href="https://docs.pyth.network/pro/understanding-price-data">Understanding Price Data</a>、<a href="https://docs.pyth.network/pro/how-lazer-works">How Lazer Works</a>（accessed 1 Dec 2026）。</p>
+    <div class="page-footer">Source Quality Gate v1</div><div class="page-number">13</div>
+  </section>
+
+  <section class="page" id="page-14">
+    <div style="height:7mm" aria-hidden="true"></div>
+    <h2>把实时 snapshot 变成可重放的学习证据</h2>
+
+    <div class="callout green"><strong>Outcome：</strong>Backend 现在会在每个 UTC 分钟边界尝试保存最多一笔完整五来源 observation。成功的 round 可由公开只读 API 与 Market 页面查询；缺失分钟保留为缺口，不进行紧密重试或伪造 backfill。</div>
+
+    <div class="flow-row">
+      <div class="flow-step current"><strong>5-source snapshot</strong><span>raw quote + quality decision</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>1-minute recorder</strong><span>aligned、single in-flight、fail open</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>Fixed append function</strong><span>trusted metadata + DB-owned ID/time</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>Append-only DB</strong><span>first-write-wins + 30-day retention</span></div>
+    </div>
+    <div class="flow-row" style="grid-template-columns:1fr 9mm 1fr 9mm 1fr">
+      <div class="flow-step current"><strong>Public list/detail API</strong><span>BigInt string cursor + frozen source evidence</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>Market history UI</strong><span>strict / indicative / coverage / versions</span></div><div class="arrow">→</div>
+      <div class="flow-step partial"><strong>Signed report foundation</strong><span>canonical bytes + quorum vectors；activation pending</span></div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:4mm">
+      <article class="card"><h3>Completed work</h3><ul class="small muted">
+        <li>固定 <code>learning-round-v1</code>、TBC/USD、50/40/10 公式与 exact five-source catalog。</li>
+        <li>保存完整 snapshot；strict available 与 suspended observations 都保留。</li>
+        <li><code>pair + bucketStart</code> first-write-wins；round ID gaps 合法。</li>
+        <li>按数据库拥有的 <code>recordedAt</code> 执行 30 天 retention。</li>
+        <li>列表默认 10、最多 100；支持 BigInt cursor 与单笔 detail。</li>
+      </ul></article>
+      <article class="card"><h3>Integrity boundary</h3><ul class="small muted">
+        <li>Runtime 没有 table / column INSERT、UPDATE、DELETE 或 sequence 权限。</li>
+        <li>只能执行固定 append / prune <code>SECURITY DEFINER</code> functions。</li>
+        <li>API 明确返回 <code>signerKeyId: null</code>、<code>signature: null</code>。</li>
+        <li>存入 DB 改善完整性、重放与校准；不证明价格来源真实。</li>
+        <li>这是 learning evidence，不是 lending-safe Oracle attestation。</li>
+      </ul></article>
+    </div>
+
+    <p class="section-label">Evidence classification · 2 Dec 2026</p>
+    <table class="compact">
+      <thead><tr><th style="width:22%">证据类型</th><th>结果</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Automated tests</strong></td><td>完整 Market regression 57/57；round/config targeted subset 21/21；Signed Report focused 8/8；Backend / Wallet typecheck、build、Prisma validate 与 <code>git diff --check</code> 通过，Wallet build 550 modules。</td></tr>
+        <tr><td><strong>Manual / live</strong></td><td>Migration 004 applied；连续 minute rounds 已写入；list/detail 200；非法 limit 与 overflow ID 400；<code>/market</code> 显示 recent learning rounds。</td></tr>
+        <tr><td><strong>Database inspection</strong></td><td>Runtime SELECT=true；table/column write=false；sequence usage=false；仅 fixed append/prune execute=true；每个已保存 bucket 唯一。</td></tr>
+        <tr><td><strong>Learning outcome</strong></td><td>“append-only observation history”与“activated signed Oracle truth”是不同层次；codec / quorum foundation 支持验证语义，但 live truth 仍需独立 signer、签名持久化与 consumer verification。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout amber small"><strong>Current limitations / next step：</strong>30 天 retention 不是永久 ledger；recorder 不 backfill 失败分钟；多副本尚无 leader election；UI 暂无 Load older；输入仍是 top-of-book。下一 Sprint 应以历史分布校准 thresholds，并部署独立 signer、持久化 signatures、建立 verifier harness。</div>
+
+    <p class="tiny muted">Security note：报告只记录角色能力与验证结果，不包含数据库凭证、钱包地址、交易 ID、session token 或 key material。</p>
+    <div class="page-footer">Learning Round v1</div><div class="page-number">14</div>
+  </section>
+
+  <section class="page" id="page-15">
+    <p class="eyebrow">Signed Report Foundation · 2 Dec</p>
+    <h2>已完成：Signed Oracle 的安全基础层</h2>
+    <div class="callout green"><strong>Outcome：</strong>新增 <code>market-report-v1</code> canonical codec、EIP-712 domain binding、12 位 fixed-point price、确定性 signer-set binding、2-of-3 whitelist quorum 与 consumer replay/freshness gate。现有 live snapshot 与 Learning Round 继续明确保持 unsigned，避免把“验证基础代码”误称为“已上线的去中心化 Oracle”。</div>
+
+    <div class="metrics">
+      <div class="metric"><strong>12</strong><span>固定价格小数位</span></div>
+      <div class="metric"><strong>2/3</strong><span>quorum 验证规则</span></div>
+      <div class="metric"><strong>8/8</strong><span>Signed focused vectors</span></div>
+      <div class="metric"><strong>57/57</strong><span>完整 Market regression</span></div>
+    </div>
+
+    <div class="grid-2">
+      <article class="card"><span class="num">1</span><h3>Canonical report codec</h3><p class="muted">报告固定绑定 schema、pair、formula、quality policy、signer set、round、observation / issue / expiry time、status、price、source count 与 evidence hash。价格从 plain decimal 精确转成整数，不直接签 JS float、scientific notation 或普通 JSON。</p></article>
+      <article class="card"><span class="num">2</span><h3>Domain 与身份隔离</h3><p class="muted">EIP-712 domain 绑定 chain ID 和 verifier contract；signer-set ID 由 quorum 与排序后的 3 组 key ID + address 确定性产生，顺序不影响结果。Bridge 的 2 Admin + 1 Minter keys 被明确排除。</p></article>
+      <article class="card"><span class="num">3</span><h3>Fail-closed quorum</h3><p class="muted">只接受固定三人 allowlist 中至少两个不同合法 signer 对同一 payload 签名；票数不足、duplicate identity、unknown signer、address mismatch、wrong set 或 tampered payload 全部失败。</p></article>
+      <article class="card"><span class="num">4</span><h3>Consumer safety gate</h3><p class="muted">消费者拒绝 stale observation、suspended、expired、future、replayed 或 out-of-order report；可用报告必须有正价格并通过完整 5-source coverage。Suspended report 采用零价格且不能提供 consumer price。</p></article>
+    </div>
+
+    <p class="section-label" style="margin-top:5mm">Report invariants</p>
+    <div class="formula">round = epoch-minute bucket · observedAt ≤ issuedAt · observation age ≤ <strong>90s</strong> · validity ≤ <strong>60s</strong> · future skew ≤ <strong>10s</strong></div>
+
+    <div class="decision-box">
+      <h3>Manager takeaway</h3>
+      <p>本次没有把现有价格直接标成 signed，而是先冻结可复算、可测试、可拒绝错误输入的报告语义。后续 signer、数据库与 consumer 因而可以验证同一组 bytes，而不必各自解释价格和有效期。</p>
+    </div>
+    <div class="page-footer">Completed work · Signed Report foundation</div><div class="page-number">15</div>
+  </section>
+
+  <section class="page" id="page-16">
+    <p class="eyebrow">Architecture · Trust Boundary · Final Evidence</p>
+    <h2>“有签名”不等于“可信 Oracle”</h2>
+    <div class="legend"><span class="done">已运行</span><span class="learn">基础已实现</span><span class="future">待部署</span><span class="limit">等待正式规格</span></div>
+    <div class="flow-row five">
+      <div class="flow-step done"><strong>5-source feeds</strong><span>exchange WS / bounded fallback</span></div><div class="arrow">→</div>
+      <div class="flow-step done"><strong>Unsigned evidence</strong><span>quality gate + append-only round</span></div><div class="arrow">→</div>
+      <div class="flow-step partial"><strong>Canonical report</strong><span>fixed-point + EIP-712 + vectors</span></div><div class="arrow">→</div>
+      <div class="flow-step future"><strong>Independent 2-of-3</strong><span>signer services / operators</span></div><div class="arrow">→</div>
+      <div class="flow-step blocked"><strong>Verifier / TUSD</strong><span>official consumer spec required</span></div>
+    </div>
+
+    <div class="formula">reportId = EIP712Hash(<strong>chainId + verifierContract</strong>, schema + pair + policy + signerSet + round + time + priceE12 + evidenceHash)</div>
+
+    <p class="section-label">Trust boundaries reviewed</p>
+    <table class="compact">
+      <thead><tr><th style="width:22%">Layer</th><th style="width:31%">What it proves</th><th>What it does not prove</th></tr></thead>
+      <tbody>
+        <tr><td>Unsigned Learning Round</td><td>Backend 保存了某分钟的完整 observation，支持 replay 与 threshold 学习。</td><td>来源诚实、backend 独立或链上可用。</td></tr>
+        <tr><td>Canonical codec</td><td>参与者对相同字段、精度与 domain 得到相同 digest。</td><td>谁签名、是否达到 quorum、signer 是否独立。</td></tr>
+        <tr><td>2-of-3 verifier</td><td>Allowlist 中至少两个不同 identity 批准同一 payload，且 signer-set ID 必须精确匹配。</td><td>三把 key 是否属于不同机构或故障域。</td></tr>
+        <tr><td>On-chain consumer</td><td>合约可检查 domain、expiry、monotonic round 与 quorum 后再使用价格。</td><td>市场深度、资产身份、TUSD peg 与治理没有风险。</td></tr>
+      </tbody>
+    </table>
+
+    <p class="section-label">Evidence classification · Through 2 Dec 2026</p>
+    <div class="grid-2">
+      <article class="card panel"><h3>Automated</h3><p class="muted small">Signed Report focused 8/8；完整 Market regression 57/57；Backend / Wallet build 通过，Wallet production build 转换 550 modules。</p></article>
+      <article class="card panel"><h3>Manual / internal review</h3><p class="muted small">检查 minute-history API/UI 与 Market Step 4 长页；确认现有 2 Admin + 1 Minter 不是 Oracle signer set，且共享 backend trust boundary。</p></article>
+    </div>
+
+    <div class="callout amber small" style="margin-top:4mm"><strong>Planned / unverified：</strong>三套独立 signer services、immutable report/signature DB/API、deployed verifier、TuringUSD consumer integration 与 production threshold calibration 尚未执行。</div>
+    <div class="callout red small"><strong>Go / No-Go：</strong>目前适合学习、codec review、test vectors 与 signer/verifier integration 设计；尚不适合生产借贷、清算，或把 live quote 标示为 canonical signed Oracle。</div>
+    <p class="tiny muted" style="margin-top:3mm">Method note：综合报告依据 30 Nov–2 Dec 的源代码、自动测试、build、内部架构审计与本地页面检查整理；未包含 password、private key、session token、secret value 或完整敏感钱包资料。</p>
+    <div class="page-footer">Architecture, verification &amp; next boundary · End</div><div class="page-number">16</div>
+  </section>
+</body>
+</html>

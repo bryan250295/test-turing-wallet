@@ -4,12 +4,12 @@
 
 After completing substantive project-related learning, research, implementation, refactoring, testing, validation, review, or live inspection, use `$weekly-progress-pdf` before handing the result back to the user.
 
-Active reporting period: 25 Nov–1 Dec 2026.
+Active reporting period: 30 Nov–6 Dec 2026.
 
 Treat the following files as the active living weekly progress report:
 
-- `docs/weekly-progress-report-2026-12-01.html`
-- `docs/weekly-progress-report-2026-12-01.pdf`
+- `docs/weekly-progress-report-2026-12-06-standalone.html`
+- `docs/weekly-progress-report-2026-12-06-standalone.pdf`
 
 The skill must:
 

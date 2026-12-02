@@ -1,6 +1,34 @@
 export const MARKET_STREAM_VERSION = 2 as const;
 
 /**
+ * Canonical signed-report contract for the next Oracle learning stage.
+ *
+ * This policy defines encoding and verification rules only. The live market
+ * snapshots and stored learning rounds remain unsigned until dedicated Oracle
+ * signer services and a deployed verifier contract are configured.
+ */
+export const MARKET_REPORT_V1_POLICY = {
+	schemaVersion: 'market-report-v1',
+	pair: 'TBC/USD',
+	domainName: 'LearningMaterials TBC Market Oracle',
+	domainVersion: '1',
+	signerSetVersion: 'oracle-signer-set-v1',
+	formulaVersion: 'weighted-midpoint-50-40-10-v1',
+	qualityPolicyVersion: 'learning-v1',
+	priceDecimals: 12,
+	cadenceSeconds: 60,
+	maxValiditySeconds: 60,
+	maxObservationAgeSeconds: 90,
+	maxFutureSkewSeconds: 10,
+	requiredSourceCount: 5,
+	signerCount: 3,
+	quorum: 2,
+} as const;
+
+export const MARKET_REPORT_V1_STATUSES = ['available', 'suspended'] as const;
+export type MarketReportV1Status = typeof MARKET_REPORT_V1_STATUSES[number];
+
+/**
  * Bounded, append-only evidence for the learning aggregator. A round is a
  * frozen observation, not a signed Oracle attestation and not a price that is
  * safe for borrowing or liquidation.

@@ -256,6 +256,46 @@ This page is a learning/reference quote, not a signed production oracle. Exchang
 symbols, asset identity, source freshness and deviation still need independent
 verification before any borrowing, liquidation or other value-moving decision.
 
+### Signed report v1 foundation
+
+The repository now defines and tests the next trust boundary without changing
+the meaning of the unsigned learning-round API. `market-report-v1` uses an
+EIP-712 message whose domain binds the report to one chain and one deployed
+verifier contract. The message binds all of the following values:
+
+- schema, `TBC/USD` pair, formula and quality-policy identifiers;
+- signer-set identifier and epoch-minute round ID;
+- oldest accepted-source observation, issued and expiry times;
+- strict status, exact 12-decimal fixed-point price and source counts; and
+- a 32-byte hash of the canonical source evidence.
+
+The codec accepts only plain decimal strings and converts them to integers; it
+does not sign `JSON.stringify()` output or JavaScript floating-point values.
+Available reports require all five configured sources and a positive price.
+Suspended reports carry a zero price and can never supply a consumer price.
+
+The canonical builder derives the signer-set ID from the configured exact-three
+allowlist; callers cannot supply an arbitrary ID. The commitment includes the
+quorum plus sorted key IDs and addresses, so a report cannot claim one set while
+being checked against another. The off-chain verifier then requires at least two
+valid signatures from those three unique, authorized Oracle identities. It
+rejects duplicate key IDs, duplicate
+identities, unknown keys, signer mismatches, wrong EIP-712 domains, stale
+observations, expired/future reports, suspended reports and non-increasing round
+IDs. The Bridge Admin and Minter identities are intentionally outside this set.
+
+This is a codec and verifier foundation, not an active signed feed. Activation
+still requires three purpose-specific signer services, immutable report and
+signature persistence, a deployed verifier, and the official TuringUSD consumer
+interface. Placing three keys in one backend process or on one VPS would remain
+one operational trust boundary and must not be described as decentralized.
+
+Run the deterministic codec, golden digest, quorum and consumer-gate vectors:
+
+```bash
+node --import tsx --test src/market/market-report-v1.test.ts
+```
+
 ## Current limits
 
 - Run one backend replica: build contexts, display caches and bounded queues are
