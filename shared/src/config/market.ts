@@ -1,11 +1,14 @@
 export const MARKET_STREAM_VERSION = 2 as const;
+export const MARKET_ORACLE_RUNTIME_STREAM_VERSION = 'market-oracle-runtime-stream-v1' as const;
 
 /**
  * Canonical signed-report contract for the next Oracle learning stage.
  *
- * This policy defines encoding and verification rules only. The live market
- * snapshots and stored learning rounds remain unsigned until dedicated Oracle
- * signer services and a deployed verifier contract are configured.
+ * This policy defines encoding and verification rules. Live snapshots and
+ * stored learning rounds remain unsigned. An optional process-isolated signer
+ * runtime may produce signed reports, but those reports remain learning-only
+ * until an independently operated signer set and deployed consumer verifier
+ * are configured.
  */
 export const MARKET_REPORT_V1_POLICY = {
 	schemaVersion: 'market-report-v1',

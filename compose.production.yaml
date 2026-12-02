@@ -68,6 +68,20 @@ services:
       V15_MINTER_KEY_FILE: "${V15_MINTER_KEY_FILE:+/run/secrets/v15_minter_key}"
       V15_ADMIN_SIGNER_1_KEY_FILE: "${V15_ADMIN_SIGNER_1_KEY_FILE:+/run/secrets/v15_admin_signer_1_key}"
       V15_ADMIN_SIGNER_2_KEY_FILE: "${V15_ADMIN_SIGNER_2_KEY_FILE:+/run/secrets/v15_admin_signer_2_key}"
+      # Public coordinator configuration only. This file intentionally does
+      # not co-locate signer services or mount Oracle private keys.
+      ORACLE_REPORT_CHAIN_ID: '${ORACLE_REPORT_CHAIN_ID:-}'
+      ORACLE_REPORT_VERIFYING_CONTRACT: '${ORACLE_REPORT_VERIFYING_CONTRACT:-}'
+      ORACLE_SIGNER_TIMEOUT_MS: '${ORACLE_SIGNER_TIMEOUT_MS:-2000}'
+      ORACLE_SIGNER_1_KEY_ID: '${ORACLE_SIGNER_1_KEY_ID:-}'
+      ORACLE_SIGNER_1_ADDRESS: '${ORACLE_SIGNER_1_ADDRESS:-}'
+      ORACLE_SIGNER_1_URL: '${ORACLE_SIGNER_1_URL:-}'
+      ORACLE_SIGNER_2_KEY_ID: '${ORACLE_SIGNER_2_KEY_ID:-}'
+      ORACLE_SIGNER_2_ADDRESS: '${ORACLE_SIGNER_2_ADDRESS:-}'
+      ORACLE_SIGNER_2_URL: '${ORACLE_SIGNER_2_URL:-}'
+      ORACLE_SIGNER_3_KEY_ID: '${ORACLE_SIGNER_3_KEY_ID:-}'
+      ORACLE_SIGNER_3_ADDRESS: '${ORACLE_SIGNER_3_ADDRESS:-}'
+      ORACLE_SIGNER_3_URL: '${ORACLE_SIGNER_3_URL:-}'
     secrets: [htlc_key, bridge_custody_key, phase3_relayer_key]
     volumes:
       - ${V15_MINTER_KEY_FILE:-/dev/null}:/run/secrets/v15_minter_key:ro

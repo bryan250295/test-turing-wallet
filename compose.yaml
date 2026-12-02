@@ -1,5 +1,45 @@
 version: '3.8'
 
+x-oracle-signer-environment: &oracle_signer_environment
+  ORACLE_SIGNER_HOST: 0.0.0.0
+  ORACLE_SIGNER_PORT: '3101'
+  ORACLE_SIGNER_STATE_DIR: /var/lib/oracle-signer
+  ORACLE_SIGNER_PRIVATE_KEY_FILE: /run/secrets/oracle_signer_key
+  ORACLE_SIGNER_SET_JSON: '${ORACLE_SIGNER_SET_JSON:-}'
+  ORACLE_REPORT_CHAIN_ID: '${ORACLE_REPORT_CHAIN_ID:-}'
+  ORACLE_REPORT_VERIFYING_CONTRACT: '${ORACLE_REPORT_VERIFYING_CONTRACT:-}'
+
+x-oracle-signer-service: &oracle_signer_service
+  profiles: ['oracle-signers']
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+    target: development
+  # The named-volume mount starts as root-owned. This short bootstrap changes
+  # only that mount's owner, then drops to the image's unprivileged node user
+  # before the signer runtime loads its key or accepts requests.
+  user: '0:0'
+  read_only: true
+  expose:
+    - '3101'
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=16m
+  command:
+    - sh
+    - -c
+    - |
+      chown node:node /var/lib/oracle-signer
+      exec su -s /bin/sh -c 'npm run oracle-signer:start' node
+  healthcheck:
+    test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3101/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+    interval: 15s
+    timeout: 5s
+    retries: 5
+    start_period: 10s
+  restart: 'on-failure:3'
+  networks:
+    - oracle_signer_net
+
 services:
   postgres:
     image: postgres:17-bookworm
@@ -79,6 +119,21 @@ services:
       V15_MINTER_KEY_FILE: /run/secrets/v15_minter_key
       V15_ADMIN_SIGNER_1_KEY_FILE: /run/secrets/v15_admin_signer_1_key
       V15_ADMIN_SIGNER_2_KEY_FILE: /run/secrets/v15_admin_signer_2_key
+      # All activation values deliberately default to blank. The coordinator
+      # is disabled unless the domain and all three public signer endpoints are
+      # supplied together; a partial configuration fails closed at startup.
+      ORACLE_REPORT_CHAIN_ID: '${ORACLE_REPORT_CHAIN_ID:-}'
+      ORACLE_REPORT_VERIFYING_CONTRACT: '${ORACLE_REPORT_VERIFYING_CONTRACT:-}'
+      ORACLE_SIGNER_TIMEOUT_MS: '${ORACLE_SIGNER_TIMEOUT_MS:-2000}'
+      ORACLE_SIGNER_1_KEY_ID: '${ORACLE_SIGNER_1_KEY_ID:-}'
+      ORACLE_SIGNER_1_ADDRESS: '${ORACLE_SIGNER_1_ADDRESS:-}'
+      ORACLE_SIGNER_1_URL: '${ORACLE_SIGNER_1_URL:-}'
+      ORACLE_SIGNER_2_KEY_ID: '${ORACLE_SIGNER_2_KEY_ID:-}'
+      ORACLE_SIGNER_2_ADDRESS: '${ORACLE_SIGNER_2_ADDRESS:-}'
+      ORACLE_SIGNER_2_URL: '${ORACLE_SIGNER_2_URL:-}'
+      ORACLE_SIGNER_3_KEY_ID: '${ORACLE_SIGNER_3_KEY_ID:-}'
+      ORACLE_SIGNER_3_ADDRESS: '${ORACLE_SIGNER_3_ADDRESS:-}'
+      ORACLE_SIGNER_3_URL: '${ORACLE_SIGNER_3_URL:-}'
     secrets:
       - htlc_key
       - bridge_custody_key
@@ -93,6 +148,9 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+    networks:
+      - default
+      - oracle_signer_net
     healthcheck:
       test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3001/api/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 15s
@@ -100,6 +158,42 @@ services:
       retries: 5
       start_period: 30s
     restart: unless-stopped
+
+  oracle-signer-1:
+    <<: *oracle_signer_service
+    environment:
+      <<: *oracle_signer_environment
+      ORACLE_SIGNER_KEY_ID: '${ORACLE_SIGNER_1_KEY_ID:-}'
+      ORACLE_SIGNER_EXPECTED_ADDRESS: '${ORACLE_SIGNER_1_ADDRESS:-}'
+    secrets:
+      - source: oracle_signer_1_key
+        target: oracle_signer_key
+    volumes:
+      - oracle_signer_1_state:/var/lib/oracle-signer
+
+  oracle-signer-2:
+    <<: *oracle_signer_service
+    environment:
+      <<: *oracle_signer_environment
+      ORACLE_SIGNER_KEY_ID: '${ORACLE_SIGNER_2_KEY_ID:-}'
+      ORACLE_SIGNER_EXPECTED_ADDRESS: '${ORACLE_SIGNER_2_ADDRESS:-}'
+    secrets:
+      - source: oracle_signer_2_key
+        target: oracle_signer_key
+    volumes:
+      - oracle_signer_2_state:/var/lib/oracle-signer
+
+  oracle-signer-3:
+    <<: *oracle_signer_service
+    environment:
+      <<: *oracle_signer_environment
+      ORACLE_SIGNER_KEY_ID: '${ORACLE_SIGNER_3_KEY_ID:-}'
+      ORACLE_SIGNER_EXPECTED_ADDRESS: '${ORACLE_SIGNER_3_ADDRESS:-}'
+    secrets:
+      - source: oracle_signer_3_key
+        target: oracle_signer_key
+    volumes:
+      - oracle_signer_3_state:/var/lib/oracle-signer
 
   frontend:
     build:
@@ -121,6 +215,13 @@ services:
 
 volumes:
   postgres_data:
+  oracle_signer_1_state:
+  oracle_signer_2_state:
+  oracle_signer_3_state:
+
+networks:
+  oracle_signer_net:
+    internal: true
 
 secrets:
   htlc_key:
@@ -129,3 +230,9 @@ secrets:
     file: ./.secrets/bridge-custody.key
   phase3_relayer_key:
     file: ./.secrets/phase3-relayer.key
+  oracle_signer_1_key:
+    file: ./.secrets/oracle-signer-1.key
+  oracle_signer_2_key:
+    file: ./.secrets/oracle-signer-2.key
+  oracle_signer_3_key:
+    file: ./.secrets/oracle-signer-3.key

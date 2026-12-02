@@ -1,5 +1,22 @@
 import 'dotenv/config';
 import { resolve } from 'node:path';
+import { getAddress, isAddress, isAddressEqual, zeroAddress, type Address } from 'viem';
+
+export interface OracleSignerEndpoint {
+	keyId: string;
+	address: Address;
+	url: string;
+}
+
+export type OracleReportEnvironment =
+	| { enabled: false }
+	| {
+		enabled: true;
+		chainId: number;
+		verifyingContract: Address;
+		signerTimeoutMs: number;
+		signers: readonly OracleSignerEndpoint[];
+	};
 
 export interface Environment {
 	port: number;
@@ -21,6 +38,7 @@ export interface Environment {
 	mexcWsUrl: string;
 	lbankWsV3Url: string;
 	lbankWsV2Url: string;
+	oracleReport: OracleReportEnvironment;
 }
 
 function exactWebSocketUrl(name: string, value: string) {
@@ -29,6 +47,57 @@ function exactWebSocketUrl(name: string, value: string) {
 		throw new Error(`${name} must be an exact WSS URL without credentials, query parameters or a fragment.`);
 	}
 	return url.toString();
+}
+
+function oracleReportEnvironment(): OracleReportEnvironment {
+	const chainIdValue = process.env.ORACLE_REPORT_CHAIN_ID?.trim() ?? '';
+	const verifierValue = process.env.ORACLE_REPORT_VERIFYING_CONTRACT?.trim() ?? '';
+	const rows = [1, 2, 3].map((index) => ({
+		keyId: process.env[`ORACLE_SIGNER_${index}_KEY_ID`]?.trim() ?? '',
+		address: process.env[`ORACLE_SIGNER_${index}_ADDRESS`]?.trim() ?? '',
+		url: process.env[`ORACLE_SIGNER_${index}_URL`]?.trim() ?? '',
+	}));
+	const activationValues = [chainIdValue, verifierValue, ...rows.flatMap((row) => [row.keyId, row.address, row.url])];
+	if (activationValues.every((value) => value === '')) return { enabled: false };
+	if (activationValues.some((value) => value === '')) {
+		throw new Error('Oracle report configuration must provide the chain, verifier and all three signer identities and URLs together.');
+	}
+
+	const chainId = Number(chainIdValue);
+	const signerTimeoutMs = Number(process.env.ORACLE_SIGNER_TIMEOUT_MS ?? '2000');
+	if (!Number.isSafeInteger(chainId) || chainId <= 0) throw new Error('ORACLE_REPORT_CHAIN_ID must be a positive safe integer.');
+	if (!Number.isSafeInteger(signerTimeoutMs) || signerTimeoutMs < 100 || signerTimeoutMs > 5_000) {
+		throw new Error('ORACLE_SIGNER_TIMEOUT_MS must be between 100 and 5000 milliseconds.');
+	}
+	if (!isAddress(verifierValue, { strict: true }) || isAddressEqual(verifierValue, zeroAddress)) {
+		throw new Error('ORACLE_REPORT_VERIFYING_CONTRACT must be a non-zero checksummed EVM address.');
+	}
+
+	const keyIds = new Set<string>();
+	const addresses = new Set<string>();
+	const urls = new Set<string>();
+	const signers = rows.map((row, index): OracleSignerEndpoint => {
+		if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/.test(row.keyId)) throw new Error(`ORACLE_SIGNER_${index + 1}_KEY_ID is invalid.`);
+		if (!isAddress(row.address, { strict: true }) || isAddressEqual(row.address, zeroAddress)) {
+			throw new Error(`ORACLE_SIGNER_${index + 1}_ADDRESS must be a non-zero checksummed EVM address.`);
+		}
+		const address = getAddress(row.address);
+		const url = new URL(row.url);
+		if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
+			throw new Error(`ORACLE_SIGNER_${index + 1}_URL must be an exact internal HTTP(S) origin.`);
+		}
+		if (process.env.NODE_ENV === 'production' && url.protocol !== 'https:') {
+			throw new Error(`ORACLE_SIGNER_${index + 1}_URL must use HTTPS in production.`);
+		}
+		if (keyIds.has(row.keyId) || addresses.has(address.toLowerCase()) || urls.has(url.origin)) {
+			throw new Error('Oracle signer identities, addresses and URLs must be distinct.');
+		}
+		keyIds.add(row.keyId);
+		addresses.add(address.toLowerCase());
+		urls.add(url.origin);
+		return { keyId: row.keyId, address, url: `${url.origin}/` };
+	});
+	return { enabled: true, chainId, verifyingContract: getAddress(verifierValue), signerTimeoutMs, signers };
 }
 
 export function environment(): Environment {
@@ -63,5 +132,6 @@ export function environment(): Environment {
 		mexcWsUrl,
 		lbankWsV3Url,
 		lbankWsV2Url,
+		oracleReport: oracleReportEnvironment(),
 	};
 }

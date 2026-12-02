@@ -284,11 +284,111 @@ identities, unknown keys, signer mismatches, wrong EIP-712 domains, stale
 observations, expired/future reports, suspended reports and non-increasing round
 IDs. The Bridge Admin and Minter identities are intentionally outside this set.
 
-This is a codec and verifier foundation, not an active signed feed. Activation
-still requires three purpose-specific signer services, immutable report and
-signature persistence, a deployed verifier, and the official TuringUSD consumer
-interface. Placing three keys in one backend process or on one VPS would remain
-one operational trust boundary and must not be described as decentralized.
+### Optional process-isolated signer runtime
+
+Compose now includes an **opt-in local learning deployment** for the next
+off-chain stage. It is disabled by default and is started only with the
+`oracle-signers` profile:
+
+```text
+quality-gated market snapshot
+              |
+              v
+ deterministic evidence + EIP-712 candidate
+              |
+              v
+       backend coordinator
+        /        |        \
+       v         v         v
+ signer 1    signer 2    signer 3       (internal POST /sign only)
+ one key     one key     one key
+ one state   one state   one state
+       \         |         /
+        +---- verify each ----+
+                   |
+                   v
+          first 2 valid of 3
+                   |
+                   v
+       sanitized signed-report status
+```
+
+Each signer runs in its own container, loads exactly one read-only private-key
+file, recomputes and validates the candidate evidence before signing, and writes
+its per-round anti-equivocation commitment to a dedicated persistent volume.
+Before listening, it proves that volume supports an exclusive write, file
+`fsync`, same-directory hard link and directory `fsync`, then removes and syncs
+the probe names. `/health` returns success only after that probe; a later commit
+I/O failure revokes readiness until the process restarts. Filesystems that do
+not support hard links or directory `fsync` therefore fail closed instead of
+silently weakening anti-equivocation durability.
+The backend never mounts these Oracle key files. It calls the three internal
+origins concurrently with a bounded timeout and verifies every returned
+signature against the configured exact-three public allowlist. Signer `/health`
+and `/sign` ports are exposed only on the Compose network; there is no host port.
+
+The backend activation set consists of the report domain plus all three numbered
+key IDs, addresses and URLs below. They must be supplied together. If that whole
+set is blank, the backend leaves signed-report coordination disabled. A partial
+set is rejected at startup rather than silently reducing the quorum. The local
+signer profile additionally requires the shared signer-set JSON:
+
+| Root `.env` variable | Purpose |
+| --- | --- |
+| `ORACLE_REPORT_CHAIN_ID` | Positive EIP-712 domain chain ID |
+| `ORACLE_REPORT_VERIFYING_CONTRACT` | Non-zero checksummed address bound into the EIP-712 domain |
+| `ORACLE_SIGNER_1_KEY_ID` … `ORACLE_SIGNER_3_KEY_ID` | Three distinct public signer identifiers |
+| `ORACLE_SIGNER_1_ADDRESS` … `ORACLE_SIGNER_3_ADDRESS` | Three distinct checksummed addresses derived from the signer keys |
+| `ORACLE_SIGNER_1_URL` … `ORACLE_SIGNER_3_URL` | Exact internal origins; for Compose use `http://oracle-signer-1:3101` through `http://oracle-signer-3:3101` |
+| `ORACLE_SIGNER_TIMEOUT_MS` | Optional per-round request timeout, 100–5000 ms; default `2000` |
+| `ORACLE_SIGNER_SET_JSON` | Exact JSON array of the same three `{ "keyId", "address" }` public identities, supplied to every signer |
+
+Each key file must contain exactly one 32-byte hex private key, optionally with a
+`0x` prefix. Store the three owner-only files (`chmod 600`) at
+`.secrets/oracle-signer-1.key`, `.secrets/oracle-signer-2.key` and
+`.secrets/oracle-signer-3.key`. Compose exposes each one as a read-only secret to
+only its matching service. Never put a private key in `.env` or in
+`ORACLE_SIGNER_SET_JSON`. The signer refuses to start unless the key derives the
+configured expected address and that identity appears in the shared signer-set
+JSON. Compose injects the remaining service-local variables:
+`ORACLE_SIGNER_KEY_ID`, `ORACLE_SIGNER_EXPECTED_ADDRESS`,
+`ORACLE_SIGNER_PRIVATE_KEY_FILE`, `ORACLE_SIGNER_STATE_DIR`,
+`ORACLE_SIGNER_HOST` and `ORACLE_SIGNER_PORT`.
+
+After the public identities and three ignored `.secrets/` key files have been
+prepared outside source control, validate and start the opt-in profile:
+
+```bash
+docker compose config --quiet
+docker compose --profile oracle-signers config --quiet
+docker compose --profile oracle-signers up --build -d
+```
+
+`compose.production.yaml` deliberately contains no signer services and never
+mounts Oracle private keys. Its backend accepts only the same public coordinator
+variables. A future production deployment should point the three URLs at
+separately operated HTTPS signer endpoints behind authenticated private
+transport (for example an mTLS gateway or private service mesh), not at three
+containers on the application VPS. Until that authenticated transport is
+implemented and validated, the local profile remains a learning/test topology.
+
+Do not expose the signer services outside the private Compose network. Their HTTP
+API currently has **no mTLS or application-level request authentication**. The
+profile also does not create keys, deploy a verifier, submit a report on-chain or
+connect a TuringUSD consumer. `ORACLE_REPORT_VERIFYING_CONTRACT` binds the signed
+domain; configuring an address does not prove that code is deployed there.
+
+This local profile provides key/process isolation and durable anti-equivocation
+state, but three containers controlled by the same host and operator are still
+**one operational trust boundary, not a decentralized Oracle**. Production-grade
+independence requires separate operators/hosts or KMS/HSM boundaries, mutually
+authenticated transport, immutable report/signature persistence, a deployed
+on-chain verifier with replay protection, and the official consumer interface.
+The signers independently recompute every derived midpoint, quality decision and
+weighted result, but they still receive the raw bid/ask evidence from the same
+coordinator. That catches tampered calculations; it does not prove that the raw
+exchange observations are authentic. Independent data collection or verifiable
+source attestations remains required before production use.
 
 Run the deterministic codec, golden digest, quorum and consumer-gate vectors:
 

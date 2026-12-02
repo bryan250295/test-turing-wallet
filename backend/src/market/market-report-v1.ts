@@ -295,6 +295,43 @@ export function deriveMarketReportV1SignerSetId(signers: readonly MarketOracleSi
 	));
 }
 
+async function recoverAuthorizedMarketReportV1Signer(
+	typedData: ReturnType<typeof marketReportV1TypedData>,
+	attestation: MarketReportV1Attestation,
+	signers: readonly MarketOracleSigner[],
+) {
+	const keyId = canonicalKeyId(attestation.keyId);
+	const expected = signers.find((signer) => signer.keyId === keyId);
+	if (!expected) throw new Error('Oracle report contains an unauthorized signer key ID.');
+	if (!/^0x[0-9a-fA-F]{130}$/.test(attestation.signature)) throw new Error('Oracle signature must be exactly 65 bytes.');
+	const recovered = getAddress(await recoverTypedDataAddress({ ...typedData, signature: attestation.signature }));
+	if (!isAddressEqual(recovered, expected.address)) throw new Error('Oracle signature does not match its authorized signer.');
+	return expected;
+}
+
+/**
+ * Verify one signer response without requiring quorum. Coordinators can use
+ * this to discard a bad/offline signer response before applying the fail-closed
+ * 2-of-3 quorum check to the remaining attestations.
+ */
+export async function verifyMarketReportV1Attestation(
+	context: MarketReportV1Context,
+	report: MarketReportV1Message,
+	attestation: MarketReportV1Attestation,
+	allowedSigners: readonly MarketOracleSigner[],
+) {
+	const signers = validateSignerSet(allowedSigners);
+	const expectedSignerSetId = deriveMarketReportV1SignerSetId(signers);
+	if (bytes32(report.signerSetId, 'signerSetId') !== expectedSignerSetId.toLowerCase()) {
+		throw new Error('Oracle report signer set ID does not match the authorized signer set.');
+	}
+	return recoverAuthorizedMarketReportV1Signer(
+		marketReportV1TypedData(context, report),
+		attestation,
+		signers,
+	);
+}
+
 export async function verifyMarketReportV1Quorum(
 	context: MarketReportV1Context,
 	report: MarketReportV1Message,
@@ -320,11 +357,9 @@ export async function verifyMarketReportV1Quorum(
 		usedKeyIds.add(keyId);
 		const expected = byKeyId.get(keyId);
 		if (!expected) throw new Error('Oracle report contains an unauthorized signer key ID.');
-		if (!/^0x[0-9a-fA-F]{130}$/.test(attestation.signature)) throw new Error('Oracle signature must be exactly 65 bytes.');
-		const recovered = getAddress(await recoverTypedDataAddress({ ...typedData, signature: attestation.signature }));
-		if (!isAddressEqual(recovered, expected.address)) throw new Error('Oracle signature does not match its authorized signer.');
-		if (recoveredAddresses.has(recovered.toLowerCase())) throw new Error('Oracle report contains a duplicate recovered signer.');
-		recoveredAddresses.add(recovered.toLowerCase());
+		const recovered = await recoverAuthorizedMarketReportV1Signer(typedData, attestation, signers);
+		if (recoveredAddresses.has(recovered.address.toLowerCase())) throw new Error('Oracle report contains a duplicate recovered signer.');
+		recoveredAddresses.add(recovered.address.toLowerCase());
 		validSigners.push(expected);
 	}
 

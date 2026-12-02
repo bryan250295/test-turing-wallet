@@ -18,6 +18,8 @@ import { BridgeProgressService } from './bridge/bridge-progress.service';
 import { attachBridgeReconciliationWebSocket } from './bridge/bridge-reconciliation.websocket';
 import { MarketService } from './market/market.service';
 import { attachMarketWebSocket } from './market/market.websocket';
+import { MarketOracleRuntimeService } from './market/market-oracle-runtime.service';
+import { attachMarketReportWebSocket } from './market/market-report.websocket';
 
 async function bootstrap() {
 	const config = environment();
@@ -49,6 +51,7 @@ async function bootstrap() {
 	attachProofBridgeV3WebSocket(app.getHttpServer(), app.get(AuthService), app.get(ProofBridgeV3ProgressService), config.origin);
 	attachBridgeReconciliationWebSocket(app.getHttpServer(), app.get(AuthService), app.get(BridgeProgressService), config.origin);
 	attachMarketWebSocket(app.getHttpServer(), app.get(MarketService), config.origin);
+	attachMarketReportWebSocket(app.getHttpServer(), app.get(MarketOracleRuntimeService), config.origin);
 	await app.listen(config.port, '0.0.0.0');
 	Logger.log(`Backend ready on port ${config.port}`, 'Bootstrap');
 }

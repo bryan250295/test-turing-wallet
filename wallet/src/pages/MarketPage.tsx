@@ -644,7 +644,7 @@ export default function MarketPage() {
 				<div className="oracle-checks">
 					<div><span>✓</span><p><strong>Pair and round</strong>Bind the report to one price pair and a unique round.</p></div>
 					<div><span>✓</span><p><strong>Freshness</strong>Check observedAt and expiresAt instead of trusting the displayed price alone.</p></div>
-					<div className="oracle-check-missing"><span>!</span><p><strong>Live report remains unsigned</strong>The canonical v1 codec and quorum checks exist, but dedicated Oracle signers and a deployed verifier are not configured.</p></div>
+					<div className="oracle-check-missing"><span>!</span><p><strong>Learning preview remains unsigned</strong>This editable preview is deliberately never signed. The separate canonical signing runtime and its current quorum status are shown in Step 4.</p></div>
 					<div className={isStrictLive ? '' : 'oracle-check-missing'}><span>{isStrictLive ? '✓' : '!'}</span><p><strong>Source quality gate</strong>{isStrictLive ? 'All required sources currently pass the learning quality policy.' : 'One or more required sources are unavailable or rejected; the strict composite is suspended.'}</p></div>
 				</div>
 				<details className="oracle-report-preview">

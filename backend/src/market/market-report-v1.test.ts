@@ -9,6 +9,7 @@ import {
 	hashMarketReportV1,
 	marketDecimalToUnits,
 	marketReportV1TypedData,
+	verifyMarketReportV1Attestation,
 	verifyMarketReportV1Quorum,
 	type MarketOracleSigner,
 	type MarketReportV1Attestation,
@@ -167,6 +168,32 @@ test('accepts two unique authorized signatures and returns them in canonical add
 		verified.signers.map((signer) => signer.address),
 		[SIGNERS[2].address, SIGNERS[0].address].sort((left, right) => left.toLowerCase().localeCompare(right.toLowerCase())),
 	);
+});
+
+test('verifies one authorized attestation independently of quorum', async () => {
+	const report = buildMarketReportV1(BASE_INPUT, SIGNERS);
+	const [signature] = await attest(report, [1]);
+	const signer = await verifyMarketReportV1Attestation(CONTEXT, report, signature, SIGNERS);
+	assert.deepEqual(signer, SIGNERS[1]);
+
+	await assert.rejects(() => verifyMarketReportV1Attestation(
+		{ ...CONTEXT, chainId: CONTEXT.chainId + 1 },
+		report,
+		signature,
+		SIGNERS,
+	), /does not match its authorized signer/);
+	await assert.rejects(() => verifyMarketReportV1Attestation(
+		CONTEXT,
+		report,
+		{ ...signature, keyId: 'unknown-oracle' },
+		SIGNERS,
+	), /unauthorized signer key ID/);
+	await assert.rejects(() => verifyMarketReportV1Attestation(
+		CONTEXT,
+		{ ...report, signerSetId: keccak256(stringToHex('wrong-set')) },
+		signature,
+		SIGNERS,
+	), /signer set ID does not match/);
 });
 
 test('fails closed for insufficient, duplicate, unknown and mismatched signers', async () => {
