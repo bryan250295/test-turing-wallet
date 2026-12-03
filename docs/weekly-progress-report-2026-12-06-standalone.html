@@ -196,6 +196,56 @@
     .legend .limit { background: var(--amber); }
     .legend .future { background: var(--purple); }
 
+    /* Dense evidence pages keep every conclusion above the fixed footer in print. */
+    #page-16 { padding-top: 10mm; padding-bottom: 12mm; }
+    #page-16 .eyebrow { margin-bottom: 2.2mm; }
+    #page-16 h2 { margin-bottom: 3mm; font-size: 17pt; }
+    #page-16 .callout { margin-bottom: 3mm; padding: 3mm 4mm; font-size: 8.2pt; line-height: 1.35; }
+    #page-16 .flow-row { margin: 2mm 0 3mm; }
+    #page-16 .flow-step { padding: 2.5mm 1.8mm; }
+    #page-16 .flow-step strong { font-size: 8.5pt; }
+    #page-16 .flow-step span { font-size: 7pt; }
+    #page-16 .metrics { gap: 2.2mm; margin-bottom: 3mm; }
+    #page-16 .metric { padding: 2.7mm; }
+    #page-16 .metric strong { font-size: 16pt; }
+    #page-16 .metric span { font-size: 7.4pt; }
+    #page-16 .grid-2 { gap: 3mm; margin-bottom: 2mm !important; }
+    #page-16 .card { padding: 3mm; }
+    #page-16 .card h3 { margin-bottom: 1.2mm; font-size: 10.5pt; }
+    #page-16 .section-label { margin-bottom: 1.5mm; }
+    #page-16 table.compact { margin-bottom: 2mm !important; font-size: 7pt !important; line-height: 1.18 !important; }
+    #page-16 table.compact td { padding: 1.45mm 1.8mm; }
+    #page-16 .decision-box { margin-top: 2mm; padding: 3mm 4mm; font-size: 7.8pt; line-height: 1.3; }
+    #page-16 .decision-box h3 { margin-bottom: 1mm; font-size: 10.5pt; }
+
+    #page-18 { padding-top: 10mm; padding-bottom: 12mm; }
+    #page-18 .eyebrow { margin-bottom: 2mm; }
+    #page-18 h2 { margin-bottom: 2.5mm; font-size: 17.5pt; }
+    #page-18 .legend { margin: 1mm 0 2.5mm; }
+    #page-18 .flow-row { margin: 2mm 0 3mm; }
+    #page-18 .flow-step { padding: 2.6mm 2mm; }
+    #page-18 .formula { margin: 2mm 0 3mm; padding: 3mm 4mm; }
+    #page-18 .section-label { margin-bottom: 1.5mm; }
+    #page-18 table.compact { margin-bottom: 3mm; font-size: 7.15pt; line-height: 1.2; }
+    #page-18 table.compact th, #page-18 table.compact td { padding: 1.5mm 1.8mm; }
+    #page-18 .grid-2 { gap: 3mm; }
+    #page-18 .card { padding: 3mm; }
+    #page-18 .card h3 { margin-bottom: 1.2mm; font-size: 10.7pt; }
+    #page-18 .callout { margin: 3mm 0 0; padding: 3mm 4mm; font-size: 7.7pt; line-height: 1.28; }
+
+    #page-25 { padding-top: 11mm; padding-bottom: 12mm; }
+    #page-25 .eyebrow { margin-bottom: 2mm; }
+    #page-25 h2 { margin-bottom: 3mm; font-size: 17.5pt; }
+    #page-25 .callout { margin-bottom: 3mm; padding: 3mm 4mm; }
+    #page-25 table { margin-bottom: 3mm; font-size: 7.65pt; line-height: 1.25; }
+    #page-25 th, #page-25 td { padding: 1.8mm 2mm; }
+    #page-25 .grid-2 { gap: 3mm; }
+    #page-25 .card { padding: 3mm; }
+    #page-25 .card h3 { margin-bottom: 1.2mm; font-size: 10.7pt; }
+    #page-25 .learning { margin-bottom: 2mm; padding: 3mm; }
+    #page-25 .decision-box { margin-top: 3mm; padding: 3.5mm 4mm; }
+    #page-25 .decision-box h3 { margin-bottom: 1mm; }
+
     @page { size: A4; margin: 0; }
     @media print {
       html, body { background: #fff; }
@@ -209,7 +259,7 @@
     <div class="brand-line"><span class="brand-mark">T</span><span>TBC DEVNET · ENGINEERING &amp; RESEARCH</span></div>
     <p class="eyebrow" style="color:#70d3ec">Weekly Project Progress Report</p>
     <h1>项目进度、学习与验证综合报告</h1>
-    <p class="cover-subtitle">Bridge 往返自动化、Market / Oracle 聚合与质量过滤、TuringUSD 实测、Learning Round、2-of-3 Signer Runtime、历史 replay、本机 hash-chain anchor 与独立 EIP-712 签名检查点、8 款外部 Oracle 产品研究及专题学习问答</p>
+    <p class="cover-subtitle">Bridge 往返自动化、Market / Oracle 聚合与质量过滤、TuringUSD 实测、Learning Round、2-of-3 Signer Runtime、历史 replay、本机 hash-chain anchor、独立 EIP-712 签名检查点与 provider-neutral external-head CAS / witness receipt 协议、8 款外部 Oracle 产品研究及专题学习问答</p>
     <div class="cover-meta">
       <div><small>Reporting period</small><strong>30 November – 6 December 2026</strong></div>
       <div><small>Document purpose</small><strong>Management Delivery &amp; Learning Review</strong></div>
@@ -224,13 +274,13 @@
     <p class="eyebrow">Executive Summary</p>
     <h2>本周成果一页看懂</h2>
     <div class="callout">
-      报告把 Bridge、Market / Oracle、TuringUSD 与工具工作整理成一条完整学习路径：跨链资产可往返、行情可实时聚合与拒绝异常、分钟证据可重放；本周进一步完成 2-of-3 signer runtime、不改变既有 v1 的 fixed-point v2 reference / shadow，以及带一致快照、固定上界、输入指纹、unsigned detached manifest、离线验证、本机 hash-chain ledger 与独立 EIP-712 签名检查点的历史 replay。同时从四个维度比较 8 款外部 Oracle 产品。
+      报告把 Bridge、Market / Oracle、TuringUSD 与工具工作整理成一条完整学习路径：跨链资产可往返、行情可实时聚合与拒绝异常、分钟证据可重放；本周进一步完成 2-of-3 signer runtime、不改变既有 v1 的 fixed-point v2 reference / shadow，以及带一致快照、固定上界、输入指纹、unsigned detached manifest、离线验证、本机 hash-chain ledger、独立 EIP-712 签名检查点与 provider-neutral external-head CAS / witness receipt 协议的历史 replay。同时从四个维度比较 8 款外部 Oracle 产品。
     </div>
 
     <div class="metrics">
       <div class="metric"><strong>5</strong><span>实时市场／换算 feeds</span></div>
       <div class="metric"><strong>8</strong><span>外部 Oracle 产品架构研究</span></div>
-      <div class="metric"><strong>253</strong><span>非重复 Oracle Node 自动测试；另验 14 vectors</span></div>
+      <div class="metric"><strong>300</strong><span>非重复 Oracle Node 自动测试；另验 14 vectors</span></div>
       <div class="metric"><strong>2/3</strong><span>Signed-report quorum rule</span></div>
     </div>
 
@@ -238,13 +288,13 @@
     <div class="grid-2">
       <article class="card"><span class="num">1</span><h3>Bridge 往返流程完整化</h3><p class="muted">完成 TT → wTT → burn → TT release；Return 页面与历史列表显示明确的 5 个阶段，并保留确认数、交易与 payout 证据。</p></article>
       <article class="card"><span class="num">2</span><h3>后台自动化与韧性</h3><p class="muted">自动 minter、2-of-2 Admin signer、后台 observer、身份隔离 WebSocket、有限次数恢复与一次性 session reconnect 已接入。</p></article>
-      <article class="card"><span class="num">3</span><h3>Market / Oracle 安全推进</h3><p class="muted">5 路行情、active Quality Gate v1、fixed-point v2 shadow、Learning Round、2-of-3 runtime、事务一致 replay、detached manifest、本机 hash-chain anchor 与独立签名检查点已完成。</p></article>
+      <article class="card"><span class="num">3</span><h3>Market / Oracle 安全推进</h3><p class="muted">5 路行情、active Quality Gate v1、fixed-point v2 shadow、Learning Round、2-of-3 runtime、事务一致 replay、detached manifest、本机 hash-chain anchor、独立签名检查点，以及精确 CAS + 专用 witness receipt 的外部 head 协议与客户端已完成。</p></article>
       <article class="card"><span class="num">4</span><h3>TuringUSD 与 Oracle 深度学习</h3><p class="muted">通过 live 借贷实测理解抵押率、利息、还款、提款及清算；比较 8 款外部 Oracle 的信任与交付模型，并以专题问答保存判断过程。</p></article>
     </div>
 
     <div class="decision-box">
       <h3>本周最重要的认知</h3>
-      <p><strong>WebSocket 解决“更新快”，精确整数解决“跨语言决策一致”，签名证明“哪些 key 同意同一份证据”；三者都不会自动证明原始行情真实。</strong>一致快照隔离扫描期变动；detached manifest 与本机 hash chain 验证 retained bytes 与连接，独立 domain 的签名检查点再认证指定 signer 承诺的 exact head／prefix；但最新 head 选择、可信时间、来源真实性与外部不可回滚性仍未解决。</p>
+      <p><strong>WebSocket 解决“更新快”，精确整数解决“跨语言决策一致”，签名证明“哪些 key 同意同一份证据”；三者都不会自动证明原始行情真实。</strong>一致快照隔离扫描期变动；detached manifest、本机 hash chain 与签名检查点验证 retained bytes、连接和指定 signer 的 exact-head 承诺；新 CAS / witness 协议又把一次外部 head transition 变成可离线验证的收据。不过仓库尚未部署独立服务，因此 current/latest、强单调存储、可信时间与 WORM retention 仍未被实际证明。</p>
     </div>
     <div class="page-footer">Weekly Project Progress Report · 6 Dec 2026</div><div class="page-number">02</div>
   </section>
@@ -266,6 +316,12 @@
       <div class="flow-step current"><strong>Signed Report Runtime</strong><span>canonical evidence、3 endpoints、2-of-3 coordinator</span></div><div class="arrow">→</div>
       <div class="flow-step future"><strong>TuringUSD Risk Engine</strong><span>安全借贷、抵押率与清算</span></div><div class="arrow">→</div>
       <div class="flow-step future"><strong>DEX / GameFi / RWA</strong><span>必须另有 token integration 与流动性</span></div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-step current"><strong>Replay checkpoint</strong><span>exact local head · dedicated signer</span></div><div class="arrow">→</div>
+      <div class="flow-step partial"><strong>External-head protocol</strong><span>exact CAS request · witness receipt client</span></div><div class="arrow">→</div>
+      <div class="flow-step future"><strong>Independent head service</strong><span>strong consistency / WORM · not deployed</span></div><div class="arrow">→</div>
+      <div class="flow-step future"><strong>Current-head consumer</strong><span>live lookup + quorum / policy</span></div>
     </div>
     <div class="callout amber small"><strong>边界：</strong>可选 signer runtime 已实现，但本机三容器只是进程／密钥隔离，不是三家独立 Oracle operator；signer 仍接收同一 coordinator 的原始 quote evidence。独立数据获取、签名持久化、链上 verifier 与真实生态使用仍属于生产级差距。</div>
 
@@ -355,7 +411,7 @@
       <p>显示 1 TBC 实时参考市值、每个来源的 bid / ask、更新时间、连接状态、Accepted / Rejected、质量指标与原因。Step 1 自动连接已接受的 live source；市场 input 为 read-only，只有 Example wallet TBC 数量可修改。</p>
     </div></div>
 
-    <div class="callout amber small"><strong>当前定位：</strong>v2 只提供 deterministic reference、runtime shadow 与 replay-only 描述性证据，没有改变 stream、history 或签名契约，也不会自动选阈值。离线 verifier 与本机 hash-chain anchor 已完成，但都不是独立 witness 或 on-chain verifier；同一 host 仍可截断尾部或整体替换 ledger，不能据此用于真实借贷与清算。</div>
+    <div class="callout amber small"><strong>当前定位：</strong>v2 只提供 deterministic reference、runtime shadow 与 replay-only 描述性证据，没有改变 stream、history 或签名契约，也不会自动选阈值。离线 verifier、本机 hash-chain anchor、签名 checkpoint、external-head CAS client 与 witness-receipt verifier 已完成；但独立服务／存储尚未部署，同一 host 仍可截断或替换本机 ledger，收据也不证明 current/latest、WORM、可信时间或原始行情真实性，不能据此用于真实借贷与清算。</div>
     <div class="page-footer">Delivered work · Market / Oracle</div><div class="page-number">05</div>
   </section>
 
@@ -420,7 +476,7 @@
       <h3>与我们的 Oracle 有什么差别？</h3>
       <p>我们的实现已经完成「采集、基本校验、固定权重聚合、实时分发、update-immutable / retention-pruned learning rounds，以及默认关闭的 canonical evidence / 2-of-3 signer runtime」；主流 production Oracle 还具备独立节点与数据获取、跨机构 quorum、持久签名历史、链上 verifier、治理、争议或 slashing 等可信机制。</p>
     </div>
-    <p class="tiny muted" style="margin-top:2.5mm">本页为索引；产品级信任模型、官方研究依据及与本项目的逐维比较见 pp. 22–24。* Switchboard 生命周期依据其 Foundation 公开关闭公告的存档，架构仅作历史学习案例。</p>
+    <p class="tiny muted" style="margin-top:2.5mm">本页为索引；产品级信任模型、官方研究依据及与本项目的逐维比较见 pp. 23–25。* Switchboard 生命周期依据其 Foundation 公开关闭公告的存档，架构仅作历史学习案例。</p>
     <div class="page-footer">Learning notes · Oracle landscape</div><div class="page-number">07</div>
   </section>
 
@@ -432,8 +488,8 @@
     <table class="compact">
       <thead><tr><th style="width:29%">检查项目</th><th style="width:17%">结果</th><th>覆盖范围 / 说明</th></tr></thead>
       <tbody>
-        <tr><td>Market / Oracle regression</td><td class="status-pass">148 / 148 通过</td><td>Feed、evidence、signer/client、fixed-point v2、shadow、replay core、local-anchor codec 6/6，以及独立 checkpoint codec 7/7；client parser 已含在本列。</td></tr>
-        <tr><td>Replay / anchor tooling（额外）</td><td class="status-pass">81 / 81 通过</td><td>Replay CLI 17、offline verifier 7、anchor CLI 18、checkpoint exporter/verifier CLI 36、scenarios 3；含 rollback pin、exact checkpoint ID、路径 containment、key-file hygiene、容量上界、CAS、故障恢复与篡改拒绝。</td></tr>
+        <tr><td>Market / Oracle regression</td><td class="status-pass">160 / 160 通过</td><td>Feed、evidence、signer/client、fixed-point v2、shadow、replay core、local-anchor codec 6/6、独立 checkpoint codec 7/7，以及 external-head receipt codec 12/12；client parser 已含在本列。</td></tr>
+        <tr><td>Replay / anchor / external-head tooling（额外）</td><td class="status-pass">116 / 116 通过</td><td>Replay CLI 17、offline verifier 7、anchor CLI 18、checkpoint exporter/verifier CLI 36、external-head publisher/verifier 35、scenarios 3；含 rollback pin、exact ID、路径与 key hygiene、容量上界、CAS、故障恢复及篡改拒绝。</td></tr>
         <tr><td>Signer / config（额外）</td><td class="status-pass">24 / 24 通过</td><td>Signer runtime / durable store / readiness 21/21、fail-closed activation config 3/3；不重复计算 Market suite 内的 client parser。</td></tr>
         <tr><td>Bridge focused safety tests</td><td class="status-pass">7 / 7 通过</td><td>身份隔离进度、普通与 EIP-7702 burn、错误 signer、额外 execution 拒绝、精确 TBC payout 与篡改收款人拒绝。</td></tr>
         <tr><td>跨语言 fixed-point vectors</td><td class="status-pass">14 / 14 通过</td><td>独立 Python stdlib 精确整数实现重算 10 个 primitive 与 4 个完整五来源 assessment；不调用 TypeScript。</td></tr>
@@ -462,7 +518,7 @@
       </ul></article>
     </div>
 
-    <div class="callout amber small" style="padding:2.8mm 4mm;margin-bottom:0"><strong>测试解释：</strong>非重复 Node 自动证据为 Market 148 + 额外 replay / verifier / anchor / checkpoint CLI / scenarios 81 + Signer 21 + config 3，共 <strong>253/253</strong>。Replay suite 的 95 项含 17 项已在 Market 计数，因此只把其余 78 项与 scenarios 3 项计入“额外”；独立 Python 14/14、Bridge 7/7 单列。</div>
+    <div class="callout amber small" style="padding:2.8mm 4mm;margin-bottom:0"><strong>测试解释：</strong>非重复 Node 自动证据为 Market 160 +（Replay 142 − overlap 29）+ scenarios 3 + Signer 21 + config 3，共 <strong>300/300</strong>。因此 replay 独有 113 项，连同 scenarios 为额外 116 项；独立 Python 14/14、Bridge 7/7 单列。</div>
     <div class="page-footer">Verification evidence · Through 3 Dec 2026</div><div class="page-number">08</div>
   </section>
 
@@ -507,7 +563,7 @@
     <table class="compact">
       <thead><tr><th style="width:24%">能力</th><th style="width:18%">当前状态</th><th>准确说明</th></tr></thead>
       <tbody>
-        <tr><td>Market 实时报价</td><td class="status-pass">可学习 / 可展示</td><td>5 个 WebSocket feed、active v1、deterministic v2 shadow、事务一致 replay、detached manifest、本机 hash-chain anchor 与独立签名检查点已实现；公开结果仍只由 v1 决定。</td></tr>
+        <tr><td>Market 实时报价</td><td class="status-pass">可学习 / 可展示</td><td>5 个 WebSocket feed、active v1、deterministic v2 shadow、事务一致 replay、detached manifest、本机 hash-chain anchor、独立签名检查点与 external-head receipt 协议／客户端已实现；公开结果仍只由 v1 决定。</td></tr>
         <tr><td>Signed Oracle learning runtime</td><td class="status-watch">已实现／默认关闭</td><td>三个单钥匙 endpoint、2-of-3 coordinator、anti-equivocation、sanitized REST/WS 已实现；仅用于学习，未激活到 consumer。</td></tr>
         <tr><td>生产级 Oracle</td><td class="status-stop">尚未达到</td><td>仍缺独立 operator / data ingress、authenticated signer transport、signed-report DB、治理、长期外部承诺与 on-chain verifier。</td></tr>
         <tr><td>Bridge testnet round trip</td><td class="status-pass">核心路径可用</td><td>自动 minter、burn-return、确认追踪与 payout 已实现并有 focused tests。</td></tr>
@@ -521,13 +577,13 @@
     <div class="risk-grid" style="margin-bottom:3mm">
       <article class="risk high"><small>High · Authenticity</small><h3>签名不等于来源独立</h3><p>2-of-3 证明配置的 key 同意同一份 evidence；本机 signer 仍依赖 coordinator 提供的 raw quotes，无法阻止 coordinator 伪造原始来源。</p></article>
       <article class="risk high"><small>High · Financial safety</small><h3>仍不能直接接借贷 / 清算</h3><p>v1 已有 gate，v2 已有精确 shadow 与描述性历史 replay；仍缺长期无删失样本、风险核准阈值、depth / trades、独立取数、versioned activation、on-chain consumer verifier 与 breaker。</p></article>
-      <article class="risk"><small>Medium · Auditability</small><h3>签名 head 仍需外部单调承诺</h3><p>独立 EIP-712 检查点可认证指定 signer 对 exact ledger head／prefix 的承诺；但同主机仍可回滚到旧的有效签名检查点，且签名不证明 provenance、可信时间或 DB truth。下一步须外部 monotonic CAS／WORM latest-head。</p></article>
+      <article class="risk"><small>Medium · Auditability</small><h3>协议已完成，独立服务尚未部署</h3><p>已完成 exact CAS request、专用 witness-signed receipt、一次性 reconciliation 与离线 historical-transition verifier；但没有分别运营、强一致且经审计的 head service／WORM store，所以 current/latest、外部单调执行、持久保留与可信时间仍未证明。</p></article>
       <article class="risk"><small>Medium · Liquidity</small><h3>TUSD 还款来源不清晰</h3><p>利息让 repay-all 需要额外 TUSD，但目前未确认可获得额外 TUSD 的公开、可持续渠道。</p></article>
       <article class="risk"><small>Medium · Test coverage</small><h3>自动化仍需补齐</h3><p>缺浏览器 E2E、真实交易所断线/乱序故障注入、session 与 faucet functional tests。</p></article>
       <article class="risk"><small>Medium · Operations</small><h3>Signer 与 feed 运维</h3><p>需 mTLS／service identity、独立密钥托管、rotation、alert、rate limit、source outage playbook 与 observability。</p></article>
     </div>
 
-    <div class="callout red small" style="padding:3mm 4mm;margin-bottom:0"><strong>Go / No-Go：</strong>当前适合 testnet 学习、UI 展示、历史 replay 与 gate 验证；在生产校准、深度／成交、signed history／external commitment、on-chain verifier 与独立审计完成前，不应作为生产借贷／清算的唯一价格。</div>
+    <div class="callout red small" style="padding:3mm 4mm;margin-bottom:0"><strong>Go / No-Go：</strong>当前适合 testnet 学习、UI 展示、历史 replay、签名 transition 与 gate 验证；在独立 external-head service、生产校准、深度／成交、signed history、on-chain verifier 与独立审计完成前，不应作为生产借贷／清算的唯一价格。</div>
     <div class="page-footer">Risk register &amp; readiness boundary</div><div class="page-number">10</div>
   </section>
 
@@ -536,7 +592,7 @@
     <h2>建议下一阶段路线</h2>
 
     <ol class="next-list">
-      <li><div><strong>把签名 checkpoint head 外部化为单调承诺</strong><br/><span class="muted small">Exact-byte manifest、本机 hash chain 与独立 domain-separated EIP-712 checkpoint 已完成；下一步把 exact checkpoint ID 发布到独立 monotonic CAS／WORM store，并补 outcome-labelled history。</span></div></li>
+      <li><div><strong>部署并审计独立 external-head service</strong><br/><span class="muted small">Exact-byte manifest、本机 hash chain、独立 checkpoint、精确 CAS client 与 witness receipt verifier 已完成；下一步由独立 fault domain 部署强一致服务／存储，验证并发 winner、完整 scope 的 idempotency、current-head GET、retention 与运营恢复。</span></div></li>
       <li><div><strong>把 signer 迁移到真正独立的故障域</strong><br/><span class="muted small">现有三进程仅用于集成学习；下一步需独立 host / operator / custody，并让 signer 独立取数或验证 source attestations，不得复用 Bridge keys。</span></div></li>
       <li><div><strong>新增 immutable report + signature persistence</strong><br/><span class="muted small">保留 unsigned Learning Round；另建 signed-report v1 tables/API。少于 2 票只能 pending，不能降级发布。</span></div></li>
       <li><div><strong>部署 on-chain consumer verifier 与 replay protection</strong><br/><span class="muted small">现有 harness 已验证 pair、round、freshness、expiry、domain、signer set 与 monotonic sequence；下一步才是部署与 TuringUSD fail-closed integration。</span></div></li>
@@ -556,7 +612,7 @@
 
     <div class="decision-box">
       <h3>本周总结</h3>
-      <p>已完成 Bridge round-trip、实时 Market、active Quality Gate v1、默认关闭的 2-of-3 runtime，以及带一致快照、固定上界、输入指纹、unsigned manifest、离线验证、本机 hash-chain anchor、独立 EIP-712 签名检查点和 12-case 合成验证的 fixed-point v2 replay。系统已区分自动测试、现场观察、本机签名完整性证据与生产 activation；active v1 未切换。</p>
+      <p>已完成 Bridge round-trip、实时 Market、active Quality Gate v1、默认关闭的 2-of-3 runtime，以及带一致快照、固定上界、输入指纹、unsigned manifest、离线验证、本机 hash-chain anchor、独立 EIP-712 签名检查点、provider-neutral external-head CAS / witness receipt 协议和 12-case 合成验证的 fixed-point v2 replay。3/3 harness tests 覆盖 12 个 synthetic policy cases。系统已区分自动测试、现场观察、配置 witness 的历史 transition 证据与尚未部署的生产 external-head service；active v1 未切换。</p>
     </div>
 
     <div class="page-footer">Next steps &amp; learning summary</div><div class="page-number">11</div>
@@ -567,8 +623,8 @@
     <h2>下一步该学什么：从“有价格”到“价格可安全使用”</h2>
 
     <div class="callout green small">
-      <strong>P0 进度：active v1、deterministic v2 reference / shadow、只读历史 replay、unsigned manifest、本机 hash-chain anchor 与独立签名 checkpoint 已验证。</strong>
-      Replay 已提供固定上界、输入指纹、detached manifest、离线验证与合成故障；checkpoint 认证指定 signer 承诺的 exact head／prefix，但最新 head 仍未进入独立 monotonic store，也未形成生产阈值结论。
+      <strong>P0 进度：active v1、deterministic v2 reference / shadow、只读历史 replay、unsigned manifest、本机 hash-chain anchor、独立签名 checkpoint 与 external-head CAS / witness receipt 协议已验证。</strong>
+      Replay 已提供固定上界、输入指纹、detached manifest、离线验证与合成故障；checkpoint + receipt 可认证配置 signer／witness 声明的一次 exact transition，但独立 monotonic service／WORM store 尚未部署，也未形成生产阈值结论。
     </div>
 
     <div class="flow-row">
@@ -585,7 +641,7 @@
         <tr><td><strong>P0</strong></td><td>资产身份与单位</td><td>pair、chain、contract、decimals、quote currency 和倒数换算是否一致？</td><td>Source registry + 转换单元测试</td></tr>
         <tr><td><strong>P0</strong></td><td>市场微结构</td><td>midpoint 何时失真？spread、depth、slippage、recent trades 如何表示可交易价格？</td><td>拒绝 crossed / wide spread / low depth / stale</td></tr>
         <tr><td><strong>P0</strong></td><td>聚合与 confidence</td><td>fixed mean、median、weighted median、TWAP 在 outlier、depeg 和 outage 下如何表现？</td><td>v2 BigInt、TS/Python vectors、历史 replay 与 12-case synthetic policy labels 已完成；真实 outcome labels 待补</td></tr>
-        <tr><td><strong>P1</strong></td><td>时间与不可变 round</td><td>observedAt、receivedAt、issuedAt、validUntil、roundId 如何防止乱序和过期？</td><td>Unsigned round、freshness、transaction-consistent replay、exact-byte manifest、offline verifier、local chain 与 signed checkpoint 已完成；可信时间、独立 monotonic head 及链上 enforcement 待完成</td></tr>
+        <tr><td><strong>P1</strong></td><td>时间与不可变 round</td><td>observedAt、receivedAt、issuedAt、validUntil、roundId 如何防止乱序和过期？</td><td>Unsigned round、freshness、transaction-consistent replay、exact-byte manifest、offline verifier、local chain、signed checkpoint 与 witness receipt protocol 已完成；可信时间、独立 monotonic service 及链上 enforcement 待完成</td></tr>
         <tr><td><strong>P1</strong></td><td>签名、domain 与 quorum</td><td>签名证明什么？如何防止 tamper、duplicate signer、wrong deployment 和 replay？</td><td>Canonical report、2-of-3 runtime，以及独立单 signer replay-checkpoint domain / key policy 已完成；independent data / custody 与 checkpoint quorum 待完成</td></tr>
         <tr><td><strong>P1</strong></td><td>Consumer safety 与 TUSD</td><td>Oracle 失效时哪些操作必须 pause？TUSD peg、流动性和赎回如何与 TBC/USD 区分？</td><td>On-chain consumer verifier harness / circuit-breaker tests + 独立 TUSD 风险文档</td></tr>
       </tbody>
@@ -593,7 +649,7 @@
 
     <div class="grid-2">
       <article class="card"><h3>推荐的下一个学习 Sprint</h3><ul class="small muted">
-        <li>把已签名的 exact checkpoint ID 发布到独立 monotonic CAS／WORM store，并设计 operator quorum；不得复用现有 report、Bridge、wallet 或 minter signer。</li>
+        <li>部署独立 external-head service／WORM store，复用已完成的 exact CAS + witness receipt protocol；以并发测试、完整 scope idempotency 与强一致 GET 证明实现，不得复用现有 report、Bridge、wallet 或 minter signer。</li>
         <li>把 synthetic expected-policy labels 扩展为可审计的真实 outcome labels，经风险审批后才决定阈值与 versioned cutover。</li>
         <li>加入 depth、quoted size、recent trades、volume 与 executable slippage。</li>
         <li>比较 weighted mean / median / weighted median / TWAP 的故障表现。</li>
@@ -636,8 +692,8 @@
 
     <div class="grid-2">
       <article class="card"><h3>Automated verification · Through 3 Dec</h3><ul class="small muted">
-        <li><strong>Market 148/148 + 额外 replay / anchor / checkpoint / scenarios 81/81：</strong>checkpoint codec 7 与 CLI 36 覆盖 domain、签名规范、rollback pin、exact ID、key / path、容量、CAS 与故障恢复。</li>
-        <li><strong>独立证据：</strong>Python 14/14；另有 Signer 21/21、config 3/3。Replay suite 95 的 17 项 core 已计入 Market，不重复累计。</li>
+        <li><strong>Market 160/160 + 额外 replay / anchor / checkpoint / external-head / scenarios 116/116：</strong>checkpoint codec 7 与 CLI 36、external-head publisher/verifier 35 覆盖 domain、签名规范、rollback pin、exact ID、key / path、容量、CAS 与故障恢复。</li>
+        <li><strong>独立证据：</strong>Python 14/14；另有 Signer 21/21、config 3/3。Replay suite 142 的 29 项已计入 Market，不重复累计。</li>
       </ul></article>
       <article class="card"><h3>Manual / live observation · 1 Dec</h3><ul class="small muted">
         <li>本地 <code>/market</code> 显示 5 个来源 Accepted、Complete composite、Quality passed。</li>
@@ -647,7 +703,7 @@
 
     <div class="learning" style="margin-top:4mm"><div class="icon">✓</div><div><h3>Learning outcome</h3><p>精确 arithmetic 解决的是可重现性，不是来源真实性。显式上界 595 的只读快照 replay 为 584/584 v1-v2 一致；它证明该事务快照内 observed input 的决策一致，不代表当前阈值已适合生产。</p></div></div>
 
-    <div class="callout amber small"><strong>Current limitation：</strong>v2 没有进入公开 stream、Learning Round、canonical evidence 或 <code>market-report-v1</code>。离线 verifier、本机 hash chain 与独立 signed checkpoint 可认证指定 signer 承诺的 exact prefix，但不能证明 provenance、可信时间、原始 DB truth，且没有外部 latest-head 时仍可回滚；仍缺 outcome history、depth / trades、风险校准、独立 signer data、report DB 与 on-chain verifier。</div>
+    <div class="callout amber small"><strong>Current limitation：</strong>v2 没有进入公开 stream、Learning Round、canonical evidence 或 <code>market-report-v1</code>。离线 verifier、本机 hash chain、独立 signed checkpoint 与 witness receipt 可认证配置身份声明的 exact prefix / transition，但不能证明 provenance、可信时间、原始 DB truth；独立 current-head service 尚未部署，仍可选择旧的有效证据。还缺 outcome history、depth / trades、风险校准、独立 signer data、report DB 与 on-chain verifier。</div>
 
     <p class="tiny muted">Direct sources：<a href="https://docs.chain.link/data-feeds/overview">Chainlink Data Feeds overview</a>、<a href="https://docs.chain.link/data-feeds/api-reference">API reference</a>；<a href="https://docs.pyth.network/pro/best-practices">Pyth Best Practices</a>、<a href="https://docs.pyth.network/pro/understanding-price-data">Understanding Price Data</a>、<a href="https://docs.pyth.network/pro/how-lazer-works">How Lazer Works</a>（accessed 1 Dec 2026）。</p>
     <div class="page-footer">Quality Gate v1 active · fixed-point v2 shadow + replay evidence</div><div class="page-number">13</div>
@@ -686,7 +742,7 @@
         <li>扫描期间后提交的 insert / retention prune 不改变同一事务的视图；快照前已删除的历史无法恢复。</li>
         <li>隔离仅由 CLI 事务提供；直接 repository caller 不会自动取得该保证。</li>
         <li>两文件不是一个 filesystem transaction；缺失或错配 fail closed，成功验证整对才可 anchor。</li>
-        <li>Local ledger 是 application-level append-only：可拒绝 retained record 的改写、缺口、重排与错配，但 unsigned、无 external head；同主机仍可截尾或整体替换，也不证明来源、可信时间或 DB truth。</li>
+        <li>Local ledger 是 application-level append-only：可拒绝 retained record 的改写、缺口、重排与错配；后续 checkpoint / witness receipt 增加身份承诺，但没有实际独立 current-head service 时，同主机仍可截尾或整体替换，也不证明来源、可信时间或 DB truth。</li>
         <li>unavailable 不进入 metric 分布，derived metrics 是条件观察。</li>
         <li>仍无 depth、trades 或 outcome truth；结果不是 production calibration。</li>
       </ul></article>
@@ -696,14 +752,14 @@
     <table class="compact" style="font-size:7.3pt;line-height:1.28;margin-bottom:3mm">
       <thead><tr><th style="width:22%">证据类型</th><th>结果</th></tr></thead>
       <tbody>
-        <tr><td><strong>Automated</strong></td><td>非重复 Node 253/253；独立 Python 14/14；Backend / Wallet typecheck、build 与 <code>git diff --check</code> 通过。Signed-checkpoint focused 43/43 已含在 Node 总数。</td></tr>
+        <tr><td><strong>Automated</strong></td><td>非重复 Node 300/300；独立 Python 14/14；Backend / Wallet typecheck、build 与 <code>git diff --check</code> 通过。Signed-checkpoint focused 43/43 已含在 Node 总数。</td></tr>
         <tr><td><strong>Read-only DB observation</strong></td><td>上界 595、first 1、eligible / scanned 584：584 evaluated / matched，0 mismatch、0 unavailable。</td></tr>
         <tr><td><strong>Repeatability / local tool observation</strong></td><td>Artifact 20,061 bytes / <code>89dc…</code>，manifest 2,590 bytes / <code>28e6…</code>；fresh ledger 首次写 sequence 1 / head <code>4584…</code>，第二次幂等，full-chain 与 target inclusion 通过。Digest 不是签名或外部时间戳。</td></tr>
         <tr><td><strong>Synthetic automated evidence</strong></td><td>12/12 expected policy decisions：9 matched、1 acceptance mismatch、1 code-only mismatch、1 v2 fail-closed unavailable；不是市场或清算 outcome truth。</td></tr>
       </tbody>
     </table>
 
-    <div class="callout amber small" style="padding:2.8mm 4mm;margin-bottom:0"><strong>Next boundary：</strong>独立 domain 的 signed checkpoint 已完成；下一步把 exact checkpoint ID 发布到独立 monotonic CAS／WORM latest-head，再补 quorum、outcome-labelled history、depth / trades 与风险核准阈值，人工审查后才设计 versioned cutover。</div>
+    <div class="callout amber small" style="padding:2.8mm 4mm;margin-bottom:0"><strong>Next boundary：</strong>独立 domain 的 signed checkpoint 与 external-head CAS / witness receipt 协议已完成；下一步部署并审计独立强一致 service／WORM store，再补 quorum、outcome-labelled history、depth / trades 与风险核准阈值，人工审查后才设计 versioned cutover。</div>
 
     <div class="page-footer">Historical replay · Local hash-chain prototype · Unsigned</div><div class="page-number">14</div>
   </section>
@@ -724,7 +780,7 @@
       <div class="flow-step current"><strong>Verified pair</strong><span>artifact + detached manifest</span></div><div class="arrow">→</div>
       <div class="flow-step current"><strong>Private local chain</strong><span>sequence + previous digest</span></div><div class="arrow">→</div>
       <div class="flow-step current"><strong>Signed checkpoint</strong><span>exact head + predecessor + identity</span></div><div class="arrow">→</div>
-      <div class="flow-step future"><strong>External latest-head</strong><span>monotonic CAS / WORM · not built</span></div>
+      <div class="flow-step partial"><strong>External-head protocol</strong><span>exact CAS + witness receipt · service not deployed</span></div>
     </div>
 
     <div class="grid-2" style="margin-bottom:3mm">
@@ -736,7 +792,7 @@
       </ul></article>
       <article class="card"><h3>Learning boundary</h3><ul class="small muted" style="font-size:7.7pt;line-height:1.3">
         <li>签名证明“指定 key 承诺这条 exact prefix”，不证明交易所数据真实、DB truth 或可信时间。</li>
-        <li>Standalone historical 文件只证明其 prefix；没有外部 latest-head 时，旧的有效 checkpoint 仍可能被重新选择。</li>
+        <li>Standalone historical 文件只证明其 prefix；新 witness receipt 可认证一次 transition，但没有实际独立 current-head service 时，旧的有效 checkpoint / receipt 仍可能被重新选择。</li>
         <li>当前是单 signer / 同主机 foundation，不是独立 operator quorum，也没有生产 key activation。</li>
         <li>安全消费必须从独立渠道取得 expected checkpoint ID，而不是相信待验证文件自报的 ID。</li>
       </ul></article>
@@ -746,10 +802,10 @@
     <table class="compact" style="font-size:7.5pt;line-height:1.28;margin-bottom:3mm">
       <thead><tr><th style="width:23%">证据类型</th><th>结果</th></tr></thead>
       <tbody>
-        <tr><td><strong>Automated</strong></td><td>Focused checkpoint 43/43；完整 Market 148/148、Replay 95/95、Backend build 通过。覆盖 tamper、wrong identity、rollback / reset、state gap、path / key abuse、容量与 publish failure。</td></tr>
+        <tr><td><strong>Automated</strong></td><td>Focused checkpoint 43/43；完整 Market 160/160、Replay 142/142、Backend build 通过。覆盖 tamper、wrong identity、rollback / reset、state gap、path / key abuse、容量与 publish failure。</td></tr>
         <tr><td><strong>Security review</strong></td><td>最终只读复审没有剩余 High / Medium；先前发现的 state pin、verifier scope / exact-ID、路径边界与 capacity ordering 问题均已修复并加入回归。没有创建、读取或激活真实 private key。</td></tr>
-        <tr><td><strong>Current limitation</strong></td><td>Same-host TOCTOU、single signer 与 latest-head rollback 仍是明确边界；需外部 monotonic CAS／WORM 和 operator quorum。</td></tr>
-        <tr><td><strong>Unverified plan</strong></td><td>尚未部署外部 store、可信时间、production custody、on-chain consumer 或自动 key rotation。</td></tr>
+        <tr><td><strong>Current limitation</strong></td><td>Same-host TOCTOU、single checkpoint signer / single witness 与 latest-head rollback 仍是明确边界；协议和客户端不等于已部署、经审计的 monotonic CAS／WORM service。</td></tr>
+        <tr><td><strong>Unverified plan</strong></td><td>尚未部署外部 head service / store、可信时间、production custody、on-chain consumer 或自动 key rotation。</td></tr>
       </tbody>
     </table>
 
@@ -758,6 +814,57 @@
   </section>
 
   <section class="page" id="page-16">
+    <p class="eyebrow">External Replay Head Protocol · 3 Dec</p>
+    <h2>精确 CAS + 专用 Witness Receipt：把一次 head transition 变成可验证证据</h2>
+    <div class="callout green"><strong>Completed work：</strong>新增 provider-neutral HTTPS publication client、canonical CAS request、专用 domain-separated EIP-712 witness receipt、一次性 conflict / transport reconciliation，以及完全离线的 historical-transition verifier。Checkpoint signer 与 witness 必须是不同地址，所有 store / environment / namespace / ledger / deployment identity 均由调用者显式 pin；这只是角色／key 分离，不代表独立 operator 已部署。</div>
+
+    <div class="flow-row five">
+      <div class="flow-step current"><strong>1 · Verify</strong><span>signed checkpoint + predecessor</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>2 · CAS PUT</strong><span>exact expected tuple + full scope</span></div><div class="arrow">→</div>
+      <div class="flow-step future"><strong>3 · Service contract</strong><span>must atomically advance once · not deployed</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>4 · Receipt format</strong><span>dedicated witness signs transition</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>5 · Verify</strong><span>offline historical transition</span></div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><strong>1×</strong><span>ambiguous outcome reconciliation GET</span></div>
+      <div class="metric"><strong>32 KiB</strong><span>maximum canonical receipt</span></div>
+      <div class="metric"><strong>64 KiB</strong><span>maximum canonical CAS request</span></div>
+      <div class="metric"><strong>2</strong><span>separate signer roles required</span></div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:3mm">
+      <article class="card"><h3>Fail-closed controls</h3><ul class="small muted" style="font-size:7.6pt;line-height:1.3">
+        <li>客户端在联网前验证 checkpoint 签名、derived namespace、exact predecessor、index +1 与 anchor continuity。</li>
+        <li>服务端 validator 也必须用 provisioned identity 重新验证签名和完整 successor；不能信任客户端预检。</li>
+        <li><code>If-None-Match: *</code> / exact <code>If-Match</code>、checkpoint idempotency key 与完整 scope headers 共同限定一次 CAS。</li>
+        <li>409 / 412 或 transport ambiguity 只做一次 GET；只有同一 candidate / transition 的有效收据才接受，不重试 PUT、不 rebase。</li>
+        <li>拒绝 redirect、URL credentials / query / fragment、oversized / malformed body、wrong MIME / length、high-s 与非 canonical JSON。</li>
+      </ul></article>
+      <article class="card"><h3>它证明什么 / 不证明什么</h3><ul class="small muted" style="font-size:7.6pt;line-height:1.3">
+        <li><strong>证明：</strong>配置 witness 对指定 checkpoint head 与 exact predecessor transition 作了可验证签名声明。</li>
+        <li><strong>不证明：</strong>该 receipt 对应外部服务的 current/latest head，也不证明服务实际强制单调、独立运营或 durable / WORM。</li>
+        <li><code>committedAt</code> 只是 witness assertion，不是可信时间戳；单 witness 也不是 quorum。</li>
+        <li>本机 <code>0444</code> output 只是 read-only evidence；主机 owner 仍可删除／替换，不是 WORM。</li>
+        <li>任何签名层都不证明交易所 quote、历史 DB row 或 TUSD peg 本身真实。</li>
+      </ul></article>
+    </div>
+
+    <p class="section-label">Evidence classification</p>
+    <table class="compact" style="font-size:7.4pt;line-height:1.25;margin-bottom:3mm">
+      <tbody>
+        <tr><td style="width:23%"><strong>Automated tests</strong></td><td>External-head focused 47/47：receipt core 12、publisher / service-validator 30、offline verifier 5；覆盖 canonical successor、tamper / identity / uint64 / signature bounds、request / response 与 one-shot reconciliation。完整回归计数见 Verification Evidence。</td></tr>
+        <tr><td><strong>Security review</strong></td><td>复审要求服务端重新验证 candidate，而非仅解析请求；GET / PUT 同时携带完整 store scope，避免同 namespace 多 store 的歧义。</td></tr>
+        <tr><td><strong>Current limitation</strong></td><td>仓库只提供格式、验证 primitive、客户端和离线 verifier；没有部署真实独立 head service / storage，也没有 concurrency winner 的 live integration evidence。</td></tr>
+        <tr><td><strong>Next step</strong></td><td>在独立 fault domain 部署强一致服务，验证两个竞争 writer 只有一个 commit、GET 返回 winner、idempotency 按完整 authenticated tuple 隔离，并设计 WORM / quorum / rotation。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="decision-box"><h3>Manager takeaway</h3><p>本轮完成的是<strong>可部署、可审计的协议边界</strong>，不是“外部单调存储已经上线”。离线成功只应表述为 historical transition authenticated；只有对独立 live service 的 current-head 查询与运营证据，才能继续提升 latest / persistence 主张。</p></div>
+    <div class="page-footer">Completed work · External replay-head protocol · Service deployment pending</div><div class="page-number">16</div>
+  </section>
+
+  <section class="page" id="page-17">
     <p class="eyebrow">Signed Report Runtime · 2 Dec</p>
     <h2>已完成：默认关闭的 2-of-3 Oracle 学习 Runtime</h2>
     <div class="callout green"><strong>Outcome：</strong>在 <code>market-report-v1</code> 基础上新增 deterministic evidence、三个单钥匙 signer HTTP runtime、durable anti-equivocation、一次／轮 bounded coordinator、sanitized REST + dedicated WebSocket，以及 Market Step 4 状态 UI。所有 activation 参数必须完整提供；默认全部留空并保持关闭。</div>
@@ -783,10 +890,10 @@
       <h3>Manager takeaway</h3>
       <p>签名 runtime 与 fixed-point v2 被刻意分开：多个 key 同意 v1 evidence，不等于独立节点各自观察到相同市场；v2 也不能无版本迁移地改变已经签名的意义。未来需新的 evidence / report version 才能安全 cutover。</p>
     </div>
-    <div class="page-footer">Completed work · Signed Report learning runtime</div><div class="page-number">16</div>
+    <div class="page-footer">Completed work · Signed Report learning runtime</div><div class="page-number">17</div>
   </section>
 
-  <section class="page" id="page-17">
+  <section class="page" id="page-18">
     <p class="eyebrow">Architecture · Trust Boundary · Final Evidence</p>
     <h2>“有签名”不等于“可信 Oracle”</h2>
     <div class="legend"><span class="done">已运行</span><span class="learn">已实现／已测试</span><span class="future">待部署</span><span class="limit">等待正式规格</span></div>
@@ -806,7 +913,8 @@
       <tbody>
         <tr><td>Unsigned Learning Round</td><td>Backend 保存了某分钟的完整 observation，支持 replay 与 threshold 学习。</td><td>来源诚实、backend 独立或链上可用。</td></tr>
         <tr><td>Replay manifest + local anchor</td><td>Exact pair 一致；retained-chain 的 record 改写、缺口、重排与错配会 fail closed。</td><td>作者、外部 latest-head、来源、可信时间或 DB truth；同主机仍可截尾／整体替换。</td></tr>
-        <tr><td>Dedicated signed checkpoint</td><td>指定独立 signer 承诺 exact ledger / deployment / head / predecessor；current 与 historical scope 显式分离。</td><td>数据真实、可信时间、quorum 或 latest-head 不可回滚；仍需外部 monotonic CAS／WORM。</td></tr>
+        <tr><td>Dedicated signed checkpoint</td><td>指定独立 signer 承诺 exact ledger / deployment / head / predecessor；current 与 historical scope 显式分离。</td><td>数据真实、可信时间、quorum 或 latest-head 不可回滚；仍需部署并审计独立 monotonic service／WORM retention。</td></tr>
+        <tr><td>External-head witness receipt</td><td>配置 witness 认证指定 scope 内的一次 exact checkpoint transition；可离线核对 predecessor、revision、identity 与签名。</td><td>不证明 receipt 是 current/latest，也不证明服务实际强制单调／独立／WORM、可信时间或多 witness quorum；真实服务尚未部署。</td></tr>
         <tr><td>Canonical codec</td><td>参与者对相同字段、精度与 domain 得到相同 digest。</td><td>谁签名、是否达到 quorum、signer 是否独立。</td></tr>
         <tr><td>2-of-3 signer runtime</td><td>Allowlist 中至少两个不同 identity 批准同一 payload；防 duplicate、wrong set 与同 key／同轮 equivocation。</td><td>三把 key 是否属于不同机构，或 raw exchange observation 是否由 signer 独立取得。</td></tr>
         <tr><td>On-chain consumer</td><td>合约可检查 domain、expiry、monotonic round 与 quorum 后再使用价格。</td><td>市场深度、资产身份、TUSD peg 与治理没有风险。</td></tr>
@@ -815,15 +923,15 @@
 
     <p class="section-label">Evidence classification · Through 3 Dec 2026</p>
     <div class="grid-2">
-      <article class="card panel"><h3>Automated</h3><p class="muted small">非重复 Node 253/253：Market 148、额外 replay / verifier / anchor / checkpoint / scenarios 81、Signer 21、config 3；Python 14/14。Backend / Wallet typecheck 与 build 通过，Wallet build 551 modules。</p></article>
+      <article class="card panel"><h3>Automated</h3><p class="muted small">非重复 Node 300/300：Market 160、额外 replay / verifier / anchor / checkpoint / external-head / scenarios 116、Signer 21、config 3；Python 14/14。Backend / Wallet typecheck 与 build 通过，Wallet build 551 modules。</p></article>
       <article class="card panel"><h3>Manual / internal review</h3><p class="muted small">Default Compose 仅运行 backend / frontend / Postgres；health 为 ok，status API 明确 <code>configured:false</code>、<code>report:null</code>，没有 signer 容器或 live key。</p></article>
     </div>
 
-    <div class="callout amber small" style="margin-top:4mm"><strong>Planned / unverified：</strong>事务一致 replay、unsigned manifest、offline verifier、local hash-chain anchor、独立 signed checkpoint 与 synthetic scenarios 已完成，v2 仍未激活。还需外部 monotonic CAS／WORM latest-head、checkpoint quorum、outcome evidence、生产风险校准与 v2 cutover，以及独立 operator、report DB、on-chain verifier 与 TuringUSD consumer。</div>
-    <div class="page-footer">Architecture, verification &amp; next boundary · No secrets included</div><div class="page-number">17</div>
+    <div class="callout amber small" style="margin-top:4mm"><strong>Planned / unverified：</strong>事务一致 replay、unsigned manifest、offline verifier、local hash-chain anchor、独立 signed checkpoint、external-head protocol / client / receipt verifier 与 synthetic scenarios 已完成，v2 仍未激活。还需部署并审计独立 monotonic CAS／WORM service、checkpoint / witness quorum、outcome evidence、生产风险校准与 v2 cutover，以及独立 operator、report DB、on-chain verifier 与 TuringUSD consumer。</div>
+    <div class="page-footer">Architecture, verification &amp; next boundary · No secrets included</div><div class="page-number">18</div>
   </section>
 
-  <section class="page" id="page-18">
+  <section class="page" id="page-19">
     <p class="eyebrow">Learning Q&amp;A · Oracle / Market</p>
     <h2>价格从哪里来？实时为何仍不等于可信？</h2>
     <div class="callout green"><strong>核心结论：</strong>当前学习系统计算的是 <strong>TBC/USD</strong>，不是 TUSD/USD。它把三家交易所的 TBC 报价统一到同一单位，再经过质量过滤与加权；这套结果仍需独立签名、consumer verification 与生产阈值校准后，才能安全用于金融决策。</div>
@@ -845,10 +953,10 @@
 
     <div class="decision-box"><h3>Manager takeaway</h3><p>实时行情管道已经建立，但 transport availability、data quality、cryptographic approval 与 on-chain consumption 是四个不同层次，不能用“WebSocket 已连接”替代 Oracle 安全结论。</p></div>
     <p class="tiny muted" style="margin-top:3mm"><strong>Evidence type：</strong>代码检查（feed、fallback、quality gate 与 backend WebSocket）＋架构推论；权重的生产适用性仍属 planned / unverified。</p>
-    <div class="page-footer">Learning FAQ · Oracle and Market</div><div class="page-number">18</div>
+    <div class="page-footer">Learning FAQ · Oracle and Market</div><div class="page-number">19</div>
   </section>
 
-  <section class="page" id="page-19">
+  <section class="page" id="page-20">
     <p class="eyebrow">Learning Q&amp;A · TuringUSD / Vault</p>
     <h2>借、还、取回抵押品，分别改变什么？</h2>
     <div class="flow-row five">
@@ -875,10 +983,10 @@
 
     <div class="callout amber small"><strong>协议经济边界：</strong>Oracle 能回答“抵押品值多少”，不能自动创造 TUSD 流动性，也不能替协议解释利息对应的额外 TUSD 从哪里进入系统。</div>
     <p class="tiny muted"><strong>Evidence type：</strong>Manual / live observation（Vault #23、借贷参数与界面限制）＋机制推论；公开 TUSD 获取渠道仍为未验证限制。</p>
-    <div class="page-footer">Learning FAQ · TuringUSD and Vault mechanics</div><div class="page-number">19</div>
+    <div class="page-footer">Learning FAQ · TuringUSD and Vault mechanics</div><div class="page-number">20</div>
   </section>
 
-  <section class="page" id="page-20">
+  <section class="page" id="page-21">
     <p class="eyebrow">Learning Q&amp;A · Session / Network / Realtime</p>
     <h2>“网络恢复”与“状态已对账”不是同一件事</h2>
     <div class="flow-row five">
@@ -904,10 +1012,10 @@
 
     <div class="decision-box"><h3>Reusable lesson</h3><p><strong>WebSocket 负责通知，REST snapshot 负责对账。</strong>收到 online event 或重新连上 socket，只能启动恢复流程，不能直接清除旧错误或宣称业务状态已经正确。</p></div>
     <p class="tiny muted" style="margin-top:3mm"><strong>Evidence type：</strong>代码验证（12-hour session、bounded health detector、single reconnect、reconciliation WebSocket）＋此前 UI 手动观察。</p>
-    <div class="page-footer">Learning FAQ · Session, network and realtime recovery</div><div class="page-number">20</div>
+    <div class="page-footer">Learning FAQ · Session, network and realtime recovery</div><div class="page-number">21</div>
   </section>
 
-  <section class="page" id="page-21">
+  <section class="page" id="page-22">
     <p class="eyebrow">Learning Q&amp;A · Bridge / Wallet / Operations</p>
     <h2>安全拒绝、钱包锁定与运维 warning 怎么判断？</h2>
     <table class="compact">
@@ -932,10 +1040,10 @@
 
     <div class="callout red small" style="margin-top:4mm"><strong>最终安全原则：</strong>确认数只能证明一笔交易进入足够深的 canonical chain，不能把“内容不匹配”的交易变正确；自动化也不能跨越身份、签名、限流或资金安全边界。</div>
     <p class="tiny muted">Method note：本专题把对话中的项目学习按主题重写，并与当前源代码、既有自动测试和 live 截图证据交叉核对；未包含 password、private key、session token、secret value 或完整敏感钱包资料。</p>
-    <div class="page-footer">Learning FAQ &amp; troubleshooting</div><div class="page-number">21</div>
+    <div class="page-footer">Learning FAQ &amp; troubleshooting</div><div class="page-number">22</div>
   </section>
 
-  <section class="page" id="page-22">
+  <section class="page" id="page-23">
     <p class="eyebrow">Oracle Product Models I</p>
     <h2>价格型 Oracle：数据来自谁，信任怎样形成？</h2>
     <div class="callout green"><strong>Research finding：</strong>这些产品本身就是 Oracle 系统，并不是“再调用另一个 Oracle”。交易所、做市商与 API provider 是原始 data source；Oracle 负责采集、聚合、签名／证明、交付与消费端验证。</div>
@@ -976,10 +1084,10 @@
 
     <div class="callout amber small" style="margin-top:4mm"><strong>Current limitation：</strong>研究产品架构不代表这些网络已经支持 TBC，也不证明任何 feed 与本项目 token identity 相同。接入前仍须验证资产、网络、合约地址、更新策略、费用与 consumer 风险参数。</div>
     <p class="tiny muted"><strong>Evidence type：</strong>Research finding（官方文档，accessed 2 Dec 2026），不是本项目 integration test。Direct sources：<a href="https://docs.chain.link/docs/architecture-decentralized-model">Chainlink decentralized model</a> · <a href="https://docs.pyth.network/pro/understanding-price-data">Pyth price data</a> · <a href="https://docs.redstone.finance/docs/architecture/">RedStone architecture</a> · <a href="https://docs.api3.org/oev/in-depth/data-feeds/">API3 data feeds</a>.</p>
-    <div class="page-footer">Oracle models · Price and first-party</div><div class="page-number">22</div>
+    <div class="page-footer">Oracle models · Price and first-party</div><div class="page-number">23</div>
   </section>
 
-  <section class="page" id="page-23">
+  <section class="page" id="page-24">
     <p class="eyebrow">Learning Research · Oracle Models II</p>
     <h2>多签、TEE、乐观争议与开放上报：另一组信任模型</h2>
     <div class="callout"><strong>Research finding：</strong>Oracle 没有统一算法。持续价格流适合签名与 quorum；低频、主观或可公开验证的事件，可能更适合 optimistic challenge、staking 与 dispute。</div>
@@ -1020,10 +1128,10 @@
 
     <div class="callout red small" style="margin-top:4mm"><strong>Lifecycle warning：</strong>Switchboard 只作为 Oracle 架构与运营风险案例保留，不应列入新的生产选型。任何外部服务都必须持续检查支持状态、升级权限、故障历史与退出方案。</div>
     <p class="tiny muted" style="font-size:7pt;line-height:1.25"><strong>Evidence：</strong>Research finding；official docs / repositories accessed 2 Dec 2026. Switchboard lifecycle is based on its Foundation announcement archive. Sources：<a href="https://docs.chroniclelabs.org/Intro/dive/offchain">Chronicle</a> · <a href="https://github.com/switchboard-xyz/on-demand">Switchboard</a> · <a href="https://uma.vote/docs/">UMA</a> · <a href="https://docs.tellor.io/tellor">Tellor</a> · <a href="https://teapaw.org/SwitchboardFDN/article/2101088966640611478">closure archive</a>.</p>
-    <div class="page-footer">External Oracle research · Alternative models</div><div class="page-number">23</div>
+    <div class="page-footer">External Oracle research · Alternative models</div><div class="page-number">24</div>
   </section>
 
-  <section class="page" id="page-24">
+  <section class="page" id="page-25">
     <p class="eyebrow">Learning Research · Comparison</p>
     <h2>外部 Oracle 与我们的 Aggregator：差别不只在“来源数量”</h2>
     <div class="callout green"><strong>核心区分：</strong>交易所 / API 是 data source；Oracle network 是采集、聚合、签名或争议及交付层；TuringUSD 是消费 Oracle 报价的应用。三家交易所 feed 不等于三个独立 Oracle operator。</div>
@@ -1033,8 +1141,8 @@
       <tbody>
         <tr><td><strong>Data origin</strong></td><td>多数据源、publisher、API provider 或开放 reporter；明确资产身份。</td><td>Hyperliquid / LBank / MEXC + Kraken 换算；已有 symbol 与质量检查。</td></tr>
         <tr><td><strong>Independent actors</strong></td><td>不同 node / publisher / validator / reporter 与独立故障域。</td><td>多个 venue 最终仍汇入同一 backend trust domain。</td></tr>
-        <tr><td><strong>Aggregation / finality</strong></td><td>median、OCR、confidence、quorum 或 optimistic dispute。</td><td>v1 active + 固定 50/40/10；v2 exact shadow、事务一致 replay、unsigned manifest、local hash chain、signed checkpoint 与 synthetic scenarios 已验证，阈值仍未按生产风险校准。</td></tr>
-        <tr><td><strong>Attestation</strong></td><td>签名 report、TEE attestation、staking/bond 或 validator consensus。</td><td>默认关闭的三 signer / 2-of-3 runtime 已测试；另有独立单 signer replay checkpoint。两者均未跨 operator，report / signature 尚未入库，也未部署 on-chain consumer verifier。</td></tr>
+        <tr><td><strong>Aggregation / finality</strong></td><td>median、OCR、confidence、quorum 或 optimistic dispute。</td><td>v1 active + 固定 50/40/10；v2 exact shadow、事务一致 replay、unsigned manifest、local hash chain、signed checkpoint、witness receipt protocol 与 synthetic scenarios 已验证，阈值仍未按生产风险校准。</td></tr>
+        <tr><td><strong>Attestation</strong></td><td>签名 report、TEE attestation、staking/bond 或 validator consensus。</td><td>默认关闭的三 signer / 2-of-3 runtime 已测试；另有独立 single-checkpoint signer + single witness 的 replay transition 协议。角色仍未跨真实 operator，report / signature 尚未入库，也未部署 on-chain consumer verifier。</td></tr>
         <tr><td><strong>Delivery / consumer</strong></td><td>Push / pull 到链上 verifier；consumer 检查 freshness、domain、limits。</td><td>Backend WebSocket + REST snapshot；尚无 deployed on-chain verifier / TUSD consumer。</td></tr>
         <tr><td><strong>Accountability</strong></td><td>治理、dispute、slashing、operator rotation、公开 feed registry 与审计。</td><td>尚无经济担保、争议治理与独立 operator 生命周期。</td></tr>
       </tbody>
@@ -1043,20 +1151,20 @@
     <div class="grid-2">
       <article class="card panel"><h3>已经值得保留的设计</h3><ul class="small muted">
         <li>后端集中管理交易所 WS、bounded retry 与 REST fallback。</li>
-        <li>v1 fail-closed Quality Gate，以及 v2 fixed-point shadow、cross-language vectors、事务一致 replay、offline verification、本机 hash-chain anchor 与独立 signed checkpoint。</li>
+        <li>v1 fail-closed Quality Gate，以及 v2 fixed-point shadow、cross-language vectors、事务一致 replay、offline verification、本机 hash-chain anchor、独立 signed checkpoint 与 witness receipt protocol。</li>
         <li>update-immutable / retention-pruned Learning Round 与 deterministic signed-report schema。</li>
       </ul></article>
       <article class="card panel"><h3>生产前必须补齐</h3><ul class="small muted">
         <li>独立 signer operators / fault domains 与 key lifecycle。</li>
         <li>签名持久化、公开 on-chain consumer verifier、monotonic round、replay protection 与明确的 v2 schema / cutover。</li>
-        <li>Signed checkpoint ID 外部化到 monotonic CAS／WORM、checkpoint quorum、outcome-labelled history、风险核准阈值、治理、审计与 consumer fail-safe。</li>
+        <li>把已完成的 CAS / receipt protocol 部署到独立 monotonic service／WORM store，并补 checkpoint / witness quorum、outcome-labelled history、风险核准阈值、治理、审计与 consumer fail-safe。</li>
       </ul></article>
     </div>
 
     <div class="learning" style="margin-top:4mm"><div class="icon">?</div><div><h3>外部 Oracle 一定比我们的“价格更真实”吗？</h3><p>不能这样保证。更准确的说法是：成熟产品通常提供更强、可验证且写明假设的信任模型；最终安全仍取决于具体 feed 的来源、operator 集合、更新规则、consumer checks 与治理。</p></div></div>
     <div class="decision-box"><h3>Manager takeaway</h3><p>当前系统是 production Oracle 的<strong>采集、质量控制与签名协调原型</strong>，不是已去中心化的 production Oracle。下一步优先级应是独立 data / operator fault domains、可审计签名历史、authenticated transport 与 deployed on-chain consumer verifier，而不是继续增加更多 UI 行情来源。</p></div>
-    <p class="tiny muted" style="margin-top:2mm;line-height:1.2"><strong>Evidence classification：</strong>外部产品＝Research finding；本项目＝source-code / automated tests + read-only DB / local-anchor observations；独立取数、外部 monotonic head、report 签名持久化与 on-chain verifier 属未执行 next steps。</p>
-    <div class="page-footer">External Oracle research · Comparison and next boundary · End</div><div class="page-number">24</div>
+    <p class="tiny muted" style="margin-top:2mm;line-height:1.2"><strong>Evidence classification：</strong>外部产品＝Research finding；本项目＝source-code / automated tests + read-only DB / local-anchor observations；external-head protocol 已实现但独立 service／storage 尚未部署。独立取数、实际外部 monotonic head、report 签名持久化与 on-chain verifier 属未执行 next steps。</p>
+    <div class="page-footer">External Oracle research · Comparison and next boundary · End</div><div class="page-number">25</div>
   </section>
 </body>
 </html>

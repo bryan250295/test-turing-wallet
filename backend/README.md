@@ -410,6 +410,212 @@ store; stronger availability and compromise resistance additionally require a
 separately defined quorum policy. No checkpoint command activates the replay
 policy or changes production consumers.
 
+#### External replay-head CAS receipt protocol
+
+The provider-neutral replay-head client separates checkpoint creation from
+external publication. These are deliberately two different trust events:
+
+```text
+verified local anchor prefix
+          |
+          v
+checkpoint signer creates a canonical, local read-only signed checkpoint file
+          |
+          v
+HTTPS compare-and-set request to a separately operated head service
+          |
+          v
+witness signs the committed transition and returns a receipt
+          |
+          v
+client verifies the receipt, then publishes a local read-only copy
+```
+
+The checkpoint command always runs first. The publication command never signs a
+checkpoint, silently rebases it, or retries a state-changing request against a
+new head. It verifies the supplied checkpoint and predecessor receipt locally,
+then asks the service to advance one exact `(revision, receiptId, checkpointId)`
+state. The checkpoint signer and receipt witness are separately pinned roles and
+must use different addresses.
+
+The namespace is deterministic. The implementation exports
+`deriveMarketQualityReplayHeadNamespaceIdV1` from
+`src/market/market-quality-replay-head-receipt-v1.ts`; use that function as the
+source of truth when provisioning a service. It computes
+`keccak256(abi.encode("replay-head-receipt-namespace-v1", environmentId,
+ledgerId, deploymentId, checkpointSignerSetId))`, where the checkpoint signer
+set ID itself commits to its version, quorum `1`, key ID and checksummed address.
+Changing the environment, ledger, deployment, checkpoint key ID or checkpoint
+address therefore selects another namespace. `storeId`, the witness key ID and
+witness address are independently pinned in every command and receipt; they are
+not inferred from the endpoint URL. All ID arguments are non-zero lowercase
+`bytes32` values, and both signer addresses use their checksummed form.
+
+Bootstrap publication uses the literal `none` for both predecessor arguments:
+
+```bash
+npm run market:quality-v2:replay:anchor:checkpoint:head:publish -- \
+  --checkpoint ./published-checkpoint-000000000001.json \
+  --previous-receipt none \
+  --expected-previous-receipt-id none \
+  --endpoint https://replay-head-witness.example/v1/namespaces/<namespace-id> \
+  --store-id 0x<64-lowercase-hex> \
+  --environment-id 0x<64-lowercase-hex> \
+  --namespace-id 0x<derived-64-lowercase-hex> \
+  --ledger-id 0x<64-lowercase-hex> \
+  --deployment-id 0x<64-lowercase-hex> \
+  --expected-checkpoint-key-id replay-checkpoint-v1 \
+  --expected-checkpoint-signer-address 0x<checksummed-dedicated-address> \
+  --expected-witness-key-id replay-head-witness-v1 \
+  --expected-witness-address 0x<checksummed-separate-address> \
+  --output ./replay-head-receipt-000000000001.json \
+  --auth-token-file /secure/path/replay-head.token
+```
+
+`--auth-token-file` is optional. For a successor, supply both the authenticated
+predecessor receipt and its exact receipt ID retained through an independent
+channel; all remaining identity flags stay pinned:
+
+```bash
+npm run market:quality-v2:replay:anchor:checkpoint:head:publish -- \
+  --checkpoint ./published-checkpoint-000000000002.json \
+  --previous-receipt ./replay-head-receipt-000000000001.json \
+  --expected-previous-receipt-id 0x<independently-retained-receipt-id> \
+  --endpoint https://replay-head-witness.example/v1/namespaces/<namespace-id> \
+  --store-id 0x<64-lowercase-hex> \
+  --environment-id 0x<64-lowercase-hex> \
+  --namespace-id 0x<derived-64-lowercase-hex> \
+  --ledger-id 0x<64-lowercase-hex> \
+  --deployment-id 0x<64-lowercase-hex> \
+  --expected-checkpoint-key-id replay-checkpoint-v1 \
+  --expected-checkpoint-signer-address 0x<checksummed-dedicated-address> \
+  --expected-witness-key-id replay-head-witness-v1 \
+  --expected-witness-address 0x<checksummed-separate-address> \
+  --output ./replay-head-receipt-000000000002.json \
+  --auth-token-file /secure/path/replay-head.token
+```
+
+HTTPS is mandatory. `--allow-http-loopback` permits literal `localhost`,
+`127.0.0.1` or `[::1]` HTTP only for local protocol tests; it must not be used
+for an external deployment. Endpoint credentials, query strings, fragments and
+redirects are rejected.
+
+Both methods carry the same fixed, explicit routing key. The client sends
+`X-Replay-Head-Store-Id`, `X-Replay-Head-Environment-Id`,
+`X-Replay-Head-Namespace-Id`, `X-Replay-Head-Ledger-Id` and
+`X-Replay-Head-Deployment-Id` on every `PUT` and reconciliation `GET`. Each
+value is a non-zero, lowercase `bytes32`. A service must require exactly one
+value for every header, validate it, and use the complete five-value tuple as
+the head lookup boundary. In particular, two stores may intentionally use the
+same namespace; their different store IDs select different heads even when the
+other four values are identical. URL path parsing, the bearer-token subject,
+or namespace alone must not silently supply or collapse this routing scope.
+
+The service contract for that one endpoint is:
+
+- `PUT` accepts canonical
+  `market-quality-replay-latest-head-cas-request-v1` JSON. The request contains
+  the pinned store/environment/namespace/ledger/deployment identities, the
+  exact expected tuple, and the complete signed candidate checkpoint.
+- The client sends `Idempotency-Key: <candidate-checkpoint-id>`. Bootstrap also
+  sends `If-None-Match: *`; a successor sends
+  `If-Match: "<previous-receipt-id>"`. The service must scope its idempotency
+  cache by the authenticated five-value scope above (or an equivalent
+  collision-free tenant key) as well as this header; a checkpoint ID alone is
+  not a global cross-store or cross-namespace idempotency identity.
+- The service must strongly and atomically compare all expected state, advance
+  exactly one revision, persist the new head, and only then return a canonical
+  `market-quality-replay-head-receipt-v1` JSON body signed by the pinned witness.
+  Its entity tag should be the quoted receipt ID. A stale/forked expectation is
+  `409 Conflict` or `412 Precondition Failed`, never an implicit rebase.
+- `GET` on the same URL returns the single strongly consistent current receipt,
+  not a cache or eventually consistent replica. Receipt responses use
+  `application/json` (an optional UTF-8 charset is accepted) and are bounded to
+  32 KiB.
+
+Service implementations can import
+`validateMarketQualityReplayHeadCasRequestForServiceV1` from
+`scripts/publish-market-quality-replay-head-v1.ts`. Given canonical request
+bytes, raw scope headers, the current authenticated receipt (or `null` for
+genesis), pinned checkpoint/witness identities and a service-declared commit
+time, it:
+
+1. requires the header scope, body scope and configured five-value scope to be
+   identical;
+2. authenticates the candidate checkpoint against the pinned checkpoint key;
+3. authenticates the current receipt against the pinned witness and requires
+   the request's entire expected `(revision, receiptId, checkpointId)` tuple to
+   match it; and
+4. reuses the receipt/checkpoint primitives to require the exact next index and
+   matching previous checkpoint ID, anchor sequence and head digest, returning
+   the exact next receipt message for witness signing.
+
+The service must call this validator against the current head read inside the
+same serializable transaction or equivalent linearizable CAS. It must atomically
+install only the returned transition before releasing its signed receipt. The
+validator prevents skipped/forked transitions and identity confusion; as a
+library function, it cannot by itself make a datastore atomic, durable or
+independently operated.
+
+If `PUT` has a transport ambiguity, or returns `409`/`412`, the client performs
+exactly one `GET`. It accepts reconciliation only when the returned signature,
+all pinned identities, exact predecessor transition and candidate checkpoint
+match. Otherwise it stops. It does not loop, resend the `PUT`, adopt a competing
+head or construct a replacement checkpoint. Other non-success responses and
+malformed or mismatched receipts fail immediately.
+
+The optional bearer-token file must be current-user-owned, mode `0600`, have one
+link, and contain exactly one printable ASCII token with no newline. Do not put
+the token in a command argument, repository, checkpoint, receipt or log. The CLI
+uses sanitized failure output and never prints the token.
+
+Verify a retained receipt and its exact transition without contacting the
+service:
+
+```bash
+npm run market:quality-v2:replay:anchor:checkpoint:head:verify -- \
+  --receipt ./replay-head-receipt-000000000002.json \
+  --checkpoint ./published-checkpoint-000000000002.json \
+  --previous-receipt ./replay-head-receipt-000000000001.json \
+  --expected-receipt-id 0x<receipt-id-retained-out-of-band> \
+  --store-id 0x<64-lowercase-hex> \
+  --environment-id 0x<64-lowercase-hex> \
+  --namespace-id 0x<derived-64-lowercase-hex> \
+  --ledger-id 0x<64-lowercase-hex> \
+  --deployment-id 0x<64-lowercase-hex> \
+  --expected-checkpoint-key-id replay-checkpoint-v1 \
+  --expected-checkpoint-signer-address 0x<checksummed-dedicated-address> \
+  --expected-witness-key-id replay-head-witness-v1 \
+  --expected-witness-address 0x<checksummed-separate-address>
+```
+
+Use `--previous-receipt none` only when verifying the first externally witnessed
+receipt. Revision 1 may bootstrap from any otherwise valid signed checkpoint. It
+proves that the witness declared that checkpoint as the starting head; it does
+not retroactively prove that the checkpoint's earlier local history was
+externally retained. Every later receipt must be the exact next revision and
+must extend the checkpoint ID in the previous receipt.
+
+The verifier's success scope is intentionally
+`historical-offline-receipt-transition`. It authenticates the configured
+checkpoint signer and witness, exact receipt ID, identities, checkpoint binding
+and one predecessor transition. It neither queries nor proves the service's
+current head. `committedAt` is a witness assertion, not trusted time.
+
+The publication output is installed atomically as a current-user-owned `0444`
+regular file, and an identical existing file is idempotent. This is local
+read-only evidence only. File mode `0444` is **not WORM storage**: the host owner
+or administrator can still remove or replace it.
+
+This repository currently provides the receipt format, cryptographic checks,
+provider-neutral HTTPS CAS client and offline historical verifier. It does
+**not** deploy a separately operated external service or storage system. Until
+such a service is independently deployed and its behavior audited, these files
+do not prove external independence, monotonic enforcement, durable/WORM
+retention, current/latest state, multi-witness quorum or trusted time. They also
+do not prove that the original exchange observations or retained database rows
+were true, and they do not activate any replay or production Oracle policy.
+
 CLI artifacts are marked `postgres-repeatable-read-read-only-snapshot`. The
 captured first endpoint is checked even for a truncated prefix; a complete scan
 also checks its captured count and final endpoint. A truncated prefix still does
