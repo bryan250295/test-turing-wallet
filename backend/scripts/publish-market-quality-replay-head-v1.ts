@@ -144,7 +144,11 @@ export interface MarketQualityReplayHeadPublicationResultV1 {
 	externalPersistenceProof: false;
 	localOutputProtection: 'read-only-permissions-not-write-once-storage';
 	outputPublished: boolean;
-	responseMode: 'direct' | 'reconciled-after-conflict' | 'reconciled-after-transport-failure';
+	responseMode:
+		| 'direct'
+		| 'reconciled-after-conflict'
+		| 'reconciled-after-server-error'
+		| 'reconciled-after-transport-failure';
 	checkpointId: Hex;
 	receiptId: Hex;
 	revision: string;
@@ -404,8 +408,7 @@ export function validateMarketQualityReplayHeadEndpoint(value: string, allowHttp
 	}
 	if (endpoint.protocol === 'https:') return endpoint;
 	const loopback = endpoint.hostname === '127.0.0.1'
-		|| endpoint.hostname === '[::1]'
-		|| endpoint.hostname === 'localhost';
+		|| endpoint.hostname === '[::1]';
 	if (endpoint.protocol !== 'http:' || !allowHttpLoopback || !loopback) {
 		throw new Error('--endpoint must use HTTPS (HTTP requires --allow-http-loopback and a loopback host).');
 	}
@@ -662,7 +665,8 @@ async function readStableFile(path: string, maximumBytes: number, label: string,
 	return bytes;
 }
 
-async function loadAuthToken(path: string | null) {
+/** Load one optional private bearer token using the same rules as the replay-head client. */
+export async function loadMarketQualityReplayHeadAuthToken(path: string | null) {
 	if (path === null) return null;
 	const bytes = await readStableFile(resolve(path), MAX_AUTH_TOKEN_BYTES, 'Replay head auth token', true);
 	const token = exactUtf8(bytes, 'Replay head auth token');
@@ -889,7 +893,7 @@ function verificationExpectations(
 	};
 }
 
-/** Publish exactly once, reconciling a transport ambiguity or CAS conflict exactly once. */
+/** Publish exactly once, reconciling a transport/CAS/server commit ambiguity exactly once. */
 export async function executeMarketQualityReplayHeadPublication(
 	options: PublishMarketQualityReplayHeadCliOptions,
 	execution: MarketQualityReplayHeadPublicationExecutionOptions = {},
@@ -978,7 +982,7 @@ export async function executeMarketQualityReplayHeadPublication(
 		);
 	}
 	const request = buildRequest(options, checkpoint, previousReceipt);
-	const token = await loadAuthToken(options.authTokenPath);
+	const token = await loadMarketQualityReplayHeadAuthToken(options.authTokenPath);
 	const fetcher = execution.fetch ?? fetch;
 	const timeoutSignal = execution.timeoutSignal ?? AbortSignal.timeout;
 	const timeoutMs = execution.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
@@ -998,6 +1002,12 @@ export async function executeMarketQualityReplayHeadPublication(
 	if (response !== null) {
 		if (response.status === 409 || response.status === 412) {
 			responseMode = 'reconciled-after-conflict';
+			receipt = await reconcileReceipt(endpoint, request, token, fetcher, timeoutSignal(timeoutMs));
+		} else if (response.status >= 500 && response.status <= 599) {
+			// A server can commit its atomic head before a later durability/response
+			// step reports failure. Resolve that ambiguity with one read-only GET;
+			// never repeat or rebase the state-changing PUT.
+			responseMode = 'reconciled-after-server-error';
 			receipt = await reconcileReceipt(endpoint, request, token, fetcher, timeoutSignal(timeoutMs));
 		} else {
 			if (!response.ok) throw new Error('Replay head service rejected the compare-and-set request.');

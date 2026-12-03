@@ -295,6 +295,7 @@ test('CLI parsing pins every identity and endpoint policy rejects unsafe URLs', 
 
 	assert.throws(() => validateMarketQualityReplayHeadEndpoint('http://example.test/head', true));
 	assert.throws(() => validateMarketQualityReplayHeadEndpoint('http://127.0.0.1/head', false));
+	assert.throws(() => validateMarketQualityReplayHeadEndpoint('http://localhost/head', true));
 	assert.equal(
 		validateMarketQualityReplayHeadEndpoint('http://127.0.0.1:8080/head', true).href,
 		'http://127.0.0.1:8080/head',
@@ -551,10 +552,12 @@ test('successor publication authenticates its pinned predecessor and sends exact
 	});
 });
 
-test('409/412 and one transport failure each perform exactly one GET reconciliation', async (context) => {
+test('CAS conflicts, server failures and one transport failure each perform exactly one GET reconciliation', async (context) => {
 	for (const [name, first] of [
 		['409 conflict', new Response(null, { status: 409 })],
 		['412 precondition', new Response(null, { status: 412 })],
+		['500 possible post-commit failure', new Response(null, { status: 500 })],
+		['503 possible post-commit failure', new Response(null, { status: 503 })],
 		['transport timeout', new Error('timed out')],
 		['response body reset', new Response(new ReadableStream({
 			pull(controller) { controller.error(new Error('connection reset')); },

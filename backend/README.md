@@ -495,10 +495,11 @@ npm run market:quality-v2:replay:anchor:checkpoint:head:publish -- \
   --auth-token-file /secure/path/replay-head.token
 ```
 
-HTTPS is mandatory. `--allow-http-loopback` permits literal `localhost`,
-`127.0.0.1` or `[::1]` HTTP only for local protocol tests; it must not be used
-for an external deployment. Endpoint credentials, query strings, fragments and
-redirects are rejected.
+HTTPS is mandatory. `--allow-http-loopback` permits only literal `127.0.0.1`
+or `[::1]` HTTP for local protocol tests; hostnames such as `localhost` are
+intentionally rejected so a bearer token cannot follow name resolution outside
+the loopback boundary. It must not be used for an external deployment. Endpoint
+credentials, query strings, fragments and redirects are rejected.
 
 Both methods carry the same fixed, explicit routing key. The client sends
 `X-Replay-Head-Store-Id`, `X-Replay-Head-Environment-Id`,
@@ -557,11 +558,12 @@ validator prevents skipped/forked transitions and identity confusion; as a
 library function, it cannot by itself make a datastore atomic, durable or
 independently operated.
 
-If `PUT` has a transport ambiguity, or returns `409`/`412`, the client performs
-exactly one `GET`. It accepts reconciliation only when the returned signature,
-all pinned identities, exact predecessor transition and candidate checkpoint
-match. Otherwise it stops. It does not loop, resend the `PUT`, adopt a competing
-head or construct a replacement checkpoint. Other non-success responses and
+If `PUT` has a transport ambiguity, returns `409`/`412`, or returns a `5xx` that
+could follow an ambiguous server-side commit, the client performs exactly one
+`GET`. It accepts reconciliation only when the returned signature, all pinned
+identities, exact predecessor transition and candidate checkpoint match.
+Otherwise it stops. It does not loop, resend the `PUT`, adopt a competing head
+or construct a replacement checkpoint. Other non-success responses and
 malformed or mismatched receipts fail immediately.
 
 The optional bearer-token file must be current-user-owned, mode `0600`, have one
@@ -607,14 +609,74 @@ regular file, and an identical existing file is idempotent. This is local
 read-only evidence only. File mode `0444` is **not WORM storage**: the host owner
 or administrator can still remove or replace it.
 
-This repository currently provides the receipt format, cryptographic checks,
-provider-neutral HTTPS CAS client and offline historical verifier. It does
-**not** deploy a separately operated external service or storage system. Until
-such a service is independently deployed and its behavior audited, these files
-do not prove external independence, monotonic enforcement, durable/WORM
-retention, current/latest state, multi-witness quorum or trusted time. They also
-do not prove that the original exchange observations or retained database rows
-were true, and they do not activate any replay or production Oracle policy.
+This repository now also provides a **local loopback reference service** for the
+same contract. It is deliberately a deployable learning implementation, not a
+claim that an independent external fault domain already exists. The service:
+
+- keys every head, lock and idempotency record by the complete five-field scope;
+- serializes CAS operations per scope inside one process, so two distinct
+  competing candidates sharing that process produce one winner and one rejected
+  expectation; identical requests converge idempotently;
+- stores a self-contained atomic current-head document plus append-only canonical
+  request/receipt pairs, fsyncs files and directories, repairs an interrupted
+  post-commit retention write on restart, and validates the complete retained
+  predecessor chain before serving a recovered head;
+- recovers the specific two-link staging state left by a crash during immutable
+  install, rejects unexplained aliases, and fail-stops a scope when `rename`
+  succeeds but directory durability is uncertain until authenticated restart;
+- durably removes sibling staging files when an early temporary write, file
+  sync or rename fails, and fails closed if that cleanup itself cannot be made
+  durable;
+- rejects unsafe scope/state files, noncanonical requests, ambiguous headers,
+  compressed/oversized bodies, mismatched preconditions and idempotency reuse;
+- exposes exact-path `GET` / `PUT` on `/v1/replay-head`, with no-cache receipt
+  responses, quoted receipt-ID ETags and optional timing-safe bearer-digest
+  comparison. Rejected bounded bodies are drained for safe keep-alive reuse;
+  unbounded, ambiguous and oversized unread bodies close the connection after
+  the response;
+- listens only on literal `127.0.0.1` or `::1`. Hostnames and non-loopback HTTP
+  listeners are intentionally outside this reference server. The loopback CLI
+  also sets 5-second header, 10-second request and 5-second keep-alive timeouts.
+
+Prepare a current-user-owned `0700` state directory and separate witness key and
+bearer-token files with mode `0600`, then start one process. The two secrets must
+not be the same path or hard-linked inode:
+
+```bash
+npm run market:quality-v2:replay:anchor:checkpoint:head:serve -- \
+  --host 127.0.0.1 \
+  --port 3102 \
+  --state-dir /secure/replay-head-state \
+  --witness-private-key /secure/replay-head-witness.key \
+  --auth-token-file /secure/replay-head.token \
+  --store-id 0x<64-lowercase-hex> \
+  --environment-id 0x<64-lowercase-hex> \
+  --namespace-id 0x<derived-64-lowercase-hex> \
+  --ledger-id 0x<64-lowercase-hex> \
+  --deployment-id 0x<64-lowercase-hex> \
+  --expected-checkpoint-key-id replay-checkpoint-v1 \
+  --expected-checkpoint-signer-address 0x<checksummed-dedicated-address> \
+  --witness-key-id replay-head-witness-v1 \
+  --expected-witness-address 0x<checksummed-separate-address>
+```
+
+For an isolated local protocol test only, replace `--auth-token-file` with the
+explicit `--allow-unauthenticated-loopback` flag. The existing publisher can use
+`http://127.0.0.1:3102/v1/replay-head` together with `--allow-http-loopback`.
+
+This file-backed implementation is linearizable only among calls sharing one
+service instance. It does not add a cross-process lock, TLS termination,
+replication, independently operated custody or WORM media. Therefore it is a
+reference implementation and integration target, not proof of external
+independence, immutable retention, trusted time, multi-witness quorum or the
+truth of the original exchange/database observations. A production deployment
+must move the same validated transaction into an independently operated
+serializable datastore or equivalent monotonic service, add authenticated TLS
+and audit its recovery/retention controls. The reference file service also caps
+one authenticated recovery chain at 100,000 committed heads and refuses the
+next successor; a long-lived deployment needs an audited rollover/archive
+design rather than raising that bound casually. No service command activates
+replay or changes the production Oracle consumer policy.
 
 CLI artifacts are marked `postgres-repeatable-read-read-only-snapshot`. The
 captured first endpoint is checked even for a truncated prefix; a complete scan
