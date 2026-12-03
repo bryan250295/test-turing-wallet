@@ -250,7 +250,7 @@ export async function readMarketQualityReplayAnchorLedger(
 	ledgerDirectory: string,
 ): Promise<MarketQualityReplayAnchorLedgerState> {
 	const directory = resolve(ledgerDirectory);
-	await assertPrivateLedgerDirectory(directory);
+	const directoryBefore = await assertPrivateLedgerDirectory(directory);
 	const names = await strictRecordNames(directory);
 	const records: MarketQualityReplayAnchorRecord[] = [];
 	let previousRecordDigest: string | null = null;
@@ -277,7 +277,10 @@ export async function readMarketQualityReplayAnchorLedger(
 	}
 
 	const namesAfter = await strictRecordNames(directory);
-	if (!sameNames(names, namesAfter)) throw new MarketQualityReplayAnchorLedgerChangedError();
+	const directoryAfter = await assertPrivateLedgerDirectory(directory);
+	if (!sameNames(names, namesAfter) || !sameRecordMetadata(directoryBefore, directoryAfter)) {
+		throw new MarketQualityReplayAnchorLedgerChangedError();
+	}
 	return { records, head: records.at(-1) ?? null };
 }
 

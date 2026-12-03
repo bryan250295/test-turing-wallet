@@ -340,12 +340,75 @@ contiguous tail deletion or complete ledger replacement is also not detectable.
 Consequently this is application-level same-host integrity evidence, not a
 signature, WORM archive, transparency log or external commitment.
 
-There is no automatic repair, chain reconstruction, signer invocation or policy
-activation. Corruption or an unexpected entry must be investigated rather than
-silently rewritten. The next trust-boundary step is to preserve each accepted
-head with an independent external service or WORM store, or to define a new
-domain-separated signing policy and key set; existing Oracle or Bridge signer
-keys must not be reused for that purpose.
+There is no automatic repair or chain reconstruction. Corruption or an
+unexpected entry must be investigated rather than silently rewritten.
+
+An accepted local head can additionally be authenticated by the dedicated
+`market-quality-replay-anchor-checkpoint-v1` EIP-712 domain. Provision a new
+secp256k1 key and stable key ID specifically for this checkpoint role. **Never
+reuse** a Market Oracle report key, Bridge admin key, minter key, wallet key or
+their state directories. The private-key file and checkpoint state directory
+must be current-user-owned private filesystem objects; the command verifies the
+configured address before signing:
+
+```bash
+npm run market:quality-v2:replay:anchor:checkpoint -- \
+  --ledger ./market-quality-replay-anchor \
+  --state ./market-quality-replay-checkpoint-state \
+  --output ./published-checkpoint-000000000001.json \
+  --private-key /secure/path/replay-checkpoint-v1.key \
+  --ledger-id 0x<64-lowercase-hex> \
+  --deployment-id 0x<64-lowercase-hex> \
+  --key-id replay-checkpoint-v1 \
+  --expected-signer-address 0x<checksummed-dedicated-address> \
+  --expected-state-head none
+
+npm run market:quality-v2:replay:anchor:checkpoint:verify -- \
+  --checkpoint ./published-checkpoint-000000000001.json \
+  --ledger ./market-quality-replay-anchor \
+  --ledger-id 0x<64-lowercase-hex> \
+  --deployment-id 0x<64-lowercase-hex> \
+  --expected-key-id replay-checkpoint-v1 \
+  --expected-signer-address 0x<checksummed-dedicated-address> \
+  --expected-checkpoint-id 0x<checkpoint-id-retained-out-of-band> \
+  --require-current-head
+```
+
+`--expected-state-head` is mandatory. Use the literal `none` only for an
+intentional first checkpoint. Every later execution must supply the exact
+previous checkpoint ID obtained from an independently retained head; a missing,
+empty, rolled-back or different state then fails before signing. The CLI value
+alone is not an external head store: production use needs an independent
+monotonic CAS/log service to supply and advance that pin. Export files are
+immutable. Use a unique output path for each successor; if publication fails
+after the private state commit, retry with that committed checkpoint ID as the
+expected state head and a new safe output path.
+
+Each checkpoint binds the ledger and deployment IDs, dedicated signer set,
+checkpoint index, anchor sequence and head digest, plus the immediately previous
+checkpoint ID, sequence and head digest. The private checkpoint state verifies
+its complete retained chain before extending it and rejects gaps, unexpected
+entries, aliases and changed files. When its required expected-head value comes
+from an independent monotonic store, it also rejects a rolled-back or forked
+local state relative to that pin. A standalone published
+checkpoint can authenticate the configured signer and prove inclusion of its
+signed prefix in a supplied local anchor ledger. If the local ledger has grown,
+verification reports the unsigned tail; `--require-current-head` rejects it, and
+`--minimum-sequence` lets a caller pin a locally required floor. Verification
+also requires the exact independently expected checkpoint ID. Historical-prefix
+inspection must be explicitly selected with `--allow-historical`; it is reported
+as historical scope rather than current-head verification.
+
+This remains a **single-signer learning checkpoint**. A signature does not prove
+the exchange observations or database rows were true, and `signedAt` is a signer
+assertion rather than trusted time. Standalone verification does not prove that
+the supplied file is the latest external checkpoint. If the key, checkpoint
+state, ledger and verifier remain under one host/operator, a complete rollback
+of all of them is still possible. Meaningful rollback resistance therefore
+requires independently operated monotonic head retention or a WORM/transparency
+store; stronger availability and compromise resistance additionally require a
+separately defined quorum policy. No checkpoint command activates the replay
+policy or changes production consumers.
 
 CLI artifacts are marked `postgres-repeatable-read-read-only-snapshot`. The
 captured first endpoint is checked even for a truncated prefix; a complete scan
