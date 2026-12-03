@@ -294,6 +294,59 @@ the verifier also cannot independently recompute its canonical input fingerprint
 it can only verify that the artifact and manifest bind the same recorded value.
 The manifest is not a signature, timestamp or external commitment.
 
+After the exact artifact / manifest pair passes that offline verification, it
+can optionally be recorded in a private, append-only local hash chain:
+
+```bash
+npm run market:quality-v2:replay:anchor -- \
+  --input ./market-quality-replay.json \
+  --ledger ./market-quality-replay-anchor
+
+npm run market:quality-v2:replay:anchor:verify -- \
+  --input ./market-quality-replay.json \
+  --ledger ./market-quality-replay-anchor
+
+# When the detached manifest has been renamed, supply it explicitly to either command:
+npm run market:quality-v2:replay:anchor:verify -- \
+  --input ./renamed-replay.json \
+  --manifest ./renamed-replay.manifest.json \
+  --ledger ./market-quality-replay-anchor
+```
+
+The anchor command first performs the same bounded artifact / manifest
+verification described above; an invalid, mismatched, changed or oversized pair
+is never appended. The ledger must be a real current-user-owned directory with
+mode `0700`. Its canonical sequence records are current-user-owned regular files
+with mode `0600` and no additional hard-link aliases. Every read strictly verifies all retained records, their
+contiguous sequence numbers, previous-record digest links and record digests.
+Symbolic links, unexpected entries, gaps, reordering, tampering and configured
+record-count or byte limits fail closed. The implementation bounds stable-scan
+and concurrent-writer retries, and publishes each record through a private
+durable temporary file plus atomic hard-link compare-and-set and directory
+synchronization. Concurrent writers therefore compete for one sequence number;
+anchoring the exact same verified pair again is idempotent rather than a second
+append. The verifier proves inclusion of that exact pair only in the currently
+retained chain.
+
+Anchor records contain artifact and manifest digests, byte lengths, selected
+public replay identity / boundary fields, the preceding record digest and a
+local recorded-at value. They do not contain raw snapshots, input or ledger
+paths, database configuration, secrets, private keys or signer material. The
+ledger is deliberately unsigned and remains in the same host and operator trust
+domain as the replay files. It can expose edits, gaps or reordering inside the
+retained chain, but it does **not** prove authorship, source provenance, database
+truth or trusted creation time. Without an independently retained head, a
+contiguous tail deletion or complete ledger replacement is also not detectable.
+Consequently this is application-level same-host integrity evidence, not a
+signature, WORM archive, transparency log or external commitment.
+
+There is no automatic repair, chain reconstruction, signer invocation or policy
+activation. Corruption or an unexpected entry must be investigated rather than
+silently rewritten. The next trust-boundary step is to preserve each accepted
+head with an independent external service or WORM store, or to define a new
+domain-separated signing policy and key set; existing Oracle or Bridge signer
+keys must not be reused for that purpose.
+
 CLI artifacts are marked `postgres-repeatable-read-read-only-snapshot`. The
 captured first endpoint is checked even for a truncated prefix; a complete scan
 also checks its captured count and final endpoint. A truncated prefix still does

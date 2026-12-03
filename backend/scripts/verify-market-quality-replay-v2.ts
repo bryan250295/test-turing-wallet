@@ -1,6 +1,7 @@
 import { constants, type BigIntStats } from 'node:fs';
 import { lstat, open } from 'node:fs/promises';
 import {
+	type MarketQualityReplayArtifactManifest,
 	verifyMarketQualityReplayArtifact,
 } from '../src/market/market-quality-replay-artifact';
 
@@ -26,6 +27,12 @@ export interface MarketQualityReplayVerificationSummary {
 	};
 	inputFingerprint: string;
 	throughRoundId: string | null;
+}
+
+export interface VerifiedMarketQualityReplayBundle {
+	artifactBytes: Buffer;
+	manifestBytes: Buffer;
+	manifest: MarketQualityReplayArtifactManifest;
 }
 
 function optionValue(argument: string, name: '--input' | '--manifest') {
@@ -114,6 +121,18 @@ export interface StableRegularFileReadOptions {
 	forceNoFollowUnavailable?: boolean;
 }
 
+export class StableRegularFileChangedError extends Error {
+	constructor(label: string) {
+		super(`${label} changed while it was being read.`);
+		this.name = 'StableRegularFileChangedError';
+	}
+}
+
+function hasCode(error: unknown, ...codes: string[]): error is NodeJS.ErrnoException {
+	return error instanceof Error && 'code' in error
+		&& typeof error.code === 'string' && codes.includes(error.code);
+}
+
 /**
  * Read one stable regular file through a read-only descriptor. O_NOFOLLOW is
  * used when Node exposes it; the lstat fallback rejects an already-present
@@ -130,19 +149,22 @@ export async function readBoundedStableRegularFile(
 	}
 	const platformNoFollow = typeof constants.O_NOFOLLOW === 'number' ? constants.O_NOFOLLOW : 0;
 	const noFollow = options.forceNoFollowUnavailable === true ? 0 : platformNoFollow;
-	let preOpen: BigIntStats | null = null;
-	if (noFollow === 0) {
-		preOpen = await lstat(path, { bigint: true });
-		if (preOpen.isSymbolicLink()) throw new Error(`${label} must not be a symbolic link.`);
-		if (!preOpen.isFile()) throw new Error(`${label} must be a regular file.`);
-	}
+	const preOpen = await lstat(path, { bigint: true });
+	if (preOpen.isSymbolicLink()) throw new Error(`${label} must not be a symbolic link.`);
+	if (!preOpen.isFile()) throw new Error(`${label} must be a regular file.`);
 
-	const handle = await open(path, constants.O_RDONLY | noFollow);
+	let handle;
+	try {
+		handle = await open(path, constants.O_RDONLY | noFollow);
+	} catch (error) {
+		if (hasCode(error, 'ENOENT', 'ELOOP')) throw new StableRegularFileChangedError(label);
+		throw error;
+	}
 	try {
 		const before = await handle.stat({ bigint: true });
 		if (!before.isFile()) throw new Error(`${label} must be a regular file.`);
-		if (preOpen !== null && !hasSameFileIdentityAndType(preOpen, before)) {
-			throw new Error(`${label} changed between path inspection and open.`);
+		if (!hasSameFileIdentityAndType(preOpen, before) || changedDuringRead(preOpen, before)) {
+			throw new StableRegularFileChangedError(label);
 		}
 		if (before.size > BigInt(maximumBytes)) {
 			throw new Error(`${label} exceeds its maximum allowed size.`);
@@ -152,7 +174,7 @@ export async function readBoundedStableRegularFile(
 		let offset = 0;
 		while (offset < contents.length) {
 			const { bytesRead } = await handle.read(contents, offset, contents.length - offset, offset);
-			if (bytesRead === 0) throw new Error(`${label} changed while it was being read.`);
+			if (bytesRead === 0) throw new StableRegularFileChangedError(label);
 			offset += bytesRead;
 		}
 
@@ -160,7 +182,18 @@ export async function readBoundedStableRegularFile(
 		const { bytesRead: overflowBytes } = await handle.read(overflow, 0, 1, contents.length);
 		const after = await handle.stat({ bigint: true });
 		if (overflowBytes !== 0 || changedDuringRead(before, after)) {
-			throw new Error(`${label} changed while it was being read.`);
+			throw new StableRegularFileChangedError(label);
+		}
+
+		let postRead: BigIntStats;
+		try {
+			postRead = await lstat(path, { bigint: true });
+		} catch (error) {
+			if (hasCode(error, 'ENOENT', 'ELOOP')) throw new StableRegularFileChangedError(label);
+			throw error;
+		}
+		if (!hasSameFileIdentityAndType(after, postRead) || changedDuringRead(after, postRead)) {
+			throw new StableRegularFileChangedError(label);
 		}
 		return contents;
 	} finally {
@@ -168,10 +201,10 @@ export async function readBoundedStableRegularFile(
 	}
 }
 
-/** Verify an artifact and detached manifest without network, database, signer or filesystem writes. */
-export async function executeMarketQualityReplayVerification(
+/** Read and verify one stable artifact / manifest pair without network, database, signer or writes. */
+export async function readAndVerifyMarketQualityReplayBundle(
 	options: VerifyMarketQualityReplayCliOptions,
-): Promise<MarketQualityReplayVerificationSummary> {
+): Promise<VerifiedMarketQualityReplayBundle> {
 	const artifactBytes = await readBoundedStableRegularFile(
 		options.inputPath,
 		MAX_MARKET_QUALITY_REPLAY_ARTIFACT_BYTES,
@@ -183,6 +216,14 @@ export async function executeMarketQualityReplayVerification(
 		'Replay manifest',
 	);
 	const manifest = verifyMarketQualityReplayArtifact(manifestBytes, artifactBytes);
+	return { artifactBytes, manifestBytes, manifest };
+}
+
+/** Verify an artifact and detached manifest without network, database, signer or filesystem writes. */
+export async function executeMarketQualityReplayVerification(
+	options: VerifyMarketQualityReplayCliOptions,
+): Promise<MarketQualityReplayVerificationSummary> {
+	const { manifest } = await readAndVerifyMarketQualityReplayBundle(options);
 	return {
 		schemaVersion: MARKET_QUALITY_REPLAY_VERIFICATION_RESULT_SCHEMA_VERSION,
 		verified: true,
