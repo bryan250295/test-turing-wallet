@@ -9,29 +9,46 @@ import {
 	unlink,
 } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { getAddress, isAddress, isAddressEqual, zeroAddress } from 'viem';
-import type { PrivateKeyAccount } from 'viem/accounts';
 import {
 	buildMarketQualityReplayHeadScopeHeadersV1,
 	parseMarketQualityReplayHeadCasRequestV1,
-	parseMarketQualityReplayHeadScopeHeadersV1,
-	serializeMarketQualityReplayHeadCasRequestV1,
 	validateMarketQualityReplayHeadCasRequestForServiceV1,
 	type MarketQualityReplayHeadScopeHeaderSourceV1,
 	type MarketQualityReplayHeadScopeV1,
 } from '../../scripts/publish-market-quality-replay-head-v1';
 import { readBoundedStableRegularFile } from '../../scripts/verify-market-quality-replay-v2';
-import type { MarketQualityReplayCheckpointV1Signer } from './market-quality-replay-checkpoint-v1';
 import {
-	deriveMarketQualityReplayHeadNamespaceIdV1,
+	MARKET_QUALITY_REPLAY_HEAD_MAX_CHAIN_ENTRIES_V1,
+	canonicalizeMarketQualityReplayHeadScopeConfigurationV1,
+	canonicalizeMarketQualityReplayHeadScopeV1,
+	executeMarketQualityReplayHeadCasV1,
+	marketQualityReplayHeadScopesEqualV1,
+	parseMarketQualityReplayHeadCasInvocationV1,
+	type CanonicalMarketQualityReplayHeadScopeConfigurationV1,
+	type MarketQualityReplayHeadStoredEntryV1,
+} from './market-quality-replay-head-engine-v1';
+import {
 	parseMarketQualityReplayHeadReceiptV1,
 	serializeMarketQualityReplayHeadReceiptV1,
-	signMarketQualityReplayHeadReceiptV1,
 	verifyMarketQualityReplayHeadReceiptAuthenticityV1,
 	verifyMarketQualityReplayHeadReceiptV1,
 	type MarketQualityReplayHeadReceiptV1Envelope,
-	type MarketQualityReplayHeadReceiptV1Witness,
 } from './market-quality-replay-head-receipt-v1';
+import {
+	MarketQualityReplayHeadServiceV1Error,
+	type MarketQualityReplayHeadServiceV1,
+	type MarketQualityReplayHeadServiceV1CasResult,
+	type MarketQualityReplayHeadServiceV1ErrorCode,
+	type MarketQualityReplayHeadServiceV1ScopeConfiguration,
+} from './market-quality-replay-head-service-contract-v1';
+
+export {
+	MarketQualityReplayHeadServiceV1Error as MarketQualityReplayHeadFileServiceV1Error,
+} from './market-quality-replay-head-service-contract-v1';
+export type MarketQualityReplayHeadFileServiceV1ErrorCode =
+	MarketQualityReplayHeadServiceV1ErrorCode;
+export type MarketQualityReplayHeadFileServiceV1ScopeConfiguration =
+	MarketQualityReplayHeadServiceV1ScopeConfiguration;
 
 export const MARKET_QUALITY_REPLAY_HEAD_FILE_SERVICE_V1_SCHEMA_VERSION =
 	'market-quality-replay-head-file-service-v1' as const;
@@ -39,70 +56,30 @@ export const MARKET_QUALITY_REPLAY_HEAD_FILE_SERVICE_V1_SCHEMA_VERSION =
 const HEAD_DOCUMENT_SCHEMA_VERSION = 'market-quality-replay-head-file-service-head-v1' as const;
 const SCOPE_DOCUMENT_SCHEMA_VERSION = 'market-quality-replay-head-file-service-scope-v1' as const;
 const MAX_HEAD_DOCUMENT_BYTES = 256 * 1024;
-const MAX_RECOVERY_CHAIN_ENTRIES = 100_000;
-const UINT64_MAX = (1n << 64n) - 1n;
 const PENDING_IMMUTABLE_FILE_PATTERN = /^\.pending-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 type JsonObject = Record<string, unknown>;
 
-export type MarketQualityReplayHeadFileServiceV1ErrorCode =
-	| 'unknown-scope'
-	| 'idempotency-conflict'
-	| 'invalid-request'
-	| 'cas-rejected'
-	| 'storage-corruption';
-
-export class MarketQualityReplayHeadFileServiceV1Error extends Error {
-	readonly code: MarketQualityReplayHeadFileServiceV1ErrorCode;
-
-	constructor(code: MarketQualityReplayHeadFileServiceV1ErrorCode, message: string, options?: ErrorOptions) {
-		super(message, options);
-		this.name = 'MarketQualityReplayHeadFileServiceV1Error';
-		this.code = code;
-	}
-}
-
-export interface MarketQualityReplayHeadFileServiceV1ScopeConfiguration
-	extends MarketQualityReplayHeadScopeV1 {
-	checkpointSigner: MarketQualityReplayCheckpointV1Signer;
-	witnessKeyId: string;
-	witnessAccount: PrivateKeyAccount;
-}
-
 export interface MarketQualityReplayHeadFileServiceV1Options {
 	rootDirectory: string;
-	scopes: readonly MarketQualityReplayHeadFileServiceV1ScopeConfiguration[];
+	scopes: readonly MarketQualityReplayHeadServiceV1ScopeConfiguration[];
 	/** Unix seconds. Production callers should use a trusted service clock where required. */
 	clock?: () => bigint;
 }
 
-export interface MarketQualityReplayHeadFileServiceV1CasResult {
+export interface MarketQualityReplayHeadFileServiceV1CasResult
+	extends MarketQualityReplayHeadServiceV1CasResult {
 	schemaVersion: typeof MARKET_QUALITY_REPLAY_HEAD_FILE_SERVICE_V1_SCHEMA_VERSION;
-	idempotent: boolean;
-	receipt: MarketQualityReplayHeadReceiptV1Envelope;
-}
-
-interface CanonicalScopeConfiguration {
-	scope: MarketQualityReplayHeadScopeV1;
-	checkpointSigner: MarketQualityReplayCheckpointV1Signer;
-	witness: MarketQualityReplayHeadReceiptV1Witness;
-	witnessAccount: PrivateKeyAccount;
-}
-
-interface StoredHead {
-	canonicalRequest: string;
-	receiptText: string;
-	receipt: MarketQualityReplayHeadReceiptV1Envelope;
 }
 
 interface ScopeState {
-	configuration: CanonicalScopeConfiguration;
+	configuration: CanonicalMarketQualityReplayHeadScopeConfigurationV1;
 	key: string;
 	requestsDirectory: string;
 	receiptsDirectory: string;
 	headPath: string;
-	head: StoredHead | null;
-	failStopError: MarketQualityReplayHeadFileServiceV1Error | null;
+	head: MarketQualityReplayHeadStoredEntryV1 | null;
+	failStopError: MarketQualityReplayHeadServiceV1Error | null;
 }
 
 interface HeadDocument {
@@ -128,7 +105,7 @@ function exactKeys(value: JsonObject, expected: readonly string[], label: string
 }
 
 function storageCorruption(message: string, cause?: unknown) {
-	return new MarketQualityReplayHeadFileServiceV1Error(
+	return new MarketQualityReplayHeadServiceV1Error(
 		'storage-corruption',
 		message,
 		cause === undefined ? undefined : { cause },
@@ -175,20 +152,6 @@ async function ensurePrivateDirectory(path: string, label: string, recursive = f
 	if (created) await directorySync(dirname(path));
 }
 
-function canonicalScope(scope: MarketQualityReplayHeadScopeV1) {
-	return parseMarketQualityReplayHeadScopeHeadersV1(
-		buildMarketQualityReplayHeadScopeHeadersV1(scope),
-	);
-}
-
-function scopeEquals(left: MarketQualityReplayHeadScopeV1, right: MarketQualityReplayHeadScopeV1) {
-	return left.storeId === right.storeId
-		&& left.environmentId === right.environmentId
-		&& left.namespaceId === right.namespaceId
-		&& left.ledgerId === right.ledgerId
-		&& left.deploymentId === right.deploymentId;
-}
-
 function scopeKey(scope: MarketQualityReplayHeadScopeV1) {
 	return createHash('sha256').update(JSON.stringify([
 		scope.storeId,
@@ -199,67 +162,7 @@ function scopeKey(scope: MarketQualityReplayHeadScopeV1) {
 	]), 'utf8').digest('hex');
 }
 
-function canonicalIdentityKeyId(value: unknown, label: string) {
-	if (typeof value !== 'string') throw new Error(`${label} must be a string.`);
-	const keyId = value.trim();
-	if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/.test(keyId)) {
-		throw new Error(`${label} is invalid.`);
-	}
-	return keyId;
-}
-
-function canonicalIdentityAddress(value: unknown, label: string) {
-	if (typeof value !== 'string'
-		|| !isAddress(value, { strict: true })
-		|| isAddressEqual(value, zeroAddress)) {
-		throw new Error(`${label} is invalid.`);
-	}
-	return getAddress(value);
-}
-
-function canonicalScopeConfiguration(
-	configuration: MarketQualityReplayHeadFileServiceV1ScopeConfiguration,
-): CanonicalScopeConfiguration {
-	const scope = canonicalScope(configuration);
-	const checkpointSigner: MarketQualityReplayCheckpointV1Signer = {
-		keyId: canonicalIdentityKeyId(
-			configuration.checkpointSigner.keyId,
-			'Replay checkpoint signer key ID',
-		),
-		address: canonicalIdentityAddress(
-			configuration.checkpointSigner.address,
-			'Replay checkpoint signer address',
-		),
-	};
-	const witness: MarketQualityReplayHeadReceiptV1Witness = {
-		keyId: canonicalIdentityKeyId(configuration.witnessKeyId, 'Replay head witness key ID'),
-		address: canonicalIdentityAddress(
-			configuration.witnessAccount.address,
-			'Replay head witness address',
-		),
-	};
-	if (checkpointSigner.keyId === witness.keyId
-		|| isAddressEqual(checkpointSigner.address, witness.address)) {
-		throw new Error('Replay checkpoint signer and head witness must be separate identities.');
-	}
-	const expectedNamespaceId = deriveMarketQualityReplayHeadNamespaceIdV1({
-		environmentId: scope.environmentId,
-		ledgerId: scope.ledgerId,
-		deploymentId: scope.deploymentId,
-		checkpointSigner,
-	});
-	if (scope.namespaceId !== expectedNamespaceId) {
-		throw new Error('Replay head service scope namespace does not match its checkpoint signer identity.');
-	}
-	return {
-		scope,
-		checkpointSigner,
-		witness,
-		witnessAccount: configuration.witnessAccount,
-	};
-}
-
-function scopeDocument(configuration: CanonicalScopeConfiguration) {
+function scopeDocument(configuration: CanonicalMarketQualityReplayHeadScopeConfigurationV1) {
 	return `${JSON.stringify({
 		schemaVersion: SCOPE_DOCUMENT_SCHEMA_VERSION,
 		scope: configuration.scope,
@@ -422,7 +325,7 @@ async function installImmutable(
 	const existing = await readImmutableFileOrNull(path, MAX_HEAD_DOCUMENT_BYTES);
 	if (existing !== null) {
 		if (existing !== content) {
-			throw new MarketQualityReplayHeadFileServiceV1Error(
+			throw new MarketQualityReplayHeadServiceV1Error(
 				'idempotency-conflict',
 				'Replay head checkpoint idempotency key is already bound to different canonical bytes.',
 			);
@@ -447,7 +350,7 @@ async function installImmutable(
 		if (errorCode(installError) !== 'EEXIST') throw installError;
 		const installed = await readImmutableFileOrNull(path, MAX_HEAD_DOCUMENT_BYTES);
 		if (installed !== content) {
-			throw new MarketQualityReplayHeadFileServiceV1Error(
+			throw new MarketQualityReplayHeadServiceV1Error(
 				'idempotency-conflict',
 				'Replay head checkpoint idempotency key is already bound to different canonical bytes.',
 			);
@@ -494,14 +397,6 @@ async function replaceHeadAtomically(
 	}
 }
 
-function canonicalCommittedAt(clock: () => bigint) {
-	const value = clock();
-	if (typeof value !== 'bigint' || value < 1n || value > UINT64_MAX) {
-		throw new Error('Replay head service clock must return a positive uint64 Unix timestamp.');
-	}
-	return value;
-}
-
 function receiptCheckpointId(receipt: MarketQualityReplayHeadReceiptV1Envelope) {
 	return receipt.message.checkpointId;
 }
@@ -514,27 +409,13 @@ function zeroBytes32(value: string) {
 	return value === `0x${'00'.repeat(32)}`;
 }
 
-function expectedTupleMatchesCurrent(
-	request: ReturnType<typeof parseMarketQualityReplayHeadCasRequestV1>,
-	current: StoredHead | null,
-) {
-	if (current === null) {
-		return request.expected.revision === '0'
-			&& zeroBytes32(request.expected.receiptId)
-			&& zeroBytes32(request.expected.checkpointId);
-	}
-	return request.expected.revision === current.receipt.message.revision
-		&& request.expected.receiptId === current.receipt.receiptId
-		&& request.expected.checkpointId === current.receipt.message.checkpointId;
-}
-
 /**
  * A local reference implementation of the external replay-head service.
  *
  * CAS operations are linearizable only among callers sharing this instance.
  * Cross-process deployments must add an OS/database lock or use one process.
  */
-export class MarketQualityReplayHeadFileServiceV1 {
+export class MarketQualityReplayHeadFileServiceV1 implements MarketQualityReplayHeadServiceV1 {
 	readonly rootDirectory: string;
 	private readonly clock: () => bigint;
 	private headDirectorySync: (path: string) => Promise<void> = directorySync;
@@ -558,7 +439,7 @@ export class MarketQualityReplayHeadFileServiceV1 {
 		const scopesDirectory = join(rootDirectory, 'scopes');
 		await ensurePrivateDirectory(scopesDirectory, 'Replay head service scopes directory');
 		for (const supplied of options.scopes) {
-			const configuration = canonicalScopeConfiguration(supplied);
+			const configuration = canonicalizeMarketQualityReplayHeadScopeConfigurationV1(supplied);
 			const key = scopeKey(configuration.scope);
 			if (service.states.has(key)) throw new Error('Replay head service scope is configured more than once.');
 			const directory = join(rootDirectory, 'scopes', key);
@@ -590,7 +471,7 @@ export class MarketQualityReplayHeadFileServiceV1 {
 
 	/** Read the authenticated current head for one exact five-field scope. */
 	async getCurrentHead(scope: MarketQualityReplayHeadScopeV1) {
-		const state = this.stateForScope(canonicalScope(scope));
+		const state = this.stateForScope(canonicalizeMarketQualityReplayHeadScopeV1(scope));
 		return this.withScopeLock(state, async () => {
 			this.assertAvailable(state);
 			return state.head === null
@@ -604,111 +485,52 @@ export class MarketQualityReplayHeadFileServiceV1 {
 		input: string | Uint8Array,
 		scopeHeaders: MarketQualityReplayHeadScopeHeaderSourceV1,
 	): Promise<MarketQualityReplayHeadFileServiceV1CasResult> {
-		const request = parseMarketQualityReplayHeadCasRequestV1(input);
-		const canonicalRequest = serializeMarketQualityReplayHeadCasRequestV1(request);
-		const requestScope = canonicalScope(request);
-		let headerScope: MarketQualityReplayHeadScopeV1;
-		try {
-			headerScope = parseMarketQualityReplayHeadScopeHeadersV1(scopeHeaders);
-		} catch (error) {
-			throw new MarketQualityReplayHeadFileServiceV1Error(
-				'invalid-request',
-				'Replay head scope headers are invalid.',
-				{ cause: error },
-			);
-		}
-		if (!scopeEquals(headerScope, requestScope)) {
-			throw new MarketQualityReplayHeadFileServiceV1Error(
-				'invalid-request',
-				'Replay head scope headers do not match the canonical request scope.',
-			);
-		}
-		const canonicalScopeHeaders = buildMarketQualityReplayHeadScopeHeadersV1(headerScope);
-		const state = this.stateForScope(requestScope);
+		const invocation = parseMarketQualityReplayHeadCasInvocationV1(input, scopeHeaders);
+		const state = this.stateForScope(invocation.scope);
 		return this.withScopeLock(state, async () => {
 			this.assertAvailable(state);
 			const current = state.head;
 			// A failed post-commit retention write must be repaired before any
 			// successor can replace the self-contained atomic head document.
 			if (current !== null) await this.retainCommittedEntry(state, current);
-			if (current !== null && receiptCheckpointId(current.receipt) === request.candidate.checkpointId) {
-				if (current.canonicalRequest !== canonicalRequest) throw this.idempotencyConflict();
-				return this.result(current.receiptText, true);
-			}
-
-			const retained = await this.readRetainedEntry(state, request.candidate.checkpointId);
-			if (retained !== null) {
-				if (retained.canonicalRequest !== canonicalRequest) throw this.idempotencyConflict();
-				return this.result(retained.receiptText, true);
-			}
-			if (!expectedTupleMatchesCurrent(request, current)) {
-				throw new MarketQualityReplayHeadFileServiceV1Error(
-					'cas-rejected',
-					'Replay head compare-and-set expectation does not match the current head.',
-				);
-			}
-			if (current !== null
-				&& BigInt(current.receipt.message.revision) >= BigInt(MAX_RECOVERY_CHAIN_ENTRIES)) {
-				throw new MarketQualityReplayHeadFileServiceV1Error(
-					'invalid-request',
-					'Replay head recovery-chain capacity is exhausted; refusing an unrecoverable successor.',
-				);
-			}
-
-			const committedAt = canonicalCommittedAt(this.clock);
-			let validated;
-			try {
-				validated = await validateMarketQualityReplayHeadCasRequestForServiceV1(
-					canonicalRequest,
-					{
-						...state.configuration.scope,
-						scopeHeaders: canonicalScopeHeaders,
-						checkpointSigner: state.configuration.checkpointSigner,
-						witness: state.configuration.witness,
-						currentReceipt: current?.receipt ?? null,
-						committedAt,
-					},
-				);
-			} catch (error) {
-				throw new MarketQualityReplayHeadFileServiceV1Error(
-					'invalid-request',
-					'Replay head compare-and-set request is invalid.',
-					{ cause: error },
-				);
-			}
-			const receipt = await signMarketQualityReplayHeadReceiptV1(validated.receiptMessage, {
-				keyId: state.configuration.witness.keyId,
-				account: state.configuration.witnessAccount,
-				checkpointSigner: state.configuration.checkpointSigner,
+			const transition = await executeMarketQualityReplayHeadCasV1({
+				invocation,
+				configuration: state.configuration,
+				current,
+				readRetainedEntry: (checkpointId) => this.readRetainedEntry(state, checkpointId),
+				clock: this.clock,
+				commit: async (committedHead) => {
+					const headDocument: HeadDocument = {
+						schemaVersion: HEAD_DOCUMENT_SCHEMA_VERSION,
+						scope: state.configuration.scope,
+						canonicalRequest: committedHead.canonicalRequest,
+						receipt: committedHead.receipt,
+					};
+					try {
+						await replaceHeadAtomically(
+							state.headPath,
+							headDocumentText(headDocument),
+							this.headDirectorySync,
+							this.temporaryFileWriter,
+						);
+					} catch (error) {
+						if (!(error instanceof HeadCommitDurabilityUncertainError)) throw error;
+						// rename() made the new head visible, but durability across a crash is
+						// uncertain. Keep the visible head in memory only for diagnosis and
+						// fail-stop every read/write until a restart authenticates disk state.
+						state.head = committedHead;
+						state.failStopError = storageCorruption(
+							'Replay head commit durability is uncertain; restart is required before serving this scope.',
+							error,
+						);
+						throw state.failStopError;
+					}
+				},
 			});
-			const receiptText = serializeMarketQualityReplayHeadReceiptV1(receipt);
-			const headDocument: HeadDocument = {
-				schemaVersion: HEAD_DOCUMENT_SCHEMA_VERSION,
-				scope: state.configuration.scope,
-				canonicalRequest,
-				receipt,
-			};
-			const committedHead = { canonicalRequest, receiptText, receipt };
-			try {
-				await replaceHeadAtomically(
-					state.headPath,
-					headDocumentText(headDocument),
-					this.headDirectorySync,
-					this.temporaryFileWriter,
-				);
-			} catch (error) {
-				if (!(error instanceof HeadCommitDurabilityUncertainError)) throw error;
-				// rename() made the new head visible, but durability across a crash is
-				// uncertain. Keep the visible head in memory only for diagnosis and
-				// fail-stop every read/write until a restart authenticates disk state.
-				state.head = committedHead;
-				state.failStopError = storageCorruption(
-					'Replay head commit durability is uncertain; restart is required before serving this scope.',
-					error,
-				);
-				throw state.failStopError;
+			if (transition.idempotent) {
+				return this.result(transition.entry.receiptText, true);
 			}
-			state.head = committedHead;
+			state.head = transition.entry;
 			// head.json is the atomic commit record. Retention is an append-only
 			// recovery index and cannot be made atomic with that rename. Once the
 			// head is committed, never report the CAS as failed merely because the
@@ -720,7 +542,7 @@ export class MarketQualityReplayHeadFileServiceV1 {
 				// Deliberately return the authenticated committed receipt. A later
 				// operation must repair successfully or fail closed before advancing.
 			}
-			return this.result(receiptText, false);
+			return this.result(transition.entry.receiptText, false);
 		});
 	}
 
@@ -738,20 +560,14 @@ export class MarketQualityReplayHeadFileServiceV1 {
 
 	private stateForScope(scope: MarketQualityReplayHeadScopeV1) {
 		const state = this.states.get(scopeKey(scope));
-		if (state === undefined || !scopeEquals(state.configuration.scope, scope)) {
-			throw new MarketQualityReplayHeadFileServiceV1Error(
+		if (state === undefined
+			|| !marketQualityReplayHeadScopesEqualV1(state.configuration.scope, scope)) {
+			throw new MarketQualityReplayHeadServiceV1Error(
 				'unknown-scope',
 				'Replay head service scope is not configured.',
 			);
 		}
 		return state;
-	}
-
-	private idempotencyConflict() {
-		return new MarketQualityReplayHeadFileServiceV1Error(
-			'idempotency-conflict',
-			'Replay head checkpoint idempotency key is already bound to different canonical request bytes.',
-		);
 	}
 
 	private requestPath(state: ScopeState, checkpointId: string) {
@@ -762,7 +578,10 @@ export class MarketQualityReplayHeadFileServiceV1 {
 		return join(state.receiptsDirectory, `${checkpointId}.json`);
 	}
 
-	private async retainCommittedEntry(state: ScopeState, head: StoredHead) {
+	private async retainCommittedEntry(
+		state: ScopeState,
+		head: MarketQualityReplayHeadStoredEntryV1,
+	) {
 		const checkpointId = receiptCheckpointId(head.receipt);
 		await installImmutable(
 			this.requestPath(state, checkpointId),
@@ -776,7 +595,10 @@ export class MarketQualityReplayHeadFileServiceV1 {
 		);
 	}
 
-	private async readRetainedEntry(state: ScopeState, checkpointId: string): Promise<StoredHead | null> {
+	private async readRetainedEntry(
+		state: ScopeState,
+		checkpointId: string,
+	): Promise<MarketQualityReplayHeadStoredEntryV1 | null> {
 		const canonicalRequest = await readImmutableFileOrNull(
 			this.requestPath(state, checkpointId),
 			MAX_HEAD_DOCUMENT_BYTES,
@@ -812,7 +634,9 @@ export class MarketQualityReplayHeadFileServiceV1 {
 		};
 	}
 
-	private async recoverHead(state: ScopeState): Promise<StoredHead | null> {
+	private async recoverHead(
+		state: ScopeState,
+	): Promise<MarketQualityReplayHeadStoredEntryV1 | null> {
 		const text = await readFileOrNull(state.headPath, MAX_HEAD_DOCUMENT_BYTES);
 		if (text === null) return null;
 		let parsed: unknown;
@@ -830,7 +654,9 @@ export class MarketQualityReplayHeadFileServiceV1 {
 		let request;
 		let receipt;
 		try {
-			documentScope = canonicalScope(object(root.scope, 'Replay head document scope') as unknown as MarketQualityReplayHeadScopeV1);
+			documentScope = canonicalizeMarketQualityReplayHeadScopeV1(
+				object(root.scope, 'Replay head document scope') as unknown as MarketQualityReplayHeadScopeV1,
+			);
 			request = parseMarketQualityReplayHeadCasRequestV1(root.canonicalRequest);
 			receipt = parseMarketQualityReplayHeadReceiptV1(
 				`${JSON.stringify(root.receipt, null, 2)}\n`,
@@ -844,13 +670,17 @@ export class MarketQualityReplayHeadFileServiceV1 {
 			canonicalRequest: root.canonicalRequest,
 			receipt,
 		});
-		if (canonicalDocument !== text || !scopeEquals(documentScope, state.configuration.scope)
-			|| !scopeEquals(canonicalScope(request), state.configuration.scope)
+		if (canonicalDocument !== text
+			|| !marketQualityReplayHeadScopesEqualV1(documentScope, state.configuration.scope)
+			|| !marketQualityReplayHeadScopesEqualV1(
+				canonicalizeMarketQualityReplayHeadScopeV1(request),
+				state.configuration.scope,
+			)
 			|| request.candidate.checkpointId !== receiptCheckpointId(receipt)) {
 			throw storageCorruption('Replay head document is not canonical or does not match its configured scope.');
 		}
 
-		const head: StoredHead = {
+		const head: MarketQualityReplayHeadStoredEntryV1 = {
 			canonicalRequest: root.canonicalRequest,
 			receiptText: serializeMarketQualityReplayHeadReceiptV1(receipt),
 			receipt,
@@ -859,7 +689,7 @@ export class MarketQualityReplayHeadFileServiceV1 {
 		const seenCheckpointIds = new Set([receiptCheckpointId(receipt)]);
 		let previousCheckpointId = receiptPreviousCheckpointId(receipt);
 		while (!zeroBytes32(previousCheckpointId)) {
-			if (reverseChain.length >= MAX_RECOVERY_CHAIN_ENTRIES
+			if (reverseChain.length >= MARKET_QUALITY_REPLAY_HEAD_MAX_CHAIN_ENTRIES_V1
 				|| seenCheckpointIds.has(previousCheckpointId)) {
 				throw storageCorruption('Replay head retained chain is cyclic or exceeds its recovery bound.');
 			}

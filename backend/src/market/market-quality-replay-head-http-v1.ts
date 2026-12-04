@@ -9,16 +9,16 @@ import {
 } from '../../scripts/publish-market-quality-replay-head-v1';
 import { serializeMarketQualityReplayHeadReceiptV1 } from './market-quality-replay-head-receipt-v1';
 import {
-	MarketQualityReplayHeadFileServiceV1,
-	MarketQualityReplayHeadFileServiceV1Error,
-} from './market-quality-replay-head-service-v1';
+	MarketQualityReplayHeadServiceV1Error,
+	type MarketQualityReplayHeadServiceV1,
+} from './market-quality-replay-head-service-contract-v1';
 
 export const MARKET_QUALITY_REPLAY_HEAD_HTTP_V1_PATH = '/v1/replay-head' as const;
 export const MARKET_QUALITY_REPLAY_HEAD_HTTP_V1_MAX_BODY_BYTES =
 	MAX_MARKET_QUALITY_REPLAY_HEAD_CAS_REQUEST_V1_BYTES;
 
 export interface MarketQualityReplayHeadHttpHandlerV1Options {
-	service: MarketQualityReplayHeadFileServiceV1;
+	service: MarketQualityReplayHeadServiceV1;
 	/** Optional pre-loaded secret. Key-file loading belongs to the process/CLI boundary. */
 	bearerToken?: string | null;
 }
@@ -244,7 +244,7 @@ function sendReceipt(
 	response.end(body);
 }
 
-function mappedServiceFailure(error: MarketQualityReplayHeadFileServiceV1Error) {
+function mappedServiceFailure(error: MarketQualityReplayHeadServiceV1Error) {
 	switch (error.code) {
 		case 'unknown-scope':
 			return new HttpFailure({ status: 404, code: 'scope-not-found', message: 'The replay-head scope was not found.' });
@@ -255,6 +255,8 @@ function mappedServiceFailure(error: MarketQualityReplayHeadFileServiceV1Error) 
 		case 'cas-rejected':
 			return new HttpFailure({ status: 412, code: 'precondition-failed', message: 'The compare-and-set request was rejected.' });
 		case 'storage-corruption':
+			return new HttpFailure({ status: 503, code: 'storage-unavailable', message: 'The replay-head store is unavailable.' });
+		case 'storage-unavailable':
 			return new HttpFailure({ status: 503, code: 'storage-unavailable', message: 'The replay-head store is unavailable.' });
 	}
 }
@@ -324,7 +326,7 @@ export function createMarketQualityReplayHeadHttpHandlerV1(
 			discardRejectedRequestBody(request, response);
 			const failure = error instanceof HttpFailure
 				? error
-				: error instanceof MarketQualityReplayHeadFileServiceV1Error
+				: error instanceof MarketQualityReplayHeadServiceV1Error
 					? mappedServiceFailure(error)
 					: new HttpFailure({
 						status: 500,

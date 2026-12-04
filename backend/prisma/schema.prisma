@@ -705,3 +705,47 @@ model MarketLearningRound {
 	@@index([pair, roundId(sort: Desc)])
 	@@map("market_learning_rounds")
 }
+
+/// One administrator-provisioned, immutable replay-head namespace. PostgreSQL
+/// locks this stable row to serialize compare-and-set operations across service
+/// processes; the current head is the highest retained receipt revision.
+model MarketQualityReplayHeadScope {
+	id                      String   @id(map: "mq_replay_head_scopes_pkey") @default(uuid()) @db.Uuid
+	runtimeRole             String   @db.VarChar(63)
+	storeId                 String   @db.Char(66)
+	environmentId           String   @db.Char(66)
+	namespaceId             String   @db.Char(66)
+	ledgerId                String   @db.Char(66)
+	deploymentId            String   @db.Char(66)
+	checkpointSignerKeyId   String   @db.VarChar(96)
+	checkpointSignerAddress String   @db.Char(42)
+	witnessKeyId            String   @db.VarChar(96)
+	witnessAddress          String   @db.Char(42)
+	createdAt               DateTime @default(now()) @db.Timestamptz(3)
+	receipts                MarketQualityReplayHeadReceipt[]
+
+	@@unique([storeId, environmentId, namespaceId, ledgerId, deploymentId], map: "mq_replay_head_scope_identity_key")
+	@@map("market_quality_replay_head_scopes")
+}
+
+/// Exact canonical replay-head requests and witness receipts. Protocol uint64
+/// fields use NUMERIC(20,0), because PostgreSQL BIGINT is signed and cannot
+/// represent the complete uint64 domain. Database triggers reject mutation.
+model MarketQualityReplayHeadReceipt {
+	receiptId            String                       @id(map: "mq_replay_head_receipts_pkey") @db.Char(66)
+	scopeId              String                       @db.Uuid
+	scope                MarketQualityReplayHeadScope @relation(fields: [scopeId], references: [id], onDelete: Restrict, map: "mq_replay_head_receipt_scope_fkey")
+	revision             Decimal                      @db.Decimal(20, 0)
+	checkpointId         String                       @db.Char(66)
+	previousReceiptId    String                       @db.Char(66)
+	previousCheckpointId String                       @db.Char(66)
+	committedAt          Decimal                      @db.Decimal(20, 0)
+	canonicalRequest     String
+	canonicalReceipt     String
+	recordedAt           DateTime                     @default(now()) @db.Timestamptz(3)
+
+	@@unique([scopeId, revision], map: "mq_replay_head_receipt_scope_revision_key")
+	@@unique([scopeId, checkpointId], map: "mq_replay_head_receipt_scope_checkpoint_key")
+	@@index([scopeId, revision(sort: Desc)], map: "mq_replay_head_receipt_scope_revision_desc_idx")
+	@@map("market_quality_replay_head_receipts")
+}
