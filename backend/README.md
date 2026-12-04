@@ -744,6 +744,12 @@ service instance. The PostgreSQL backend adds cross-process serializable CAS and
 durable append-only database rows, but the current runtime process, database
 credential and witness key still share one operator trust domain. Neither mode
 adds TLS termination, replication, independently operated custody or WORM media.
+The append function rejects canonical requests above 64 KiB and canonical
+receipts above 32 KiB before taking the scope-row lock or casting either value
+to JSONB. This mirrors the HTTP and protocol limits and reduces parse
+amplification if a runtime credential is misused. It does not avoid the cost of
+PostgreSQL receiving the TEXT parameters and does not replace connection limits,
+rate controls or statement timeouts.
 Therefore they remain reference implementations and integration targets, not
 proof of external independence, immutable retention, trusted time,
 multi-witness quorum or the truth of the original exchange/database

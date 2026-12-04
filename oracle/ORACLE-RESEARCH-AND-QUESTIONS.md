@@ -559,3 +559,19 @@ Test account / faucet：
 这批资料适合作为产品与安全需求的起点。最可复用的 live 设计是：**由后端提供版本化读模型，以 SSE 通知状态变化，以有限轮询做容错；所有资金动作仍由浏览器钱包明确展示并由用户签署；Oracle 报告在客户端和合约端独立验证。**
 
 当前不应把 HTML 指南、公开 live 页面或插件静态文件单独视为完整规范。完成 P0 质询并取得缺失的 API、合约和签名资料后，才能形成可编码、可测试、可审计的正式实施规格。
+
+## 16. 抗量子 / 后量子密码学学习结论（2026-12-04）
+
+已完成一轮官方资料研究与本地密码学表面审计，详细记录见：
+
+- [`POST-QUANTUM-READINESS.md`](./POST-QUANTUM-READINESS.md)
+
+核心结论：
+
+1. 后量子密码学是在普通电脑上运行、用于抵抗经典与量子攻击的算法，不等于量子电脑或 QKD。
+2. 当前 Oracle report、replay checkpoint / receipt、Bridge 与钱包交易签名主要依赖 secp256k1 / ECDSA；2-of-3 quorum 不能消除三把 key 共享同一算法的共同模式风险。
+3. SHA-256 / Keccak-256 evidence chain 不是首要失效点；domain separation、canonicalization、anti-equivocation 与 replay monotonicity 仍然有价值，但需要算法版本化。
+4. 截至 2026-12-04，NIST 已 final 的核心 PQ 标准是 ML-KEM（FIPS 203）、ML-DSA（FIPS 204）与 SLH-DSA（FIPS 205）；ML-KEM 是 KEM，不是签名替代品。
+5. 正确项目顺序是 crypto inventory → algorithm-agile envelope / verifier → detached ML-DSA 双签实验 → EVM / wallet / key custody 验证 → 版本化迁移；不能直接把 off-chain PQ signature 描述成端到端抗量子。
+
+这项研究只建立 migration-readiness baseline。当前没有实现、启用或宣称任何生产 PQ verifier / signer，也没有读取或生成生产 private key。

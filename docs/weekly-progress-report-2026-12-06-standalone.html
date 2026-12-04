@@ -314,6 +314,25 @@
     #page-25 .decision-box h3 { margin-bottom: 1mm; }
     #page-25 > p.tiny:last-of-type { margin-top: 1.2mm !important; font-size: 6.7pt !important; line-height: 1.12 !important; }
 
+    #page-26 { padding-top: 10mm; padding-bottom: 12mm; }
+    #page-26 .eyebrow { margin-bottom: 2mm; }
+    #page-26 h2 { margin-bottom: 2.5mm; font-size: 17.5pt; }
+    #page-26 .callout { margin-bottom: 2.7mm; padding: 3mm 4mm; font-size: 7.9pt; line-height: 1.28; }
+    #page-26 .flow-row { margin: 2mm 0 3mm; }
+    #page-26 .flow-step { padding: 2.5mm 1.7mm; }
+    #page-26 .flow-step strong { font-size: 8.2pt; }
+    #page-26 .flow-step span { font-size: 6.8pt; }
+    #page-26 .grid-2 { gap: 3mm; margin-bottom: 2.5mm; }
+    #page-26 .card { padding: 2.8mm 3mm; }
+    #page-26 .card h3 { margin-bottom: 1mm; font-size: 10.4pt; }
+    #page-26 .card ul { margin-top: .8mm; font-size: 7.2pt !important; line-height: 1.2; }
+    #page-26 .card li { margin-bottom: .7mm; }
+    #page-26 table.compact { margin-bottom: 2.5mm; font-size: 6.95pt; line-height: 1.18; }
+    #page-26 table.compact th, #page-26 table.compact td { padding: 1.45mm 1.7mm; }
+    #page-26 .decision-box { margin-top: 2mm; padding: 3mm 4mm; font-size: 7.7pt; line-height: 1.25; }
+    #page-26 .decision-box h3 { margin-bottom: 1mm; font-size: 10.5pt; }
+    #page-26 > p.tiny { margin-top: 1.5mm !important; font-size: 6.45pt !important; line-height: 1.12 !important; }
+
     @page { size: A4; margin: 0; }
     @media print {
       html, body { background: #fff; }
@@ -327,7 +346,7 @@
     <div class="brand-line"><span class="brand-mark">T</span><span>TBC DEVNET · ENGINEERING &amp; RESEARCH</span></div>
     <p class="eyebrow" style="color:#70d3ec">Weekly Project Progress Report</p>
     <h1>项目进度、学习与验证综合报告</h1>
-    <p class="cover-subtitle">Bridge 往返自动化、Market / Oracle 聚合与质量过滤、TuringUSD 实测、Learning Round、2-of-3 Signer Runtime、历史 replay、本机 hash-chain anchor、domain-separated EIP-712 专用签名检查点、external-head CAS / witness receipt 协议、file / PostgreSQL standalone runtime、专用角色 provisioning、8 款外部 Oracle 产品研究及专题学习问答</p>
+    <p class="cover-subtitle">Bridge 往返自动化、Market / Oracle 聚合与质量过滤、TuringUSD 实测、Learning Round、2-of-3 Signer Runtime、历史 replay、本机 hash-chain anchor、domain-separated EIP-712 专用签名检查点、external-head CAS / witness receipt 协议、file / PostgreSQL standalone runtime、专用角色 provisioning、8 款外部 Oracle 产品研究、抗量子准备度与专题学习问答</p>
     <div class="cover-meta">
       <div><small>Reporting period</small><strong>30 November – 6 December 2026</strong></div>
       <div><small>Document purpose</small><strong>Management Delivery &amp; Learning Review</strong></div>
@@ -342,7 +361,7 @@
     <p class="eyebrow">Executive Summary</p>
     <h2>本周成果一页看懂</h2>
     <div class="callout">
-      报告把 Bridge、Market / Oracle、TuringUSD 与工具工作整理成一条完整学习路径：跨链资产可往返、行情可实时聚合与拒绝异常、分钟证据可重放；本周进一步完成 2-of-3 signer runtime、不改变既有 v1 的 fixed-point v2 reference / shadow，以及带一致快照、固定上界、输入指纹、unsigned detached manifest、离线验证、本机 hash-chain ledger、domain-separated EIP-712 专用签名检查点、provider-neutral external-head CAS / witness receipt 协议、file / PostgreSQL standalone runtime 与 admin-only 专用角色 provisioning。同时从四个维度比较 8 款外部 Oracle 产品。
+      报告把 Bridge、Market / Oracle、TuringUSD 与工具工作整理成一条完整学习路径：跨链资产可往返、行情可实时聚合与拒绝异常、分钟证据可重放；本周进一步完成 2-of-3 signer runtime、不改变既有 v1 的 fixed-point v2 reference / shadow，以及带一致快照、固定上界、输入指纹、unsigned detached manifest、离线验证、本机 hash-chain ledger、domain-separated EIP-712 专用签名检查点、provider-neutral external-head CAS / witness receipt 协议、file / PostgreSQL standalone runtime 与 admin-only 专用角色 provisioning。同时从四个维度比较 8 款外部 Oracle 产品，并以官方标准与代码审计建立抗量子 CBOM v0 和迁移顺序。
     </div>
 
     <div class="metrics">
@@ -357,7 +376,7 @@
       <article class="card"><span class="num">1</span><h3>Bridge 往返流程完整化</h3><p class="muted">完成 TT → wTT → burn → TT release；Return 页面与历史列表显示明确的 5 个阶段，并保留确认数、交易与 payout 证据。</p></article>
       <article class="card"><span class="num">2</span><h3>后台自动化与韧性</h3><p class="muted">自动 minter、2-of-2 Admin signer、后台 observer、身份隔离 WebSocket、有限次数恢复与一次性 session reconnect 已接入。</p></article>
       <article class="card"><span class="num">3</span><h3>Market / Oracle 安全推进</h3><p class="muted">5 路行情、active Quality Gate v1、fixed-point v2 shadow、Learning Round、2-of-3 runtime、事务一致 replay、detached manifest、本机 hash-chain anchor、角色分离的专用签名检查点，以及精确 CAS + 专用 witness receipt、file / PostgreSQL standalone runtime 与 fail-closed 角色 provisioning 已完成。</p></article>
-      <article class="card"><span class="num">4</span><h3>TuringUSD 与 Oracle 深度学习</h3><p class="muted">通过 live 借贷实测理解抵押率、利息、还款、提款及清算；比较 8 款外部 Oracle 的信任与交付模型，并以专题问答保存判断过程。</p></article>
+      <article class="card"><span class="num">4</span><h3>TuringUSD、外部 Oracle 与抗量子学习</h3><p class="muted">通过 live 借贷实测理解抵押率、利息、还款、提款及清算；比较 8 款外部 Oracle，并建立当前 secp256k1 / EIP-712 风险面、CBOM v0 与 algorithm-agile 迁移路线。</p></article>
     </div>
 
     <div class="decision-box">
@@ -885,7 +904,7 @@
   <section class="page" id="page-16">
     <p class="eyebrow">Replay Head Runtime &amp; Provisioning · Updated 4 Dec</p>
     <h2>PostgreSQL standalone runtime wiring 与专用角色 provisioning</h2>
-    <div class="callout green"><strong>Completed work：</strong>Standalone CLI 现在必须显式选择 <code>file</code> 或 <code>postgres</code> storage；PostgreSQL 模式从私有 URL 文件建立独立 Prisma pool / service，关闭时清理连接，失败时不回退 file。另新增显式 admin-only provisioner，创建并核验 dedicated LOGIN role、最小 ACL 与 immutable five-field scope；错误与启动日志保持脱敏。</div>
+    <div class="callout green"><strong>Completed work：</strong>Standalone CLI 现在必须显式选择 <code>file</code> 或 <code>postgres</code> storage；PostgreSQL 模式从私有 URL 文件建立独立 Prisma pool / service，关闭时清理连接，失败时不回退 file。另新增显式 admin-only provisioner，创建并核验 dedicated LOGIN role、最小 ACL 与 immutable five-field scope；本轮再把 64 KiB request / 32 KiB receipt 上限下沉到 DB function 的 JSON parse 与 row lock 之前。</div>
 
     <div class="flow-row five">
       <div class="flow-step current"><strong>1 · Admin provision</strong><span>exact role + ACL + scope</span></div><div class="arrow">→</div>
@@ -909,13 +928,14 @@
         <li>拒绝预先存在但未绑定 scope 的同名角色，也拒绝 retained scope 对应角色缺失；不会静默“接管”旧角色。</li>
         <li>只授予两表 SELECT 与 append function EXECUTE；修复 PUBLIC ACL；runtime 无 INSERT / UPDATE / DELETE / TRUNCATE。</li>
         <li>immutable scope、<code>SESSION_USER</code>、SERIALIZABLE row-lock CAS、unique constraints、exact canonical TEXT 与 bounded retry 共同 fail closed。</li>
+        <li>DB function 在 row lock 与 <code>::jsonb</code> 前用 byte length 拒绝 request &gt; 65,536 与 receipt &gt; 32,768；两个 oversized direct calls 均为 SQLSTATE <code>22023</code> 且 0 rows。</li>
         <li>Backend 选择为 mandatory；连接／存储失败不降级，startup 与 HTTP storage error 不泄漏 DSN、password 或内部异常。</li>
       </ul></article>
       <article class="card"><h3>Security boundary retained</h3><ul class="small muted" style="font-size:7.4pt;line-height:1.25">
         <li>Runtime DB credential 与 witness process 属同一 trust domain；function 检查关系一致性，不验证 crypto / canonical bytes。</li>
         <li>Role 仍以名称而非 durable OID / incarnation 绑定；特权 admin 可 drop / recreate 同名角色，必须被视为受审计信任根。</li>
         <li>GET / CAS 是 O(n) 全链验证，最多 100,000 heads；长链与 contention 有 availability / DoS 成本。</li>
-        <li>Function 在 table size CHECK 前解析 JSONB；正常 service 有 bounds，但被盗 credential 仍可强迫 oversized parse。</li>
+        <li>Pre-parse guard 阻止 JSON parse amplification，但 PostgreSQL 仍需接收 TEXT 参数；它不能替代 connection limit、rate control、statement timeout 或 TLS proxy。</li>
         <li>Provisioner 的 ownership audit 只覆盖主要 catalog，且未 hash / 重验 function definition、owner 或 <code>SECURITY DEFINER</code>；migration / DB owner 仍是信任根。</li>
         <li><code>CREATE/ALTER ROLE</code> 含 password 参数；数据库 statement logging 必须关闭或脱敏。尚无 TLS、HA、WORM、trusted clock、独立 custody 或 quorum。</li>
       </ul></article>
@@ -925,13 +945,13 @@
     <table class="compact" style="font-size:7.4pt;line-height:1.25;margin-bottom:3mm">
       <tbody>
         <tr><td style="width:23%"><strong>Automated tests</strong></td><td>External-head 107/107；Market 198 pass + 1 intentional skip（199 total）、Replay 202/202；Backend build / typecheck、Python 14/14 与 diff check 通过。</td></tr>
-        <tr><td><strong>Local integration</strong></td><td>真实 PostgreSQL 3/3：CAS / restart / append-only；精确 role / ACL / scope provision 后 rollback；预先存在但未绑定 scope 的角色被拒绝并 rollback。测试无状态残留。</td></tr>
+        <tr><td><strong>Local integration</strong></td><td>真实 PostgreSQL 3/3：CAS / restart / append-only；65,537-byte request 与 32,769-byte receipt 均以 <code>22023</code> 拒绝且 0 rows；精确 role / ACL / scope provision 后 rollback；预先存在但未绑定 scope 的角色被拒绝并 rollback。测试无状态残留。</td></tr>
         <tr><td><strong>Current limitation</strong></td><td>代码已可运行，但尚未在目标环境执行管理员 provisioning，也未作为独立 service 部署；不同 host、HA、WORM 与可信时间未证明。</td></tr>
-        <tr><td><strong>Next step</strong></td><td>在目标环境执行 provisioner，部署独立 fault domain，并补 TLS、HA／恢复、retention audit、NOLOGIN function owner、pre-parse size guard 与 rollover / archive。</td></tr>
+        <tr><td><strong>Next step</strong></td><td>在目标环境执行 provisioner，部署独立 fault domain，并补 TLS、connection / rate / statement limits、HA／恢复、retention audit、NOLOGIN function owner 与 rollover / archive。</td></tr>
       </tbody>
     </table>
 
-    <div class="decision-box"><h3>Manager takeaway</h3><p>本轮把 storage library 推进为<strong>可显式启动、可最小权限 provision、并以真实 PostgreSQL rollback 测试验证的 standalone runtime</strong>。正确主张是“runtime wiring and role controls verified locally”，不是“独立 monotonic service 已上线”；目标环境部署与运维仍是下一关。</p></div>
+    <div class="decision-box"><h3>Manager takeaway</h3><p>本轮把 storage library 推进为<strong>可显式启动、可最小权限 provision，并在 DB parse 前拒绝超大证据的 standalone runtime</strong>。正确主张是“runtime、role controls 与 pre-parse bound 已在真实 PostgreSQL 本地验证”，不是“独立 monotonic service 已上线”；目标环境部署与运维仍是下一关。</p></div>
     <div class="page-footer">Standalone runtime + admin provisioning verified locally · Independent deployment pending</div><div class="page-number">16</div>
   </section>
 
@@ -1229,13 +1249,55 @@
         <li>独立 signer operators / fault domains 与 key lifecycle。</li>
         <li>签名持久化、公开 on-chain consumer verifier、monotonic round、replay protection 与明确的 v2 schema / cutover。</li>
         <li>在目标环境执行已验证的 admin-only dedicated-role provisioning 并独立部署 runtime；再补 TLS / HA / retention / WORM、checkpoint / witness quorum、outcome-labelled history、治理、审计与 consumer fail-safe。</li>
+        <li>保留 V1，设计 algorithm-agile signature envelope / verifier；以 detached ML-DSA 做双签实验，不把 off-chain prototype 误称为端到端抗量子。</li>
       </ul></article>
     </div>
 
     <div class="learning" style="margin-top:4mm"><div class="icon">?</div><div><h3>外部 Oracle 一定比我们的“价格更真实”吗？</h3><p>不能这样保证。更准确的说法是：成熟产品通常提供更强、可验证且写明假设的信任模型；最终安全仍取决于具体 feed 的来源、operator 集合、更新规则、consumer checks 与治理。</p></div></div>
-    <div class="decision-box"><h3>Manager takeaway</h3><p>当前系统是 production Oracle 的<strong>采集、质量控制与签名协调原型</strong>，不是已去中心化的 production Oracle。下一步优先级应是独立 data / operator fault domains、可审计签名历史、authenticated transport 与 deployed on-chain consumer verifier，而不是继续增加更多 UI 行情来源。</p></div>
+    <div class="decision-box"><h3>Manager takeaway</h3><p>当前系统是 production Oracle 的<strong>采集、质量控制与签名协调原型</strong>，不是已去中心化的 production Oracle。下一步优先级应是独立 data / operator fault domains、可审计签名历史、authenticated transport、crypto-agile verifier 与 deployed on-chain consumer，而不是继续增加更多 UI 行情来源。</p></div>
     <p class="tiny muted" style="margin-top:2mm;line-height:1.2"><strong>Evidence classification：</strong>外部产品＝Research finding；本项目＝source-code / automated tests + read-only DB / local-anchor observations；external-head protocol、file / PostgreSQL standalone runtime 与 admin provisioner 已实现并有本地 real-DB integration，但独立 service 尚未部署。独立取数、实际外部 monotonic head、report 签名持久化与 on-chain verifier 属未执行 next steps。</p>
-    <div class="page-footer">External Oracle research · Comparison · End</div><div class="page-number">25</div>
+    <div class="page-footer">External Oracle research · Comparison</div><div class="page-number">25</div>
+  </section>
+
+  <section class="page" id="page-26">
+    <p class="eyebrow">Post-Quantum Readiness · Research &amp; Code Audit · 4 Dec</p>
+    <h2>抗量子不是“马上换算法”，而是先让信任链可安全迁移</h2>
+    <div class="callout green"><strong>Research finding：</strong>当前 2-of-3 Oracle、replay checkpoint / receipt、Bridge 与钱包交易身份仍以 secp256k1 / EIP-712 为核心。Quorum 能抵抗单一 key / 节点故障，但三把 key 共享同一种算法风险；本轮建立 CBOM v0 与迁移路线，没有实现或激活生产 PQ signer / verifier。</div>
+
+    <div class="flow-row five">
+      <div class="flow-step blocked"><strong>Current V1</strong><span>65-byte ECDSA · recover address</span></div><div class="arrow">→</div>
+      <div class="flow-step done"><strong>CBOM v0</strong><span>report · replay · wallet · TLS</span></div><div class="arrow">→</div>
+      <div class="flow-step future"><strong>Agile V2</strong><span>suite + key + schema + bounds</span></div><div class="arrow">→</div>
+      <div class="flow-step future"><strong>Hybrid test</strong><span>ECDSA AND detached ML-DSA</span></div><div class="arrow">→</div>
+      <div class="flow-step blocked"><strong>End-to-end</strong><span>wallet / EVM verifier pending</span></div>
+    </div>
+
+    <div class="grid-2">
+      <article class="card"><h3>会受量子威胁的层</h3><ul class="muted">
+        <li>Market report、checkpoint、witness receipt 与 Bridge / admin transaction 的 secp256k1 / ECDSA 身份。</li>
+        <li>2-of-3 只分散 key / operator 故障；不能消除算法级 common-mode failure。</li>
+        <li>长期 transport / credential 需评估 harvest-now-decrypt-later 与正式 hybrid TLS 支持。</li>
+      </ul></article>
+      <article class="card"><h3>不会自动失效的层</h3><ul class="muted">
+        <li>SHA-256 / Keccak-256 hash chain 不是 ECDSA 式整体失效；仍应保留 hash / version agility。</li>
+        <li>Canonicalization、domain separation、anti-equivocation、replay monotonicity 仍然有价值。</li>
+        <li>价格权重、freshness、deviation、抵押率和清算规则不因 Shor 本身而重写。</li>
+      </ul></article>
+    </div>
+
+    <table class="compact">
+      <thead><tr><th style="width:20%">证据分类</th><th style="width:44%">本轮结果</th><th>边界 / 下一步</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Official research</strong></td><td>NIST final baseline：ML-KEM / FIPS 203（KEM）、ML-DSA / FIPS 204 与 SLH-DSA / FIPS 205（signature）；HQC 与 FN-DSA 仍在标准化，不能写成 final。</td><td>不预测 CRQC 日期；按资产寿命、迁移成本与平台支持排序。</td></tr>
+        <tr><td><strong>Source audit</strong></td><td>Report attestation 仅有 key ID + fixed 65-byte signature；checkpoint / receipt 显式固定 <code>secp256k1-eip712-keccak256-v1</code>；consumer 尚未配置。</td><td>当前不是生产事故，但属于上线前必须解决的设计风险。</td></tr>
+        <tr><td><strong>Completed learning</strong></td><td>建立 CBOM v0，区分 signature、hash、transport、vault 与业务规则；详细文档为 <code>oracle/POST-QUANTUM-READINESS.md</code>。</td><td>尚未生成 PQ key、签名、benchmark 或链上 proof。</td></tr>
+        <tr><td><strong>Unverified plan</strong></td><td>保留 V1，设计含 suite / key / schema / variable bounds 的 V2；同一 semantic digest 做 ECDSA + ML-DSA 双签与 downgrade tests。</td><td>EVM <code>ecrecover</code> 不验证 ML-DSA；需 account abstraction、precompile、application verifier 或 off-chain proof 评估。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="decision-box"><h3>Manager takeaway</h3><p>本项目现在具备良好的证据语义与传统签名控制，但没有端到端抗量子能力。可执行顺序是 <strong>inventory → algorithm-agile envelope / verifier → detached PQ 双签实验 → wallet / EVM / custody 验证 → versioned cutoff</strong>；PQ signature 不能只是可删除的 optional metadata。</p></div>
+    <p class="tiny muted"><strong>Sources：</strong><a href="https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography">NIST PQC overview</a> · <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a> · <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204</a> · <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205</a> · <a href="https://www.nist.gov/publications/transition-post-quantum-cryptography-standards">NIST IR 8547</a> · <a href="https://www.cisa.gov/sites/default/files/2023-08/Quantum-Readiness%20-%20Migration%20to%20Post-Quantum%20Cryptography_508c.pdf">CISA / NSA / NIST roadmap</a> · <a href="https://ethereum.org/roadmap/security/quantum-resistance/">Ethereum roadmap</a>. Research status as of 4 Dec 2026.</p>
+    <div class="page-footer">Post-quantum research · CBOM v0 · No production PQ activation</div><div class="page-number">26</div>
   </section>
 </body>
 </html>

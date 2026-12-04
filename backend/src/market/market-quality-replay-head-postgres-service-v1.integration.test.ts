@@ -166,6 +166,16 @@ function runtimeConnectionString(administratorConnectionString: string, role: st
 	return url.toString();
 }
 
+function validJsonWithExactByteLength(length: number) {
+	const prefix = '{"padding":"';
+	const suffix = '"}\n';
+	const paddingLength = length - Buffer.byteLength(prefix) - Buffer.byteLength(suffix);
+	assert.ok(paddingLength >= 0);
+	const value = `${prefix}${'x'.repeat(paddingLength)}${suffix}`;
+	assert.equal(Buffer.byteLength(value), length);
+	return value;
+}
+
 test('real PostgreSQL keeps replay-head CAS linearizable, restartable and append-only', {
 	skip: TEST_DATABASE_URL === undefined
 		? 'set REPLAY_HEAD_POSTGRES_TEST_DATABASE_URL to an already-migrated disposable database'
@@ -321,6 +331,57 @@ test('real PostgreSQL keeps replay-head CAS linearizable, restartable and append
 			canDeleteReceipts: false,
 			canTruncateReceipts: false,
 		});
+		const oversizedCanonicalRequest = validJsonWithExactByteLength(65_537);
+		const oversizedCanonicalReceipt = validJsonWithExactByteLength(32_769);
+		await assert.rejects(
+			clientA.$queryRaw`
+				SELECT *
+				FROM public.append_market_quality_replay_head_receipt(
+					${provisioned.id}::uuid,
+					0::numeric,
+					${ZERO_BYTES32},
+					${ZERO_BYTES32},
+					${ZERO_BYTES32},
+					1::numeric,
+					${ZERO_BYTES32},
+					${ZERO_BYTES32},
+					${ZERO_BYTES32},
+					1::numeric,
+					${oversizedCanonicalRequest},
+					${'{}\n'}
+				)
+			`,
+			(error: unknown) => nestedDatabaseCode(error, '22023'),
+			'a 65,537-byte canonical request must fail before JSONB parsing or insertion.',
+		);
+		await assert.rejects(
+			clientA.$queryRaw`
+				SELECT *
+				FROM public.append_market_quality_replay_head_receipt(
+					${provisioned.id}::uuid,
+					0::numeric,
+					${ZERO_BYTES32},
+					${ZERO_BYTES32},
+					${ZERO_BYTES32},
+					1::numeric,
+					${ZERO_BYTES32},
+					${ZERO_BYTES32},
+					${ZERO_BYTES32},
+					1::numeric,
+					${'{}\n'},
+					${oversizedCanonicalReceipt}
+				)
+			`,
+			(error: unknown) => nestedDatabaseCode(error, '22023'),
+			'a 32,769-byte canonical receipt must fail before JSONB parsing or insertion.',
+		);
+		const [emptyAfterOversizedCalls] = await clientA.$queryRaw<Array<{ count: bigint }>>`
+			SELECT count(*)::bigint AS "count"
+			FROM public.market_quality_replay_head_receipts
+			WHERE "scopeId" = ${provisioned.id}::uuid
+		`;
+		assert.equal(emptyAfterOversizedCalls?.count, 0n,
+			'oversized direct function calls must not retain a receipt row.');
 		await assert.rejects(
 			clientA.$executeRaw`
 				UPDATE "public"."market_quality_replay_head_scopes"
