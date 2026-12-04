@@ -333,6 +333,23 @@
     #page-27 .decision-box h3 { margin-bottom: 1mm; font-size: 10.5pt; }
     #page-27 > p.tiny { margin-top: 1.5mm !important; font-size: 6.45pt !important; line-height: 1.12 !important; }
 
+    #page-28 { padding-top: 10mm; padding-bottom: 12mm; }
+    #page-28 .eyebrow { margin-bottom: 2mm; }
+    #page-28 h2 { margin-bottom: 2.5mm; font-size: 17.5pt; }
+    #page-28 .callout { margin-bottom: 2.7mm; padding: 3mm 4mm; font-size: 7.9pt; line-height: 1.28; }
+    #page-28 table.compact { margin-bottom: 2.8mm; font-size: 7.05pt; line-height: 1.2; }
+    #page-28 table.compact th, #page-28 table.compact td { padding: 1.5mm 1.75mm; }
+    #page-28 .grid-2 { gap: 3mm; margin-bottom: 2.7mm; }
+    #page-28 .card { padding: 3mm; }
+    #page-28 .card h3 { margin-bottom: 1.2mm; font-size: 10.5pt; }
+    #page-28 .card p, #page-28 .card li { font-size: 7.25pt; line-height: 1.25; }
+    #page-28 .card ul { margin-top: 1mm; }
+    #page-28 .card li { margin-bottom: .7mm; }
+    #page-28 pre { margin: 1.5mm 0 0; padding: 2.5mm 3mm; font-size: 6.5pt; line-height: 1.3; }
+    #page-28 .decision-box { margin-top: 2mm; padding: 3mm 4mm; font-size: 7.65pt; line-height: 1.25; }
+    #page-28 .decision-box h3 { margin-bottom: 1mm; font-size: 10.5pt; }
+    #page-28 > p.tiny { margin-top: 1.4mm !important; font-size: 6.35pt !important; line-height: 1.12 !important; }
+
     @page { size: A4; margin: 0; }
     @media print {
       html, body { background: #fff; }
@@ -1335,6 +1352,48 @@
     <div class="decision-box"><h3>Manager takeaway</h3><p>本项目现在具备良好的证据语义与传统签名控制，但没有端到端抗量子能力。可执行顺序是 <strong>inventory → algorithm-agile envelope / verifier → detached PQ 双签实验 → wallet / EVM / custody 验证 → versioned cutoff</strong>；PQ signature 不能只是可删除的 optional metadata。</p></div>
     <p class="tiny muted"><strong>Sources：</strong><a href="https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography">NIST PQC overview</a> · <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a> · <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204</a> · <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205</a> · <a href="https://www.nist.gov/publications/transition-post-quantum-cryptography-standards">NIST IR 8547</a> · <a href="https://www.cisa.gov/sites/default/files/2023-08/Quantum-Readiness%20-%20Migration%20to%20Post-Quantum%20Cryptography_508c.pdf">CISA / NSA / NIST roadmap</a> · <a href="https://ethereum.org/roadmap/security/quantum-resistance/">Ethereum roadmap</a>. Research status as of 4 Dec 2026.</p>
     <div class="page-footer">Post-quantum research · Advanced readiness audit · No production PQ activation</div><div class="page-number">27</div>
+  </section>
+
+  <section class="page" id="page-28">
+    <p class="eyebrow">Post-Quantum Foundations · TXID Clarification · 4 Dec</p>
+    <h2>抗量子交易不一定有“抗量子外形”的 TXID</h2>
+    <div class="callout green"><strong>Learning outcome：</strong>当前 TBC / TuringTXID 不是由小写 <code>scrypt</code> 生成。<code>sCrypt</code>（大写 C）是 Bitcoin Script 合约开发工具；TXID 是交易内容的哈希指纹。抗量子迁移首先替换交易授权的公钥与签名验证，未必需要改变 TXID 的 256-bit 输出。</div>
+
+    <table class="compact">
+      <thead><tr><th style="width:19%">容易混淆的名称</th><th style="width:33%">真正含义</th><th>与本项目的关系</th></tr></thead>
+      <tbody>
+        <tr><td><strong>TuringTXID</strong></td><td>version 10 分层承诺 header，再做 double-SHA-256。</td><td>32-byte 指纹通常显示为 64 hex；用于识别与索引交易。</td></tr>
+        <tr><td><strong>sCrypt</strong></td><td>Bitcoin Script / smart-contract 语言与工具链。</td><td>帮助开发、编译、测试合约；不是 TXID hash。</td></tr>
+        <tr><td><strong>scrypt</strong></td><td>RFC 7914 的 memory-hard password KDF。</td><td>用于密码派生的算法家族；本项目 TXID 路径未使用它。</td></tr>
+        <tr><td><strong>PQ signature</strong></td><td>例如 ML-DSA 的后量子公钥与数字签名。</td><td>替换或并行保护 ECDSA / Schnorr 授权；需要 wallet、script 与 node verifier 一起升级。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2">
+      <article class="card panel"><h3>现有概念路径</h3><pre>transaction
+ ECDSA / Schnorr signature
+ secp256k1 public key
+        ↓
+TuringTXID committed header
+        ↓ SHA-256²
+64-hex TXID</pre></article>
+      <article class="card panel"><h3>抗量子概念路径</h3><pre>transaction
+ ML-DSA signature / public key
+ algorithm + version tag
+        ↓ updated verifier
+same 256-bit header/hash policy
+        ↓ SHA-256²
+64-hex TXID（值会不同）</pre></article>
+    </div>
+
+    <div class="grid-2">
+      <article class="card"><h3>外观看起来仍可一样</h3><ul class="muted"><li>如果保留 256-bit TuringTXID，仍是 64 个十六进制字符。</li><li>PQ 签名字节会进入 input-script commitment，所以通常改变 TXID 的值，但不改变长度。</li><li>仅看一个 TXID，无法判断交易采用 ECDSA 还是 PQ signature。</li></ul></article>
+      <article class="card"><h3>真正明显的是交易变大</h3><ul class="muted"><li>ML-DSA-44 public key 为 1,312 bytes，signature 为 2,420 bytes。</li><li>需重新评估 script / transaction limits、fee、bandwidth、storage、mempool 与 DoS 风险。</li><li>把 TXID 改成 512 bit 是另一项 consensus 设计，不是 PQ signature 的必然结果。</li></ul></article>
+    </div>
+
+    <div class="decision-box"><h3>Current boundary</h3><p><strong>Source audit：</strong>本地 <code>tbc-lib-js@1.0.31</code> 的 version ≥10 路径为 <code>SHA256(SHA256(newTxHeader))</code>，并承诺 input-script hash；TBCNODE 当前只发现 ECDSA / Schnorr 验证路径。<strong>Concept only：</strong>尚无 TBC 官方 PQ transaction 格式，因此 ML-DSA 示例不是规格，也没有在本轮实现。真正启用需要 transaction / script version、opcode / verifier、wallet / SDK、全节点共识与激活计划。</p></div>
+    <p class="tiny muted"><strong>Evidence classification：</strong>source-code audit + official research；没有修改 consensus、钱包或交易签名。Sources：<a href="https://github.com/TuringBitChain/TBCNODE/blob/main/src/hash.h">TBCNODE transaction hash</a> · <a href="https://github.com/TuringBitChain/TBCNODE/blob/main/src/primitives/transaction.cpp">TBCNODE transaction ID</a> · <a href="https://docs.scrypt.io/">sCrypt docs</a> · <a href="https://datatracker.ietf.org/doc/html/rfc7914">RFC 7914 scrypt</a> · <a href="https://csrc.nist.gov/pubs/fips/204/final">NIST FIPS 204</a>.</p>
+    <div class="page-footer">TXID and post-quantum signatures · Research clarification · No implementation</div><div class="page-number">28</div>
   </section>
 </body>
 </html>

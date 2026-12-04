@@ -123,6 +123,48 @@ Wallet / TuringUSD consumer （必须理解并验证同一种签名规则）
 
 在这些问题回答前，项目应保持现有 V1，不进行 production PQ activation。
 
+### 2.9 TXID、sCrypt、scrypt 与抗量子签名不是同一层
+
+先纠正一个容易混淆的名词：当前 TBC / TuringTXID **不是使用小写 `scrypt` 生成 TXID**。
+
+| 名称 | 它是什么 | 在这里的角色 |
+|---|---|---|
+| **TXID / TuringTXID** | 交易内容的哈希指纹与索引 | TBC version 10 先构造分层承诺 header，再做 double-SHA-256，显示为 64 个十六进制字符 |
+| **sCrypt**（大写 C） | Bitcoin Script / 智能合约开发语言与工具链 | 帮助开发、编译和测试合约；不是 TXID 哈希算法 |
+| **scrypt**（小写） | RFC 7914 定义的 memory-hard password KDF | 常用于密码派生；与本项目 TXID 生成无关 |
+| **PQC signature** | 例如 ML-DSA 的后量子公钥与数字签名 | 可替换未来交易的 ECDSA / Schnorr 授权证明；不必自动替换 TXID 哈希 |
+
+本地 `tbc-lib-js@1.0.31` source audit 显示，version 10 或以上的交易采用以下逻辑：
+
+```text
+outpoints + sequence ──SHA-256──┐
+input scripts       ──SHA-256──┼─> TuringTXID header ──SHA-256²──> reverse bytes ──> 64 hex
+amount + output scripts ─SHA-256┘
+```
+
+因此，若以后只把交易授权从 ECDSA / Schnorr 换成 ML-DSA，同时保留 256-bit TuringTXID：
+
+```text
+当前概念：transaction + ECDSA signature / public key
+          → TuringTXID header → SHA-256² → 64-hex TXID
+
+抗量子概念：transaction + ML-DSA signature / public key
+            → updated script / parser / verifier
+            → TuringTXID header → SHA-256² → 64-hex TXID
+```
+
+两种 TXID 的**外观长度可以完全相同**，但签名字节不同，会改变 input-script commitment，最终 TXID 值也会不同。只看 `9a8f...c21d` 这样的 TXID，不能判断交易是否使用抗量子签名。只有协议另行决定把 TXID 输出升级为 512 bit，显示才可能变成 128 个 hex；那属于独立的 consensus / hash-agility 设计，不是采用 PQ 签名的必然要求。
+
+真正明显的变化发生在 raw transaction。以 NIST ML-DSA-44 为概念例子，public key 为 1,312 bytes、signature 为 2,420 bytes，远大于常见的 secp256k1 公钥和 ECDSA 签名。因此必须一起评估：
+
+- 新的 transaction / script version 与 algorithm tag；
+- 新 opcode 或 verifier，以及所有 full node 的 consensus activation；
+- wallet、SDK、address / key management 与 hardware support；
+- transaction / script size、fee、bandwidth、storage、mempool 与 DoS limits；
+- hybrid migration（例如 ECDSA **AND** ML-DSA）及防 downgrade policy。
+
+当前 TBCNODE source 只找到 ECDSA / Schnorr 验证路径，没有找到正式的 PQ transaction / TXID 规格。上面的 ML-DSA 交易只是解释“可能看起来怎样”的概念模型，不是 TBC 官方未来格式，也没有在本轮实现。
+
 ## 3. 截至 2026-12-04 的标准状态
 
 | 标准 / 算法 | 用途 | 当前状态 | 项目含义 |
