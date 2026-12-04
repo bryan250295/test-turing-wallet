@@ -314,24 +314,24 @@
     #page-25 .decision-box h3 { margin-bottom: 1mm; }
     #page-25 > p.tiny:last-of-type { margin-top: 1.2mm !important; font-size: 6.7pt !important; line-height: 1.12 !important; }
 
-    #page-26 { padding-top: 10mm; padding-bottom: 12mm; }
-    #page-26 .eyebrow { margin-bottom: 2mm; }
-    #page-26 h2 { margin-bottom: 2.5mm; font-size: 17.5pt; }
-    #page-26 .callout { margin-bottom: 2.7mm; padding: 3mm 4mm; font-size: 7.9pt; line-height: 1.28; }
-    #page-26 .flow-row { margin: 2mm 0 3mm; }
-    #page-26 .flow-step { padding: 2.5mm 1.7mm; }
-    #page-26 .flow-step strong { font-size: 8.2pt; }
-    #page-26 .flow-step span { font-size: 6.8pt; }
-    #page-26 .grid-2 { gap: 3mm; margin-bottom: 2.5mm; }
-    #page-26 .card { padding: 2.8mm 3mm; }
-    #page-26 .card h3 { margin-bottom: 1mm; font-size: 10.4pt; }
-    #page-26 .card ul { margin-top: .8mm; font-size: 7.2pt !important; line-height: 1.2; }
-    #page-26 .card li { margin-bottom: .7mm; }
-    #page-26 table.compact { margin-bottom: 2.5mm; font-size: 6.95pt; line-height: 1.18; }
-    #page-26 table.compact th, #page-26 table.compact td { padding: 1.45mm 1.7mm; }
-    #page-26 .decision-box { margin-top: 2mm; padding: 3mm 4mm; font-size: 7.7pt; line-height: 1.25; }
-    #page-26 .decision-box h3 { margin-bottom: 1mm; font-size: 10.5pt; }
-    #page-26 > p.tiny { margin-top: 1.5mm !important; font-size: 6.45pt !important; line-height: 1.12 !important; }
+    #page-27 { padding-top: 10mm; padding-bottom: 12mm; }
+    #page-27 .eyebrow { margin-bottom: 2mm; }
+    #page-27 h2 { margin-bottom: 2.5mm; font-size: 17.5pt; }
+    #page-27 .callout { margin-bottom: 2.7mm; padding: 3mm 4mm; font-size: 7.9pt; line-height: 1.28; }
+    #page-27 .flow-row { margin: 2mm 0 3mm; }
+    #page-27 .flow-step { padding: 2.5mm 1.7mm; }
+    #page-27 .flow-step strong { font-size: 8.2pt; }
+    #page-27 .flow-step span { font-size: 6.8pt; }
+    #page-27 .grid-2 { gap: 3mm; margin-bottom: 2.5mm; }
+    #page-27 .card { padding: 2.8mm 3mm; }
+    #page-27 .card h3 { margin-bottom: 1mm; font-size: 10.4pt; }
+    #page-27 .card ul { margin-top: .8mm; font-size: 7.2pt !important; line-height: 1.2; }
+    #page-27 .card li { margin-bottom: .7mm; }
+    #page-27 table.compact { margin-bottom: 2.5mm; font-size: 6.95pt; line-height: 1.18; }
+    #page-27 table.compact th, #page-27 table.compact td { padding: 1.45mm 1.7mm; }
+    #page-27 .decision-box { margin-top: 2mm; padding: 3mm 4mm; font-size: 7.7pt; line-height: 1.25; }
+    #page-27 .decision-box h3 { margin-bottom: 1mm; font-size: 10.5pt; }
+    #page-27 > p.tiny { margin-top: 1.5mm !important; font-size: 6.45pt !important; line-height: 1.12 !important; }
 
     @page { size: A4; margin: 0; }
     @media print {
@@ -1260,9 +1260,46 @@
   </section>
 
   <section class="page" id="page-26">
+    <p class="eyebrow">Post-Quantum Foundations · Beginner Learning · 4 Dec</p>
+    <h2>抗量子 0→1：它不是量子电脑，也不是一支后端服务</h2>
+    <div class="callout green"><strong>Learning outcome：</strong>“抗量子”常指 <strong>Post-Quantum Cryptography（PQC，后量子密码学）</strong>，也称 quantum-resistant cryptography。它是在普通电脑运行、但被设计为抵抗已知经典与未来量子攻击的一组密码算法；本轮只完成基础学习，没有批准或执行 production implementation。</div>
+
+    <p class="section-label">一个锁的类比</p>
+    <div class="flow-row">
+      <div class="flow-step current"><strong>今天的公钥锁</strong><span>RSA / ECDSA 等数学难题</span></div><div class="arrow">→</div>
+      <div class="flow-step blocked"><strong>未来量子开锁器</strong><span>Shor 威胁分解与离散对数</span></div><div class="arrow">→</div>
+      <div class="flow-step future"><strong>PQC 重新设计锁</strong><span>格、哈希、纠错码等路线</span></div><div class="arrow">→</div>
+      <div class="flow-step future"><strong>装进整个系统</strong><span>library · TLS · signer · wallet · verifier</span></div>
+    </div>
+
+    <div class="grid-2">
+      <article class="card"><h3>它从哪里来？</h3><p class="muted">足够强的量子电脑理论上可破解今天广泛使用的部分 public-key cryptography。NIST 从 2016 年开始全球公开遴选，并在 2024 年发布首批三项正式 PQC 标准。CRQC 何时出现仍未知；提前准备是因为系统迁移往往需要多年。</p></article>
+      <article class="card"><h3>它是数学还是程序？</h3><p class="muted"><strong>核心是算法与计算规则</strong>；标准把规则写清楚，密码库 / HSM 把它实现成软件或硬件，再由 backend、browser、wallet、TLS 或 chain verifier 整合。只改 backend、但 consumer 不会验证，不构成端到端抗量子。</p></article>
+    </div>
+
+    <table class="compact">
+      <thead><tr><th style="width:21%">用途</th><th style="width:31%">零基础理解</th><th style="width:23%">标准例子</th><th>本项目可能位置</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Key establishment</strong></td><td>两端协商共享秘密，再用对称加密保护实际数据。</td><td>ML-KEM / FIPS 203</td><td>未来的 hybrid TLS / service channel。</td></tr>
+        <tr><td><strong>Digital signature</strong></td><td>证明“谁签的”，以及签后内容没有被修改。</td><td>ML-DSA / FIPS 204；SLH-DSA / FIPS 205</td><td>Oracle report、checkpoint、wallet / admin authorization。</td></tr>
+        <tr><td><strong>不是它的工作</strong></td><td>不会判断行情是否真实，也不会修复业务逻辑或节点中心化。</td><td>不适用</td><td>50/40/10 权重、freshness、抵押率和清算仍需独立控制。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2">
+      <article class="card panel"><h3>PQC 是什么</h3><ul class="small muted"><li>密码算法家族与公开标准。</li><li>可由普通 CPU、服务器、钱包或安全硬件运行。</li><li>主要保护密钥建立、身份、签名与完整性。</li></ul></article>
+      <article class="card panel"><h3>PQC 不是什么</h3><ul class="small muted"><li>不是量子电脑、加密货币或新的 Oracle 价格公式。</li><li>不是安装一个 npm package 就自动完成的安全开关。</li><li>不等于 QKD / quantum cryptography 的量子通信设备。</li></ul></article>
+    </div>
+
+    <div class="decision-box"><h3>Decision boundary：先学习，不实施</h3><p>决定采用前先回答：要保护什么、资料要保密多久、backend / wallet / chain 是否共同支持、key 与 signature 增大多少、延迟 / storage / gas / DoS 成本如何，以及如何 hybrid migration、轮换与防 downgrade。下一学习顺序：<strong>hash → 对称加密 → 公钥密码 → 数字签名 → KEM → PQC</strong>。</p></div>
+    <p class="tiny muted"><strong>Evidence classification：</strong>Research finding；依据 NIST 官方 PQC 初学者说明、NCCoE migration FAQ 与 2024 finalized standards，accessed 4 Dec 2026。没有生成 PQ key、没有修改 production signer，也没有验证 TBC / EVM 的 PQ support。</p>
+    <div class="page-footer">Post-quantum foundations · Research only · Implementation not approved</div><div class="page-number">26</div>
+  </section>
+
+  <section class="page" id="page-27">
     <p class="eyebrow">Post-Quantum Readiness · Research &amp; Code Audit · 4 Dec</p>
     <h2>抗量子不是“马上换算法”，而是先让信任链可安全迁移</h2>
-    <div class="callout green"><strong>Research finding：</strong>当前 2-of-3 Oracle、replay checkpoint / receipt、Bridge 与钱包交易身份仍以 secp256k1 / EIP-712 为核心。Quorum 能抵抗单一 key / 节点故障，但三把 key 共享同一种算法风险；本轮建立 CBOM v0 与迁移路线，没有实现或激活生产 PQ signer / verifier。</div>
+    <div class="callout green"><strong>Research finding：</strong>基础概念见第 26 页。当前 2-of-3 Oracle、replay checkpoint / receipt、Bridge 与钱包交易身份仍以 secp256k1 / EIP-712 为核心。Quorum 能抵抗单一 key / 节点故障，但三把 key 共享同一种算法风险；本轮建立 CBOM v0 与迁移路线，没有实现或激活生产 PQ signer / verifier。</div>
 
     <div class="flow-row five">
       <div class="flow-step blocked"><strong>Current V1</strong><span>65-byte ECDSA · recover address</span></div><div class="arrow">→</div>
@@ -1297,7 +1334,7 @@
 
     <div class="decision-box"><h3>Manager takeaway</h3><p>本项目现在具备良好的证据语义与传统签名控制，但没有端到端抗量子能力。可执行顺序是 <strong>inventory → algorithm-agile envelope / verifier → detached PQ 双签实验 → wallet / EVM / custody 验证 → versioned cutoff</strong>；PQ signature 不能只是可删除的 optional metadata。</p></div>
     <p class="tiny muted"><strong>Sources：</strong><a href="https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography">NIST PQC overview</a> · <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a> · <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204</a> · <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205</a> · <a href="https://www.nist.gov/publications/transition-post-quantum-cryptography-standards">NIST IR 8547</a> · <a href="https://www.cisa.gov/sites/default/files/2023-08/Quantum-Readiness%20-%20Migration%20to%20Post-Quantum%20Cryptography_508c.pdf">CISA / NSA / NIST roadmap</a> · <a href="https://ethereum.org/roadmap/security/quantum-resistance/">Ethereum roadmap</a>. Research status as of 4 Dec 2026.</p>
-    <div class="page-footer">Post-quantum research · CBOM v0 · No production PQ activation</div><div class="page-number">26</div>
+    <div class="page-footer">Post-quantum research · Advanced readiness audit · No production PQ activation</div><div class="page-number">27</div>
   </section>
 </body>
 </html>

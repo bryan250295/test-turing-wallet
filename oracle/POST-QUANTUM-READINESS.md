@@ -15,11 +15,91 @@
 3. 以 detached ML-DSA 双签做离线实验和性能测试。
 4. 等钱包、TBC / EVM verifier、密钥托管与正式迁移策略都具备后，才讨论端到端抗量子上线。
 
-## 2. 什么是“抗量子”
+## 2. 什么是“抗量子”（零基础版）
 
-后量子密码学（Post-Quantum Cryptography，PQC）是在普通电脑上运行、但被设计为同时抵抗经典与已知量子攻击的密码算法。它不等于量子电脑、量子通信或 QKD。
+### 2.1 英文叫什么
 
-量子威胁不是所有密码学“一起失效”：
+| 中文说法 | 常见英文 | 它真正表达什么 |
+|---|---|---|
+| 后量子密码学 | **Post-Quantum Cryptography（PQC）** | 为“足够强的量子电脑出现之后”准备的密码算法 |
+| 抗量子密码 / 量子抗性密码 | **Quantum-Resistant Cryptography** | 强调算法要抵抗已知经典与量子攻击 |
+| 量子安全 | **Quantum-Safe** | 常见产品或目标用语；是否真的安全仍取决于实现、协议和密钥管理 |
+| 量子密码学 | **Quantum Cryptography / QKD** | 使用光子等量子设备传输密钥；与在普通电脑运行的 PQC 不同 |
+
+本项目研究的是 **PQC**。它不需要量子电脑，也不是一台“抗量子机器”；它是在普通 CPU、服务器、浏览器或硬件安全设备上运行的一组密码算法。
+
+### 2.2 为什么会出现
+
+今天很多公开密钥系统把安全建立在某些“正向容易、反向极难”的数学题上：
+
+```text
+现在：公开钥匙 + 普通电脑 ──> 很难倒推出私人钥匙
+未来：公开钥匙 + 足够强的量子电脑 ──> 某些数学题可能被快速解决
+```
+
+Shor 量子算法会严重威胁 RSA、Diffie-Hellman、ECDH、ECDSA 和 BLS 所依赖的整数分解或离散对数问题。也就是说，攻击者未来可能从公开资料推导私人钥匙，再伪造签名或解开以旧方式保护的密钥交换。
+
+这不代表量子电脑今天已经能破解实际的 Ethereum 钱包。真正具备这种能力的 cryptographically relevant quantum computer（CRQC）何时出现仍未知。之所以现在准备，是因为密码迁移通常需要多年，而且今天被截获的长期机密可能被保存到未来再解密，即 **harvest now, decrypt later**。
+
+### 2.3 它到底是什么：数学、标准还是程序
+
+答案是三层都有，但含义不同：
+
+```text
+数学困难问题
+   ↓ 设计成
+密码算法（例如 ML-KEM、ML-DSA）
+   ↓ 写成
+公开标准（例如 NIST FIPS 203、204）
+   ↓ 工程师实现为
+密码库 / SDK / HSM / backend signer / wallet verifier / TLS protocol
+```
+
+- **核心是计算方法和密码算法**：规定如何产生 key、签名、验证或建立共享密钥。
+- **标准是算法的精确定义和安全参数**：让不同团队可以互相兼容。
+- **程序是标准的具体实现**：后端可以调用密码库，但前端、钱包、服务器、合约或验证器也可能需要支持。
+
+所以 PQC **不只是一支后端程序**。如果 backend 产生 ML-DSA 签名，但钱包或链上 consumer 完全不会验证，那么整个产品仍不能叫端到端抗量子。
+
+### 2.4 它主要能做什么
+
+| 能力 | 零基础理解 | NIST 当前例子 | 项目例子 |
+|---|---|---|---|
+| 建立共享秘密 | 两端在公开网络上协商一把之后用于加密的秘密钥匙 | ML-KEM / FIPS 203 | 将来的 hybrid TLS、service-to-service secure channel |
+| 数字签名 | 证明“是谁批准的”以及内容签后没有被修改 | ML-DSA / FIPS 204、SLH-DSA / FIPS 205 | Oracle report、checkpoint、Bridge admin action、wallet transaction |
+
+KEM 通常不是拿来直接加密整份大型文件，而是建立一个共享秘密，再交给 AES 等对称算法加密实际数据。数字签名也不会隐藏内容；它负责身份和完整性。
+
+### 2.5 它不能做什么
+
+PQC 不会自动：
+
+- 把错误的交易所价格变正确；
+- 判断 TBC / USD 权重是否合理；
+- 让单一 backend 变成去中心化 Oracle；
+- 防止服务器本身被入侵、业务逻辑写错或管理员误操作；
+- 让 TUSD 自动等于 USD；
+- 保证某个算法永远不会发现新漏洞。
+
+它只解决密码信任链中的特定问题，例如“这个 report 是否由允许的 key 签署”“签名是否被伪造”“通信双方如何安全建立密钥”。价格质量、经济安全、节点独立性与清算规则仍要由其他控制负责。
+
+### 2.6 放进本项目会在哪里
+
+```text
+交易所 WebSocket 价格
+        ↓                    （PQC 不决定价格是否正确）
+Backend Oracle Aggregator
+        ↓  canonical report
+Oracle signer ── 数字签名   （未来可评估 ML-DSA）
+        ↓
+我们的 WebSocket / API      （transport 可评估 hybrid PQ TLS）
+        ↓
+Wallet / TuringUSD consumer （必须理解并验证同一种签名规则）
+```
+
+对当前项目来说，最先受影响的是 report signer、checkpoint / receipt signer、wallet / Bridge transaction identity 和长期传输机密。50/40/10 聚合、freshness、deviation、抵押率与清算公式不是 PQC 算法。
+
+### 2.7 量子威胁不是所有密码学“一起失效”
 
 | 密码能力 | 当前项目例子 | 主要量子影响 | 项目优先级 |
 |---|---|---|---|
@@ -30,6 +110,18 @@
 | 业务规则 | 价格权重、freshness、deviation、抵押率 | 不由量子算法直接破坏 | 不需重写，但其输入真实性仍要签名保护 |
 
 所以“抗量子 Oracle”不是换掉聚合公式，而是升级 **谁能签名、验证者如何识别算法和公钥、怎样轮换、怎样防 downgrade，以及链上是否能验证**。
+
+### 2.8 现阶段的正确决定
+
+现在不需要立刻把 ML-DSA 写进 production。零基础到实施之间应先完成：
+
+1. 理解 encryption、key exchange、digital signature、hash 与 wallet key 的差别。
+2. 做密码资产清单，找出每个签名和密钥交换发生在哪里。
+3. 确认 backend、wallet、TBC / EVM consumer 与运维系统是否能共同验证。
+4. 比较 public key / signature 大小、速度、存储、gas、DoS limit 与 key rotation。
+5. 先做隔离的离线双签实验，再决定是否值得进入产品路线。
+
+在这些问题回答前，项目应保持现有 V1，不进行 production PQ activation。
 
 ## 3. 截至 2026-12-04 的标准状态
 
