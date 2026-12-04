@@ -363,14 +363,14 @@
     <div class="brand-line"><span class="brand-mark">T</span><span>TBC DEVNET · ENGINEERING &amp; RESEARCH</span></div>
     <p class="eyebrow" style="color:#70d3ec">Weekly Project Progress Report</p>
     <h1>项目进度、学习与验证综合报告</h1>
-    <p class="cover-subtitle">Bridge 往返自动化、Market / Oracle 聚合与质量过滤、TuringUSD 实测、Learning Round、2-of-3 Signer Runtime、历史 replay、本机 hash-chain anchor、domain-separated EIP-712 专用签名检查点、external-head CAS / witness receipt 协议、file / PostgreSQL standalone runtime、专用角色 provisioning、8 款外部 Oracle 产品研究、抗量子准备度与专题学习问答</p>
+    <p class="cover-subtitle">Bridge 往返自动化、Market / Oracle 安全聚合、TuringUSD 实测，以及可重放与可签名的证据链研究；附外部 Oracle、抗量子准备度和专题学习记录。</p>
     <div class="cover-meta">
-      <div><small>Reporting period</small><strong>30 November – 6 December 2026</strong></div>
+      <div><small>Reporting period · evidence through 4 Dec</small><strong>30 November – 6 December 2026</strong></div>
       <div><small>Document purpose</small><strong>Management Delivery &amp; Learning Review</strong></div>
       <div><small>Environment</small><strong>Testnet / Devnet / Learning Lab</strong></div>
-      <div><small>Overall status</small><strong>Core flows verified; production activation blocked</strong></div>
+      <div><small>Overall status</small><strong>Testnet / learning core flows verified; production activation blocked</strong></div>
     </div>
-    <div class="page-footer" style="color:#8db9cd">Internal progress report · No secrets included</div>
+    <div class="page-footer" style="color:#8db9cd">Internal progress report · Prepared 4 Dec 2026 · Evidence through 4 Dec · No secrets included</div>
     <div class="page-number" style="color:#8db9cd">01</div>
   </section>
 
@@ -378,13 +378,13 @@
     <p class="eyebrow">Executive Summary</p>
     <h2>本周成果一页看懂</h2>
     <div class="callout">
-      报告把 Bridge、Market / Oracle、TuringUSD 与工具工作整理成一条完整学习路径：跨链资产可往返、行情可实时聚合与拒绝异常、分钟证据可重放；本周进一步完成 2-of-3 signer runtime、不改变既有 v1 的 fixed-point v2 reference / shadow，以及带一致快照、固定上界、输入指纹、unsigned detached manifest、离线验证、本机 hash-chain ledger、domain-separated EIP-712 专用签名检查点、provider-neutral external-head CAS / witness receipt 协议、file / PostgreSQL standalone runtime 与 admin-only 专用角色 provisioning。同时从四个维度比较 8 款外部 Oracle 产品，并以官方标准与代码审计建立抗量子 CBOM v0 和迁移顺序。
+      本周形成三项可交付结果：① Bridge testnet 往返与实时状态；② 五路行情聚合、异常拒绝和确定性 replay 证据；③ 默认关闭的 2-of-3 signed-report 学习 runtime 与受限 PostgreSQL standalone 路径。另完成 TuringUSD live 借贷观察、8 款外部 Oracle 比较及抗量子准备度研究。现阶段适合 testnet / learning，不应作为生产借贷或清算的唯一基础。
     </div>
 
     <div class="metrics">
       <div class="metric"><strong>5</strong><span>实时市场／换算 feeds</span></div>
       <div class="metric"><strong>8</strong><span>外部 Oracle 产品架构研究</span></div>
-      <div class="metric"><strong>360 + 3</strong><span>非重复常规 Node + 真实 PostgreSQL integration；另验 14 vectors</span></div>
+      <div class="metric"><strong>360/360</strong><span>Node；另有 PostgreSQL 3/3、vectors 14/14、Bridge 7/7</span></div>
       <div class="metric"><strong>2/3</strong><span>Signed-report quorum rule</span></div>
     </div>
 
@@ -400,7 +400,8 @@
       <h3>本周最重要的认知</h3>
       <p><strong>WebSocket 解决“更新快”，精确整数解决“跨语言决策一致”，签名证明“哪些 key 同意同一份证据”；三者都不会自动证明原始行情真实。</strong>Standalone CLI 现已明确选择 file 或 PostgreSQL backend；PostgreSQL 路径使用私有连接文件、独立连接池与精确受限角色，并有显式 admin provisioner。它仍未部署到独立主机／故障域，因此外部 current/latest、跨主机 HA、可信时间与 WORM retention 仍未被实际证明。</p>
     </div>
-    <div class="page-footer">Weekly Project Progress Report · 6 Dec 2026</div><div class="page-number">02</div>
+    <p class="tiny muted" style="margin-top:2mm"><strong>Reading guide：</strong>pp. 1–11 为管理摘要、系统关系、成果、证据、风险与下一步；pp. 12–28 为技术与学习附录。报告周期为 30 Nov–6 Dec，当前证据截至 4 Dec 2026。<strong>Decision requested：</strong>批准独立 test deployment，并取得 TuringUSD consumer 规格；本报告不申请 production activation。</p>
+    <div class="page-footer">Reporting period ending 6 Dec 2026 · Evidence through 4 Dec</div><div class="page-number">02</div>
   </section>
 
   <section class="page" id="page-3">
@@ -593,7 +594,7 @@
       <thead><tr><th style="width:29%">检查项目</th><th style="width:17%">结果</th><th>覆盖范围 / 说明</th></tr></thead>
       <tbody>
         <tr><td>Market / Oracle regression</td><td class="status-pass">198 pass + 1 opt-in skip</td><td>完整 suite 共 199 项；唯一 skipped 是须显式提供数据库环境的真实 PostgreSQL integration，随后已单独运行通过。覆盖 feed、evidence、v2、file service、共享 replay-head engine 与 PostgreSQL unit adapter。</td></tr>
-        <tr><td>Replay / anchor / external-head tooling（额外）</td><td class="status-pass">138 / 138 通过</td><td>Replay suite 202/202，扣除与 Market 重叠的 67 项后为 135；另加 scenarios 3/3。External-head focused 107/107，含 engine、PostgreSQL unit、file / HTTP / CLI、provisioner 与 receipt / publisher / verifier。</td></tr>
+        <tr><td>Replay / anchor / external-head tooling（额外）</td><td class="status-pass">138 / 138 通过</td><td>Replay suite 202/202，扣除与 Market 重叠的 67 项后为 135；另加 scenarios 3/3。External-head focused 107/107 是上述 suite 的 focused subset，并非额外累加；覆盖 engine、PostgreSQL unit、file / HTTP / CLI、provisioner 与 receipt / publisher / verifier。</td></tr>
         <tr><td>真实 PostgreSQL restricted-role integration</td><td class="status-pass">3 / 3 通过</td><td>本地 PostgreSQL：CAS / restart / append-only 行为；精确角色、ACL 与 immutable scope provisioning；拒绝预先存在但未绑定 scope 的同名角色。所有测试事务均 rollback，未留下测试角色或授权。</td></tr>
         <tr><td>Signer / config（额外）</td><td class="status-pass">24 / 24 通过</td><td>Signer runtime / durable store / readiness 21/21、fail-closed activation config 3/3；不重复计算 Market suite 内的 client parser。</td></tr>
         <tr><td>Bridge focused safety tests</td><td class="status-pass">7 / 7 通过</td><td>身份隔离进度、普通与 EIP-7702 burn、错误 signer、额外 execution 拒绝、精确 TBC payout 与篡改收款人拒绝。</td></tr>
@@ -624,6 +625,7 @@
     </div>
 
     <div class="callout amber small" style="padding:2.8mm 4mm;margin-bottom:0"><strong>测试解释：</strong>非重复常规 Node 自动证据为 Market 198 +（Replay 202 − overlap 67）+ scenarios 3 + Signer 21 + config 3，共 <strong>360/360</strong>；真实 PostgreSQL integration 另列 3/3。独立 Python 14/14、Bridge 7/7 单列，intentional opt-in skip 不计为通过。</div>
+    <div class="callout green small" style="margin-top:3mm"><strong>Submission QA · 4 Dec 2026：</strong>HTML / PDF 均为 28 页，显示页码与 footer 连续；封面、证据页、路线图与末页代表性渲染无裁切；24/24 个外部引用可访问；静态扫描未发现 secret 值或完整敏感钱包地址。本项仅为文档交付审计，没有重新执行应用测试。</div>
     <div class="page-footer">Verification evidence · Through 4 Dec 2026</div><div class="page-number">08</div>
   </section>
 
@@ -632,11 +634,11 @@
     <h2>钱包、Faucet、GameFi、代码与报告自动化</h2>
 
     <div class="work-list"><div class="label">Wallet<br/>Session</div><div class="content">
-      <ul><li>新增同一 Chrome session 的 unlock marker；关闭 Auto Lock 后，重新打开 popup / side panel 不应立即要求密码。</li><li>不保存 password 或 private key；Chrome 重启、extension reload、manual lock 或 logout 后仍会要求密码。</li></ul>
+      <ul><li>已完成同一 Chrome session 的 unlock-marker 源码改动，并通过 typecheck / production build；浏览器功能回归仍待执行。</li><li>设计不保存 password 或 private key；预期 Chrome 重启、extension reload、manual lock 或 logout 后仍要求密码，须由 browser test 验证。</li></ul>
     </div></div>
 
     <div class="work-list"><div class="label">Sepolia<br/>Faucet</div><div class="content">
-      <ul><li>Reminder 从 <code>.env</code> 读取 <code>METAMASK_TESTER_ADDRESS</code>、检查到期时间与 endpoint、复制地址、打开 Google Sepolia Faucet 并播放系统提示音。</li><li>本地 extension 只负责预填地址；不会绕过网页限制，也不会替用户点击 Claim。</li></ul>
+      <ul><li>Reminder 与预填 extension 的源码／静态检查已通过：从 <code>.env</code> 读取测试地址、检查到期时间与 endpoint、复制地址、打开 Faucet 并播放提示音；网页端到端功能仍待验证。</li><li>Extension 只负责预填地址；不会绕过网页限制，也不会替用户点击 Claim。</li></ul>
     </div></div>
 
     <div class="work-list"><div class="label">GameFi<br/>Research</div><div class="content">
@@ -648,7 +650,7 @@
     </div></div>
 
     <div class="work-list"><div class="label">Weekly<br/>Report</div><div class="content">
-      <ul><li>新增可重复使用的 <code>weekly-progress-pdf</code> Skill，并通过仓库 <code>AGENTS.md</code> 绑定 living-report 更新规则；源码与本地安装版本均通过 Codex 官方结构验证器。</li><li>后续完成学习、开发、测试或验证时，会综合更新 HTML/PDF，并区分自动测试、手动观察、研究发现、推论与未验证计划。</li><li>Skill 包含周期间安全 rollover、临时 PDF 验证后再替换，以及按需使用 diagram、flowchart、table 或证据截图的规则。</li></ul>
+      <ul><li>建立可重复的 HTML / PDF reporting pipeline，统一 living-report 更新规则、证据分类、敏感信息排除与渲染验证。</li><li>后续完成学习、开发、测试或验证时，会综合更新 HTML/PDF，并区分自动测试、手动观察、研究发现、推论与未验证计划。</li><li>流程包含周期间安全 rollover、临时 PDF 验证后再替换，以及按需使用 diagram、flowchart、table 或证据截图的规则。</li></ul>
     </div></div>
 
     <p class="section-label">Ecosystem destination finding</p>
@@ -717,7 +719,7 @@
 
     <div class="decision-box">
       <h3>本周总结</h3>
-      <p>已完成 Bridge round-trip、实时 Market、active Quality Gate v1、默认关闭的 2-of-3 runtime，以及带一致快照、固定上界、输入指纹、unsigned manifest、离线验证、本机 hash-chain anchor、domain-separated EIP-712 专用签名检查点、provider-neutral external-head 协议、file / PostgreSQL standalone runtime 与 admin-only role provisioner 的 fixed-point v2 replay。3/3 harness tests 覆盖 12 个 synthetic policy cases；真实数据库 integration 3/3。系统已区分自动测试、现场观察、本地 standalone runtime 证据与尚未部署的独立 external-head service；active v1 未切换。</p>
+      <p>已完成 Bridge round-trip、实时 Market、active Quality Gate v1、默认关闭的 2-of-3 runtime，以及带一致快照、固定上界、输入指纹、unsigned manifest、离线验证、本机 hash-chain anchor、domain-separated EIP-712 专用签名检查点、provider-neutral external-head 协议、file / PostgreSQL standalone runtime 与 admin-only role provisioner 的 fixed-point v2 replay。Scenario harness 3/3，覆盖 12 个 expected-policy decisions；真实数据库 integration 3/3。系统已区分自动测试、现场观察、本地 standalone runtime 证据与尚未部署的独立 external-head service；active v1 未切换。</p>
     </div>
 
     <div class="page-footer">Next steps &amp; learning summary</div><div class="page-number">11</div>
@@ -728,27 +730,27 @@
     <h2>下一步该学什么：从“有价格”到“价格可安全使用”</h2>
 
     <div class="callout green small">
-      <strong>P0 进度：active v1、deterministic v2 reference / shadow、只读历史 replay、unsigned manifest、本机 hash-chain anchor、专用签名 checkpoint、external-head 协议、file / PostgreSQL standalone runtime 与显式 admin provisioner 已验证。</strong>
+      <strong>Evidence-pipeline 进度：active v1、deterministic v2 reference / shadow、只读历史 replay、unsigned manifest、本机 hash-chain anchor、专用签名 checkpoint、external-head 协议、file / PostgreSQL standalone runtime 与显式 admin provisioner 已验证。</strong>
       PostgreSQL 路径已用受限角色和独立 session 验证 exact transition、并发单一 winner 与 restart recovery；它仍未部署到独立 monotonic service，也没有 WORM、HA 或生产阈值结论。
     </div>
 
     <div class="flow-row">
       <div class="flow-step current"><strong>1 · Market truth · 部分完成</strong><span>bid/ask、时间与单位已检查；depth/trade/身份仍缺</span></div><div class="arrow">→</div>
-      <div class="flow-step current"><strong>2 · Robust aggregate</strong><span>v1 active；v2 shadow / vectors / read-only replay</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>2 · Deterministic aggregate</strong><span>v1 active；v2 shadow / vectors / read-only replay；阈值未生产校准</span></div><div class="arrow">→</div>
       <div class="flow-step current"><strong>3 · Signed report · 学习 runtime</strong><span>canonical evidence、3 endpoints、2-of-3；默认关闭</span></div><div class="arrow">→</div>
       <div class="flow-step future"><strong>4 · Safe consumption</strong><span>链上 verifier、consumer guard、监控、治理与应急</span></div>
     </div>
 
     <p class="section-label">Learning tracks and completion evidence</p>
     <table class="compact" style="margin-bottom:3mm">
-      <thead><tr><th style="width:8%">优先级</th><th style="width:24%">学习模块</th><th style="width:34%">需要回答的问题</th><th>完成证据</th></tr></thead>
+      <thead><tr><th style="width:8%">优先级</th><th style="width:24%">学习模块</th><th style="width:34%">需要回答的问题</th><th>当前证据 / remaining gap</th></tr></thead>
       <tbody>
         <tr><td><strong>P0</strong></td><td>资产身份与单位</td><td>pair、chain、contract、decimals、quote currency 和倒数换算是否一致？</td><td>Source registry + 转换单元测试</td></tr>
-        <tr><td><strong>P0</strong></td><td>市场微结构</td><td>midpoint 何时失真？spread、depth、slippage、recent trades 如何表示可交易价格？</td><td>拒绝 crossed / wide spread / low depth / stale</td></tr>
+        <tr><td><strong>P0</strong></td><td>市场微结构</td><td>midpoint 何时失真？spread、depth、slippage、recent trades 如何表示可交易价格？</td><td>crossed / wide spread / stale 拒绝已完成；low depth、slippage 与 recent-trade 证据待补</td></tr>
         <tr><td><strong>P0</strong></td><td>聚合与 confidence</td><td>fixed mean、median、weighted median、TWAP 在 outlier、depeg 和 outage 下如何表现？</td><td>v2 BigInt、TS/Python vectors、历史 replay 与 12-case synthetic policy labels 已完成；真实 outcome labels 待补</td></tr>
         <tr><td><strong>P1</strong></td><td>时间与不可变 round</td><td>observedAt、receivedAt、issuedAt、validUntil、roundId 如何防止乱序和过期？</td><td>Unsigned round、transaction-consistent replay、exact-byte manifest、local chain、signed checkpoint、witness protocol 与 file / PostgreSQL standalone runtime 已完成；可信时间、独立 monotonic deployment 及链上 enforcement 待完成</td></tr>
         <tr><td><strong>P1</strong></td><td>签名、domain 与 quorum</td><td>签名证明什么？如何防止 tamper、duplicate signer、wrong deployment 和 replay？</td><td>Canonical report、2-of-3 runtime，以及角色分离的单 signer replay-checkpoint domain / key policy 已完成；independent data / custody 与 checkpoint quorum 待完成</td></tr>
-        <tr><td><strong>P1</strong></td><td>Consumer safety 与 TUSD</td><td>Oracle 失效时哪些操作必须 pause？TUSD peg、流动性和赎回如何与 TBC/USD 区分？</td><td>On-chain consumer verifier harness / circuit-breaker tests + 独立 TUSD 风险文档</td></tr>
+        <tr><td><strong>P1</strong></td><td>Consumer safety 与 TUSD</td><td>Oracle 失效时哪些操作必须 pause？TUSD peg、流动性和赎回如何与 TBC/USD 区分？</td><td>TypeScript consumer-gate / replay / expiry tests 已完成；deployed on-chain verifier、breaker 与正式 TUSD risk spec 待完成</td></tr>
       </tbody>
     </table>
 
@@ -907,7 +909,7 @@
     <table class="compact" style="font-size:7.5pt;line-height:1.28;margin-bottom:3mm">
       <thead><tr><th style="width:23%">证据类型</th><th>结果</th></tr></thead>
       <tbody>
-        <tr><td><strong>Automated</strong></td><td>Focused checkpoint 43/43；external-head 107/107；Market 198 pass + 1 intentional opt-in skip（199 total）、Replay 202/202、真实 PostgreSQL integration 3/3、Backend build 与 typecheck 通过。</td></tr>
+        <tr><td><strong>Automated</strong></td><td>Focused checkpoint 43/43；external-head 107/107；Market 198 pass + 1 intentional opt-in skip（199 total）、Replay 202/202、真实 PostgreSQL integration 3/3、Backend build 与 typecheck 通过。Focused suites 有重叠；非重复 canonical total 见 p. 8 的 360/360。</td></tr>
         <tr><td><strong>Security review</strong></td><td>已修复 predecessor 声明时间倒退、runtime-role scope binding、TRUNCATE guard 与 nested SQLSTATE mapping。没有创建、读取或激活生产 private key；剩余信任边界在本页与下一页明确保留。</td></tr>
         <tr><td><strong>Current limitation</strong></td><td>PostgreSQL standalone runtime 已本地验证但尚未独立部署；single checkpoint signer / single witness 无 TLS、HA、独立 fault domain 或 WORM。受限 DB credential 与 witness process 仍是同一 trust domain。</td></tr>
         <tr><td><strong>Unverified plan</strong></td><td>尚未在目标环境执行 admin provisioning 或部署独立 external service，也未验证可信时间、replication / failover、production custody、on-chain consumer 或自动 key rotation。</td></tr>
@@ -961,7 +963,7 @@
     <p class="section-label">Evidence classification</p>
     <table class="compact" style="font-size:7.4pt;line-height:1.25;margin-bottom:3mm">
       <tbody>
-        <tr><td style="width:23%"><strong>Automated tests</strong></td><td>External-head 107/107；Market 198 pass + 1 intentional skip（199 total）、Replay 202/202；Backend build / typecheck、Python 14/14 与 diff check 通过。</td></tr>
+        <tr><td style="width:23%"><strong>Automated tests</strong></td><td>External-head 107/107；Market 198 pass + 1 intentional skip（199 total）、Replay 202/202；Backend build / typecheck、Python 14/14 与 diff check 通过。Focused suites 有重叠；非重复 canonical total 见 p. 8。</td></tr>
         <tr><td><strong>Local integration</strong></td><td>真实 PostgreSQL 3/3：CAS / restart / append-only；65,537-byte request 与 32,769-byte receipt 均以 <code>22023</code> 拒绝且 0 rows；精确 role / ACL / scope provision 后 rollback；预先存在但未绑定 scope 的角色被拒绝并 rollback。测试无状态残留。</td></tr>
         <tr><td><strong>Current limitation</strong></td><td>代码已可运行，但尚未在目标环境执行管理员 provisioning，也未作为独立 service 部署；不同 host、HA、WORM 与可信时间未证明。</td></tr>
         <tr><td><strong>Next step</strong></td><td>在目标环境执行 provisioner，部署独立 fault domain，并补 TLS、connection / rate / statement limits、HA／恢复、retention audit、NOLOGIN function owner 与 rollover / archive。</td></tr>
@@ -1074,6 +1076,7 @@
       <div class="flow-step future"><strong>Withdraw TBC</strong><span>减少抵押品</span></div><div class="arrow">→</div>
       <div class="flow-step blocked"><strong>Close</strong><span>清债并取回全部</span></div>
     </div>
+    <p class="tiny muted" style="margin-top:-1mm">此处颜色仅区分动作，不代表本周完成状态；实际验证范围见 p. 8。</p>
 
     <table class="compact">
       <thead><tr><th style="width:31%">之前提出的问题</th><th>整理后的答案与判断边界</th></tr></thead>
@@ -1101,7 +1104,7 @@
       <div class="flow-step partial"><strong>Browser signal</strong><span>online / connection change</span></div><div class="arrow">→</div>
       <div class="flow-step current"><strong>Health probe</strong><span>/api/health/ready</span></div><div class="arrow">→</div>
       <div class="flow-step done"><strong>2 successes</strong><span>最多 6 次检查</span></div><div class="arrow">→</div>
-      <div class="flow-step future"><strong>1 reconnect</strong><span>失败即停止</span></div><div class="arrow">→</div>
+      <div class="flow-step current"><strong>1 reconnect</strong><span>失败即停止</span></div><div class="arrow">→</div>
       <div class="flow-step done"><strong>Snapshot</strong><span>重新读取权威状态</span></div>
     </div>
 
