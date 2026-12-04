@@ -645,6 +645,12 @@ claim that an independent external fault domain already exists. The service:
   listeners are intentionally outside this reference server. The loopback CLI
   also sets 5-second header, 10-second request and 5-second keep-alive timeouts.
 
+Storage selection is mandatory and fail-closed. `--storage-backend file` keeps
+the single-process reference behavior described above. `--storage-backend
+postgres` opens the serializable PostgreSQL implementation through a dedicated
+runtime login. The process never falls back from PostgreSQL to files after a
+connection, migration, scope or privilege failure.
+
 Prepare a current-user-owned `0700` state directory and separate witness key and
 bearer-token files with mode `0600`, then start one process. The two secrets must
 not be the same path or hard-linked inode:
@@ -653,7 +659,69 @@ not be the same path or hard-linked inode:
 npm run market:quality-v2:replay:anchor:checkpoint:head:serve -- \
   --host 127.0.0.1 \
   --port 3102 \
+  --storage-backend file \
   --state-dir /secure/replay-head-state \
+  --witness-private-key /secure/replay-head-witness.key \
+  --auth-token-file /secure/replay-head.token \
+  --store-id 0x<64-lowercase-hex> \
+  --environment-id 0x<64-lowercase-hex> \
+  --namespace-id 0x<derived-64-lowercase-hex> \
+  --ledger-id 0x<64-lowercase-hex> \
+  --deployment-id 0x<64-lowercase-hex> \
+  --expected-checkpoint-key-id replay-checkpoint-v1 \
+  --expected-checkpoint-signer-address 0x<checksummed-dedicated-address> \
+  --witness-key-id replay-head-witness-v1 \
+  --expected-witness-address 0x<checksummed-separate-address>
+```
+
+For PostgreSQL, first run the administrator-only provisioner against an already
+migrated database. `DATABASE_URL` is accepted only from the process environment
+(normally injected by a local secret manager); it is never accepted as a command
+argument. The runtime password file must be current-user-owned mode `0600`, have
+one link, and contain exactly 64 lowercase hexadecimal characters with an
+optional final newline. The command creates or verifies one `NOINHERIT` login,
+removes broad direct privileges, grants only scope/receipt `SELECT` plus the
+append function, and inserts one immutable role-to-scope binding. An exact rerun
+is idempotent. Conflicting bindings, unsafe role attributes, memberships,
+ownership, excessive effective table privileges, or a missing role for an
+existing binding fail before authorization is recreated. Ownership checks cover
+the major audited PostgreSQL catalogs used by this schema; they are not a proof
+that the role owns no object in every extension-specific catalog.
+
+```bash
+npm run market:quality-v2:replay:anchor:checkpoint:head:provision:postgres -- \
+  --runtime-role replay_head_runtime_v1 \
+  --runtime-password-file /secure/replay-head-db.password \
+  --scope-id <lowercase-uuid-v4> \
+  --store-id 0x<64-lowercase-hex> \
+  --environment-id 0x<64-lowercase-hex> \
+  --namespace-id 0x<derived-64-lowercase-hex> \
+  --ledger-id 0x<64-lowercase-hex> \
+  --deployment-id 0x<64-lowercase-hex> \
+  --checkpoint-signer-key-id replay-checkpoint-v1 \
+  --checkpoint-signer-address 0x<checksummed-dedicated-address> \
+  --witness-key-id replay-head-witness-v1 \
+  --witness-address 0x<checksummed-separate-address>
+```
+
+The provisioner assumes the reviewed migrations are already installed. It
+checks the expected table and function signatures, but does not hash or
+re-attest the function body, owner or `SECURITY DEFINER` setting. Treat the
+migration/database owner as a trust root. Because PostgreSQL role DDL contains
+the generated password value, statement logging for this administrative command
+must be disabled or redacted.
+
+Create a separate mode-`0600`, single-link URL file containing exactly one
+`postgresql://` URL whose username is the provisioned runtime role, then start
+the same loopback server with PostgreSQL storage:
+
+```bash
+npm run market:quality-v2:replay:anchor:checkpoint:head:serve -- \
+  --host 127.0.0.1 \
+  --port 3102 \
+  --storage-backend postgres \
+  --postgres-database-url-file /secure/replay-head-runtime.url \
+  --postgres-runtime-role replay_head_runtime_v1 \
   --witness-private-key /secure/replay-head-witness.key \
   --auth-token-file /secure/replay-head.token \
   --store-id 0x<64-lowercase-hex> \
@@ -671,15 +739,17 @@ For an isolated local protocol test only, replace `--auth-token-file` with the
 explicit `--allow-unauthenticated-loopback` flag. The existing publisher can use
 `http://127.0.0.1:3102/v1/replay-head` together with `--allow-http-loopback`.
 
-This file-backed implementation is linearizable only among calls sharing one
-service instance. It does not add a cross-process lock, TLS termination,
-replication, independently operated custody or WORM media. Therefore it is a
-reference implementation and integration target, not proof of external
-independence, immutable retention, trusted time, multi-witness quorum or the
-truth of the original exchange/database observations. A production deployment
-must move the same validated transaction into an independently operated
-serializable datastore or equivalent monotonic service, add authenticated TLS
-and audit its recovery/retention controls. The reference file service also caps
+The file-backed implementation is linearizable only among calls sharing one
+service instance. The PostgreSQL backend adds cross-process serializable CAS and
+durable append-only database rows, but the current runtime process, database
+credential and witness key still share one operator trust domain. Neither mode
+adds TLS termination, replication, independently operated custody or WORM media.
+Therefore they remain reference implementations and integration targets, not
+proof of external independence, immutable retention, trusted time,
+multi-witness quorum or the truth of the original exchange/database
+observations. A production deployment must place the database and witness in an
+independently operated fault domain, add authenticated TLS and audit its
+recovery/retention controls. The reference file service also caps
 one authenticated recovery chain at 100,000 committed heads and refuses the
 next successor; a long-lived deployment needs an audited rollover/archive
 design rather than raising that bound casually. No service command activates

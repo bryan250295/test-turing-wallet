@@ -23,6 +23,10 @@ import {
 	MARKET_QUALITY_REPLAY_HEAD_HTTP_V1_PATH,
 	createMarketQualityReplayHeadHttpHandlerV1,
 } from './market-quality-replay-head-http-v1';
+import {
+	MarketQualityReplayHeadServiceV1Error,
+	type MarketQualityReplayHeadServiceV1,
+} from './market-quality-replay-head-service-contract-v1';
 import { MarketQualityReplayHeadFileServiceV1 } from './market-quality-replay-head-service-v1';
 
 // Public deterministic test keys only. Never use them for a deployment.
@@ -91,9 +95,12 @@ function bootstrapRequest(candidate: MarketQualityReplayCheckpointV1Envelope): M
 	};
 }
 
-async function startFixture(bearerToken: string | null = null): Promise<RunningFixture> {
+async function startFixture(
+	bearerToken: string | null = null,
+	serviceOverride?: MarketQualityReplayHeadServiceV1,
+): Promise<RunningFixture> {
 	const directory = await mkdtemp(join(tmpdir(), 'replay-head-http-'));
-	const service = await MarketQualityReplayHeadFileServiceV1.open({
+	const service = serviceOverride ?? await MarketQualityReplayHeadFileServiceV1.open({
 		rootDirectory: directory,
 		clock: () => 1_796_400_000n,
 		scopes: [{
@@ -445,6 +452,71 @@ test('optionally requires a constant-time compared bearer credential without ech
 			headers: { ...scopeHeaders, authorization: `Bearer ${token}` },
 		});
 		assert.equal(accepted.status, 404);
+	} finally {
+		await stopFixture(fixture);
+	}
+});
+
+test('maps unavailable or corrupt storage to a sanitized 503 response', async () => {
+	for (const code of ['storage-unavailable', 'storage-corruption'] as const) {
+		const sensitiveCause = `sensitive-${code}-database-cause`;
+		const service: MarketQualityReplayHeadServiceV1 = {
+			async getCurrentHead() {
+				throw new MarketQualityReplayHeadServiceV1Error(
+					code,
+					'Sensitive storage failure detail must stay internal.',
+					{ cause: new Error(sensitiveCause) },
+				);
+			},
+			async compareAndSet() {
+				throw new Error('Unexpected compare-and-set call.');
+			},
+		};
+		const fixture = await startFixture(null, service);
+		try {
+			const result = await call(fixture.port, {
+				headers: buildMarketQualityReplayHeadScopeHeadersV1(SCOPE),
+			});
+			assert.equal(result.status, 503);
+			assert.equal(result.headers['cache-control'], 'no-store');
+			assert.equal(result.headers['x-content-type-options'], 'nosniff');
+			assert.deepEqual(JSON.parse(result.body), {
+				error: {
+					code: 'storage-unavailable',
+					message: 'The replay-head store is unavailable.',
+				},
+			});
+			assert.doesNotMatch(result.body, /Sensitive storage failure detail|sensitive-.*-database-cause/);
+		} finally {
+			await stopFixture(fixture);
+		}
+	}
+});
+
+test('maps an unexpected service exception to a sanitized 500 response', async () => {
+	const service: MarketQualityReplayHeadServiceV1 = {
+		async getCurrentHead() {
+			throw new Error('sensitive-unexpected-service-cause');
+		},
+		async compareAndSet() {
+			throw new Error('Unexpected compare-and-set call.');
+		},
+	};
+	const fixture = await startFixture(null, service);
+	try {
+		const result = await call(fixture.port, {
+			headers: buildMarketQualityReplayHeadScopeHeadersV1(SCOPE),
+		});
+		assert.equal(result.status, 500);
+		assert.equal(result.headers['cache-control'], 'no-store');
+		assert.equal(result.headers['x-content-type-options'], 'nosniff');
+		assert.deepEqual(JSON.parse(result.body), {
+			error: {
+				code: 'internal-error',
+				message: 'The replay-head service could not complete the request.',
+			},
+		});
+		assert.doesNotMatch(result.body, /sensitive-unexpected-service-cause/);
 	} finally {
 		await stopFixture(fixture);
 	}

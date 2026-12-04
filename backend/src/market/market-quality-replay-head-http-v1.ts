@@ -262,7 +262,7 @@ function mappedServiceFailure(error: MarketQualityReplayHeadServiceV1Error) {
 }
 
 /**
- * Build an exact-path Node HTTP handler around the local file service.
+ * Build an exact-path Node HTTP handler around a replay-head storage service.
  *
  * The handler intentionally does not load keys/tokens or open a socket. Those
  * process concerns stay at a separate deployment boundary.
