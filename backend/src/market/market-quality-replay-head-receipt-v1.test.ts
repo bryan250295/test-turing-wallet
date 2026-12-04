@@ -301,6 +301,45 @@ test('successor increments exactly and couples the checkpoint predecessor to the
 	));
 });
 
+test('requires nondecreasing committedAt across the authenticated receipt chain', async () => {
+	const checkpoint1 = await checkpointGenesis();
+	const checkpoint2 = await checkpointSuccessor(checkpoint1);
+	const receipt1 = await signedReceipt(checkpoint1, null);
+	const previousCommittedAt = BigInt(receipt1.message.committedAt);
+
+	await assert.rejects(
+		() => receiptMessage(checkpoint2, receipt1, {
+			committedAt: previousCommittedAt - 1n,
+		}),
+		/committedAt must not precede its predecessor/,
+	);
+
+	const equalTimeReceipt = await signedReceipt(checkpoint2, receipt1, {
+		committedAt: previousCommittedAt,
+	});
+	await assert.doesNotReject(() => verifyMarketQualityReplayHeadReceiptV1(
+		serializeMarketQualityReplayHeadReceiptV1(equalTimeReceipt),
+		expectations(checkpoint2, receipt1),
+	));
+
+	const rollbackMessage = {
+		...(await receiptMessage(checkpoint2, receipt1)),
+		committedAt: previousCommittedAt - 1n,
+	};
+	const signedRollback = await signMarketQualityReplayHeadReceiptV1(rollbackMessage, {
+		keyId: WITNESS.keyId,
+		account: WITNESS_ACCOUNT,
+		checkpointSigner: CHECKPOINT_SIGNER,
+	});
+	await assert.rejects(
+		() => verifyMarketQualityReplayHeadReceiptV1(
+			serializeMarketQualityReplayHeadReceiptV1(signedRollback),
+			expectations(checkpoint2, receipt1),
+		),
+		/committedAt must not precede its predecessor/,
+	);
+});
+
 test('requires pinned store, environment, namespace, ledger, deployment and exact receipt ID', async () => {
 	const checkpoint = await checkpointGenesis();
 	const receipt = await signedReceipt(checkpoint, null);

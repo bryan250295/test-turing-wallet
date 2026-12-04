@@ -953,14 +953,18 @@ export async function executeMarketQualityReplayHeadPublication(
 		});
 	}
 	// Validate the exact checkpoint-to-prior-receipt transition locally before
-	// making any potentially state-changing request. The service supplies the
-	// real committedAt value and witness signature after its atomic CAS.
+	// making any potentially state-changing request. Reuse the predecessor's
+	// declared time so the preflight is nondecreasing without pretending to know
+	// the service clock; the service supplies the real committedAt value and
+	// witness signature after its atomic CAS.
 	await buildMarketQualityReplayHeadReceiptV1({
 		storeId: options.storeId,
 		environmentId: options.environmentId,
 		ledgerId: options.ledgerId,
 		deploymentId: options.deploymentId,
-		committedAt: 1n,
+		committedAt: previousReceipt === null
+			? 1n
+			: BigInt(previousReceipt.message.committedAt),
 		checkpoint,
 		checkpointSigner,
 		witness,

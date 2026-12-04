@@ -657,6 +657,9 @@ function assertExactSuccessor(
 	if (message.revision !== previous.revision + 1n) {
 		throw new Error('Replay head receipt revision must increment its predecessor by one.');
 	}
+	if (message.committedAt < previous.committedAt) {
+		throw new Error('Replay head receipt committedAt must not precede its predecessor.');
+	}
 	if (message.previousReceiptId !== previousEnvelope.receiptId
 		|| message.previousCheckpointId !== previous.checkpointId) {
 		throw new Error('Replay head receipt predecessor IDs do not exactly match the supplied predecessor.');

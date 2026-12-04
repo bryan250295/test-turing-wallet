@@ -711,6 +711,44 @@ test('fail-stops instead of serving stale state when head rename succeeds but di
 	}
 });
 
+test('rejects a successor when the service clock rolls back and preserves the authenticated head', async () => {
+	const directory = await mkdtemp(join(tmpdir(), 'replay-head-service-v1-clock-rollback-'));
+	try {
+		const committedAtValues = [1_796_256_500n, 1_796_256_499n];
+		const service = await MarketQualityReplayHeadFileServiceV1.open({
+			rootDirectory: directory,
+			scopes: [configuration()],
+			clock: () => committedAtValues.shift()!,
+		});
+		const genesis = await checkpoint(null, 'clock-rollback-genesis');
+		const first = await service.compareAndSet(
+			serializeMarketQualityReplayHeadCasRequestV1(request(scope(), genesis, null)),
+			buildMarketQualityReplayHeadScopeHeadersV1(scope()),
+		);
+		const successor = await checkpoint(genesis, 'clock-rollback-successor');
+		await assert.rejects(
+			service.compareAndSet(
+				serializeMarketQualityReplayHeadCasRequestV1(
+					request(scope(), successor, first.receipt),
+				),
+				buildMarketQualityReplayHeadScopeHeadersV1(scope()),
+			),
+			(error: unknown) => error instanceof MarketQualityReplayHeadFileServiceV1Error
+				&& error.code === 'invalid-request',
+		);
+		assert.deepEqual(await service.getCurrentHead(scope()), first.receipt);
+
+		const restarted = await MarketQualityReplayHeadFileServiceV1.open({
+			rootDirectory: directory,
+			scopes: [configuration()],
+			clock: clock(),
+		});
+		assert.deepEqual(await restarted.getCurrentHead(scope()), first.receipt);
+	} finally {
+		await removeFixture(directory);
+	}
+});
+
 test('treats an invalid service clock as a server failure rather than an invalid CAS request', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'replay-head-service-v1-clock-'));
 	try {

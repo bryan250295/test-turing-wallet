@@ -547,9 +547,10 @@ time, it:
 3. authenticates the current receipt against the pinned witness and requires
    the request's entire expected `(revision, receiptId, checkpointId)` tuple to
    match it; and
-4. reuses the receipt/checkpoint primitives to require the exact next index and
-   matching previous checkpoint ID, anchor sequence and head digest, returning
-   the exact next receipt message for witness signing.
+4. reuses the receipt/checkpoint primitives to require the exact next index,
+   matching previous checkpoint ID, anchor sequence and head digest, and a
+   `committedAt` value no earlier than its predecessor, returning the exact next
+   receipt message for witness signing.
 
 The service must call this validator against the current head read inside the
 same serializable transaction or equivalent linearizable CAS. It must atomically
@@ -596,13 +597,17 @@ receipt. Revision 1 may bootstrap from any otherwise valid signed checkpoint. It
 proves that the witness declared that checkpoint as the starting head; it does
 not retroactively prove that the checkpoint's earlier local history was
 externally retained. Every later receipt must be the exact next revision and
-must extend the checkpoint ID in the previous receipt.
+must extend the checkpoint ID in the previous receipt. Its witness-declared
+`committedAt` may equal but must not precede the prior receipt. Equality is
+allowed because multiple commits can occur within one clock-resolution unit.
 
 The verifier's success scope is intentionally
 `historical-offline-receipt-transition`. It authenticates the configured
 checkpoint signer and witness, exact receipt ID, identities, checkpoint binding
 and one predecessor transition. It neither queries nor proves the service's
-current head. `committedAt` is a witness assertion, not trusted time.
+current head. The nondecreasing rule detects a declared-time rollback inside
+the supplied authenticated chain; `committedAt` remains a witness assertion,
+not trusted time.
 
 The publication output is installed atomically as a current-user-owned `0444`
 regular file, and an identical existing file is idempotent. This is local
@@ -629,6 +634,8 @@ claim that an independent external fault domain already exists. The service:
   durable;
 - rejects unsafe scope/state files, noncanonical requests, ambiguous headers,
   compressed/oversized bodies, mismatched preconditions and idempotency reuse;
+- rejects a successor whose witness-declared `committedAt` precedes the current
+  authenticated head, leaving that head unchanged and recoverable on restart;
 - exposes exact-path `GET` / `PUT` on `/v1/replay-head`, with no-cache receipt
   responses, quoted receipt-ID ETags and optional timing-safe bearer-digest
   comparison. Rejected bounded bodies are drained for safe keep-alive reuse;
@@ -677,6 +684,11 @@ one authenticated recovery chain at 100,000 committed heads and refuses the
 next successor; a long-lived deployment needs an audited rollover/archive
 design rather than raising that bound casually. No service command activates
 replay or changes the production Oracle consumer policy.
+
+The nondecreasing `committedAt` rule is a protocol tightening: an older retained
+v1 chain containing a declared-time rollback will now fail authenticated
+recovery instead of being served. It does not validate NTP, constrain checkpoint
+`signedAt`, or create a trusted clock.
 
 CLI artifacts are marked `postgres-repeatable-read-read-only-snapshot`. The
 captured first endpoint is checked even for a truncated prefix; a complete scan
