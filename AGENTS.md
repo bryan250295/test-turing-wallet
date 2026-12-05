@@ -4,12 +4,14 @@
 
 After completing substantive project-related learning, research, implementation, refactoring, testing, validation, review, or live inspection, use `$weekly-progress-pdf` before handing the result back to the user.
 
-Active reporting period: 30 Nov–6 Dec 2026.
+Active reporting period: 7–13 Dec 2026.
 
 Treat the following files as the active living weekly progress report:
 
-- `docs/weekly-progress-report-2026-12-06-standalone.html`
-- `docs/weekly-progress-report-2026-12-06-standalone.pdf`
+- `docs/weekly-progress-report-2026-12-13-standalone.html`
+- `docs/weekly-progress-report-2026-12-13-standalone.pdf`
+
+This reporting period was opened early on 4 Dec 2026 after the prior report was submitted. Any work performed from 4–6 Dec must be labelled `pre-period preparation` with its actual date and must not be counted as 7–13 Dec completion or verification evidence.
 
 The skill must:
 
@@ -19,4 +21,4 @@ The skill must:
 4. Regenerate the PDF from the updated HTML and verify its page count and representative pages.
 5. Never include passwords, private keys, session tokens, secret values, or full sensitive wallet data in the report.
 
-On the first substantive task after the active reporting period ends, the skill may create the next consecutive weekly HTML/PDF pair. Preserve prior reports, keep the established reporting cadence, and update the active period and file pointers in this section.
+On the first substantive task after the active reporting period ends, the skill may create the next consecutive weekly HTML/PDF pair. Preserve prior reports, keep the established Monday–Sunday reporting cadence, and update the active period and file pointers in this section.

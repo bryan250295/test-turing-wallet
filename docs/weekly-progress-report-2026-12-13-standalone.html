@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Weekly Project Progress Report — 13 Dec 2026</title>
+  <style>
+    :root {
+      --ink: #132238;
+      --muted: #586a80;
+      --line: #d6e1eb;
+      --panel: #f3f7fb;
+      --navy: #0b1e36;
+      --blue: #1769aa;
+      --cyan: #42b8db;
+      --green: #11865b;
+      --amber: #a86508;
+      --red: #b34343;
+      --purple: #7656b5;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      color: var(--ink);
+      background: #dfe8f1;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+      font-size: 9.8pt;
+      line-height: 1.43;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page {
+      position: relative;
+      width: 210mm;
+      min-height: 297mm;
+      margin: 10mm auto;
+      padding: 14mm 16mm 15mm;
+      background: #fff;
+      box-shadow: 0 12px 40px rgba(22, 49, 80, .14);
+      overflow: hidden;
+      page-break-after: always;
+    }
+
+    .page:last-child { page-break-after: auto; }
+    .page-number, .page-footer { position: absolute; bottom: 7mm; color: #8291a2; font-size: 8pt; }
+    .page-number { right: 16mm; }
+    .page-footer { left: 16mm; }
+
+    h1, h2, h3, h4, p { margin-top: 0; }
+    h1 { margin-bottom: 6mm; font-size: 30pt; line-height: 1.08; letter-spacing: -.035em; }
+    h2 { margin: 0 0 4.5mm; font-size: 19pt; line-height: 1.18; letter-spacing: -.02em; }
+    h3 { margin: 0 0 2mm; font-size: 12pt; line-height: 1.3; }
+    h4 { margin: 0 0 1.5mm; font-size: 10pt; }
+    p { margin-bottom: 2.7mm; }
+    ul, ol { margin: 1.5mm 0 0; padding-left: 5mm; }
+    li { margin: 0 0 1.3mm; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+
+    .eyebrow {
+      margin: 0 0 3.5mm;
+      color: var(--blue);
+      font-size: 8.4pt;
+      font-weight: 850;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .section-label {
+      margin: 0 0 2.5mm;
+      color: var(--blue);
+      font-size: 8.1pt;
+      font-weight: 850;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .muted { color: var(--muted); }
+    .small { font-size: 8.3pt; }
+    .tiny { font-size: 7.5pt; }
+    .status-pass { color: var(--green); font-weight: 800; }
+    .status-watch { color: var(--amber); font-weight: 800; }
+    .status-stop { color: var(--red); font-weight: 800; }
+
+    .cover {
+      color: white;
+      background:
+        radial-gradient(circle at 83% 18%, rgba(66, 184, 219, .40), transparent 31%),
+        radial-gradient(circle at 13% 86%, rgba(77, 116, 206, .33), transparent 36%),
+        linear-gradient(145deg, #07172b 0%, #0d2846 54%, #0a4264 100%);
+    }
+    .cover::after {
+      content: "";
+      position: absolute;
+      width: 150mm;
+      height: 150mm;
+      right: -58mm;
+      bottom: -51mm;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 50%;
+      box-shadow: 0 0 0 20mm rgba(255,255,255,.025), 0 0 0 42mm rgba(255,255,255,.018);
+    }
+    .brand-line { display: flex; align-items: center; gap: 3mm; margin-bottom: 38mm; font-size: 11pt; font-weight: 750; letter-spacing: .04em; }
+    .brand-mark { display: grid; place-items: center; width: 9mm; height: 9mm; border-radius: 2.5mm; color: var(--navy); background: #66d4f1; font-weight: 900; }
+    .cover h1 { max-width: 158mm; }
+    .cover-subtitle { max-width: 155mm; margin-bottom: 14mm; color: #cce4f2; font-size: 13.2pt; line-height: 1.55; }
+    .cover-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; max-width: 151mm; padding-top: 7mm; border-top: 1px solid rgba(255,255,255,.24); }
+    .cover-meta small { display: block; margin-bottom: 1mm; color: #83cce4; font-size: 7.7pt; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .cover-meta strong { font-size: 10.7pt; }
+
+    .callout { margin: 0 0 5mm; padding: 4.2mm 5mm; border-left: 1.4mm solid var(--cyan); border-radius: 1.5mm; background: linear-gradient(90deg, #e7f7fc, #f5f9fc); color: #173d59; }
+    .callout.amber { border-color: #e5a62f; background: #fff8e9; color: #654512; }
+    .callout.green { border-color: #3bb887; background: #ebfaf4; color: #18563f; }
+    .callout.red { border-color: #d16b6b; background: #fff2f2; color: #732d2d; }
+
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-bottom: 6mm; }
+    .metric { padding: 4mm; background: var(--panel); border: 1px solid var(--line); border-radius: 3mm; }
+    .metric strong { display: block; margin-bottom: 1mm; color: var(--blue); font-size: 20pt; line-height: 1; }
+    .metric span { color: var(--muted); font-size: 8.1pt; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5mm; }
+    .card { padding: 4mm; border: 1px solid var(--line); border-radius: 3mm; background: #fff; break-inside: avoid; }
+    .card.panel { background: var(--panel); }
+    .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+    .card .num { display: inline-grid; place-items: center; width: 7mm; height: 7mm; margin-bottom: 2.5mm; border-radius: 50%; background: var(--blue); color: #fff; font-size: 8pt; font-weight: 800; }
+
+    .flow-row { display: grid; grid-template-columns: 1fr 9mm 1fr 9mm 1fr 9mm 1fr; align-items: stretch; margin: 3mm 0 5mm; }
+    .flow-step { padding: 3.4mm 2.5mm; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 3mm; }
+    .flow-step.current { color: #fff; background: linear-gradient(135deg, #0e3152, #176987); border-color: #176987; }
+    .flow-step.done { color: #fff; background: linear-gradient(135deg, #0d684b, #13936a); border-color: #13936a; }
+    .flow-step.partial { color: #fff; background: linear-gradient(135deg, #174c76, #277fa6); border-color: #277fa6; }
+    .flow-step.blocked { background: #fff2f2; border-color: #e8bcbc; }
+    .flow-step.future { background: #fff8e9; border-color: #e7cf9f; }
+    .flow-step strong { display: block; margin-bottom: .8mm; font-size: 9.2pt; }
+    .flow-step span { color: var(--muted); font-size: 7.6pt; line-height: 1.35; }
+    .flow-step.current span { color: #d6edf5; }
+    .flow-step.done span, .flow-step.partial span { color: #d9f3ed; }
+    .flow-row.five { grid-template-columns: 1fr 7mm 1fr 7mm 1fr 7mm 1fr 7mm 1fr; }
+    .arrow { display: grid; place-items: center; color: var(--cyan); font-size: 16pt; }
+
+    .vertical-flow { display: grid; grid-template-columns: 35mm 9mm 1fr; gap: 0; align-items: center; margin-bottom: 2.5mm; }
+    .vertical-flow .source { padding: 3mm; text-align: center; color: #fff; background: var(--navy); border-radius: 2.5mm; font-weight: 750; }
+    .vertical-flow .desc { padding: 3mm 4mm; background: var(--panel); border-radius: 2.5mm; color: var(--muted); }
+
+    .work-list { display: grid; grid-template-columns: 36mm 1fr; margin-bottom: 3mm; border: 1px solid var(--line); border-radius: 3mm; overflow: hidden; break-inside: avoid; }
+    .work-list .label { padding: 3.7mm; color: #fff; background: var(--navy); font-weight: 800; }
+    .work-list .content { padding: 3.7mm 4.5mm; background: #fff; }
+    .work-list .content p:last-child, .work-list .content ul:last-child { margin-bottom: 0; }
+
+    .badge { display: inline-block; margin: 0 1mm 1mm 0; padding: .9mm 2mm; color: #1b506e; background: #e3f4fa; border: 1px solid #b9ddea; border-radius: 999px; font-size: 7.4pt; font-weight: 750; }
+    .badge.green { color: #146344; background: #e8f8f1; border-color: #b8e2d0; }
+    .badge.amber { color: #795111; background: #fff6e3; border-color: #ead19d; }
+    .badge.red { color: #8a3434; background: #fff0f0; border-color: #ebc0c0; }
+
+    table { width: 100%; border-collapse: collapse; margin-bottom: 5mm; font-size: 8.5pt; }
+    th, td { padding: 2.7mm 2.8mm; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    th { color: #fff; background: var(--navy); font-size: 7.7pt; letter-spacing: .03em; }
+    tbody tr:nth-child(even) td { background: #f7fafc; }
+    table.compact { font-size: 7.7pt; line-height: 1.35; }
+    table.compact th, table.compact td { padding: 2.1mm 2.3mm; }
+
+    .formula { margin: 3mm 0 4mm; padding: 4mm 5mm; color: #d9f1fb; background: #0c223a; border-radius: 3mm; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 8.5pt; line-height: 1.65; }
+    .formula strong { color: #79e0bb; }
+
+    .learning { display: grid; grid-template-columns: 11mm 1fr; gap: 3mm; margin-bottom: 3mm; padding: 3.5mm; background: var(--panel); border-radius: 2.5mm; }
+    .learning .icon { display: grid; place-items: center; width: 9mm; height: 9mm; color: #fff; background: var(--purple); border-radius: 2.5mm; font-weight: 900; }
+    .learning p { margin: 0; color: var(--muted); }
+
+    .term-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3mm; }
+    .term { padding: 3.5mm; background: var(--panel); border-radius: 2.5mm; }
+    .term strong { display: block; margin-bottom: 1mm; color: var(--blue); }
+    .term span { color: var(--muted); font-size: 8.3pt; }
+
+    .risk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; margin-bottom: 5mm; }
+    .risk { padding: 3.8mm; background: #fff8ea; border: 1px solid #ead3a6; border-radius: 3mm; }
+    .risk.high { background: #fff2f2; border-color: #e8bcbc; }
+    .risk small { display: block; margin-bottom: 1mm; color: var(--amber); font-size: 7.3pt; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+    .risk.high small { color: var(--red); }
+    .risk p { margin: 0; color: var(--muted); font-size: 8.3pt; }
+
+    .next-list { counter-reset: next; margin: 0; padding: 0; list-style: none; }
+    .next-list li { counter-increment: next; display: grid; grid-template-columns: 9mm 1fr; gap: 3mm; margin: 0 0 2.6mm; padding: 3mm 3.5mm; background: var(--panel); border-radius: 2.5mm; }
+    .next-list li::before { content: counter(next); display: grid; place-items: center; width: 7mm; height: 7mm; color: #fff; background: var(--blue); border-radius: 50%; font-size: 7.5pt; font-weight: 800; }
+
+    .decision-box { margin-top: 5mm; padding: 4.5mm 5.5mm; color: #fff; background: linear-gradient(110deg, var(--navy), #124f77); border-radius: 3mm; }
+    .decision-box h3 { color: #7ed9ef; }
+    .decision-box p, .decision-box ul { margin-bottom: 0; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 2mm; margin: 2mm 0 4mm; }
+    .legend span { padding: 1.3mm 2.5mm; border-radius: 99px; color: #fff; font-size: 7.3pt; font-weight: 750; }
+    .legend .done { background: var(--green); }
+    .legend .learn { background: var(--blue); }
+    .legend .limit { background: var(--amber); }
+    .legend .future { background: var(--purple); }
+
+    /* Dense evidence pages keep every conclusion above the fixed footer in print. */
+    #page-8 { padding-top: 10mm; padding-bottom: 12mm; }
+    #page-8 .eyebrow { margin-bottom: 2mm; }
+    #page-8 h2 { margin-bottom: 2.5mm; font-size: 18pt; }
+    #page-8 > p.muted { margin-bottom: 2.5mm; font-size: 8pt; }
+    #page-8 table.compact { margin-bottom: 2.5mm; font-size: 7.15pt; line-height: 1.22; }
+    #page-8 table.compact th, #page-8 table.compact td { padding: 1.45mm 1.8mm; }
+    #page-8 .section-label { margin-bottom: 1.5mm; }
+    #page-8 .grid-2 { gap: 3mm; }
+    #page-8 .card { padding: 2.8mm 3mm; }
+    #page-8 .card h3 { margin-bottom: 1mm; font-size: 10.5pt; }
+    #page-8 .card ul { margin-top: 1mm; font-size: 7.45pt !important; line-height: 1.22; }
+    #page-8 .card li { margin-bottom: .8mm; }
+    #page-8 .callout { margin-top: 2mm; padding: 2.5mm 3mm !important; font-size: 7.25pt; line-height: 1.22; }
+
+    #page-11 { padding-top: 10mm; padding-bottom: 12mm; }
+    #page-11 .eyebrow { margin-bottom: 2mm; }
+    #page-11 h2 { margin-bottom: 3mm; font-size: 18pt; }
+    #page-11 .next-list li { gap: 2.5mm; margin-bottom: 1.8mm; padding: 2.4mm 3mm; }
+    #page-11 .next-list li::before { width: 6.5mm; height: 6.5mm; }
+    #page-11 .next-list .small { font-size: 7.8pt; line-height: 1.28; }
+    #page-11 .section-label { margin-top: 3mm !important; margin-bottom: 1.8mm; }
+    #page-11 .term-grid { gap: 2.2mm; }
+    #page-11 .term { padding: 2.7mm 3mm; }
+    #page-11 .term strong { margin-bottom: .7mm; }
+    #page-11 .term span { font-size: 7.75pt; line-height: 1.25; }
+    #page-11 .decision-box { margin-top: 3mm; padding: 3.2mm 4mm; font-size: 7.9pt; line-height: 1.3; }
+    #page-11 .decision-box h3 { margin-bottom: 1mm; font-size: 10.5pt; }
+
+    #page-12 { padding-top: 10mm; padding-bottom: 12mm; }
+    #page-12 .eyebrow { margin-bottom: 2mm; }
+    #page-12 h2 { margin-bottom: 3mm; font-size: 18pt; }
+    #page-12 .callout { margin-bottom: 3mm; padding: 3mm 4mm; font-size: 7.8pt; line-height: 1.28; }
+    #page-12 .flow-row { margin: 2mm 0 3mm; }
+    #page-12 .flow-step { padding: 2.5mm 1.8mm; }
+    #page-12 .flow-step strong { font-size: 8.5pt; }
+    #page-12 .flow-step span { font-size: 7pt; }
+    #page-12 .section-label { margin-bottom: 1.5mm; }
+    #page-12 table.compact { margin-bottom: 2.5mm !important; font-size: 6.95pt; line-height: 1.18; }
+    #page-12 table.compact th, #page-12 table.compact td { padding: 1.35mm 1.7mm; }
+    #page-12 .grid-2 { gap: 3mm; }
+    #page-12 .card { padding: 2.5mm 3mm; }
+    #page-12 .card h3 { margin-bottom: 1mm; font-size: 10.5pt; }
+    #page-12 .card ul { margin-top: .8mm; font-size: 7.15pt !important; line-height: 1.18; }
+    #page-12 .card li { margin-bottom: .7mm; }
+
+    #page-15 { padding-top: 10mm; padding-bottom: 12mm; }
+    #page-15 .eyebrow { margin-bottom: 2mm; }
+    #page-15 h2 { margin-bottom: 2.6mm; font-size: 17pt; }
+    #page-15 .callout { margin-bottom: 3mm; padding: 3mm 4mm; font-size: 8pt; line-height: 1.3; }
+    #page-15 .metrics { gap: 2.2mm; margin-bottom: 3mm; }
+    #page-15 .metric { padding: 2.5mm; }
+    #page-15 .metric strong { font-size: 15.5pt; }
+    #page-15 .metric span { font-size: 7.2pt; }
+    #page-15 .flow-row { margin: 2mm 0 3mm; }
+    #page-15 .flow-step { padding: 2.4mm 1.8mm; }
+    #page-15 .flow-step strong { font-size: 8.3pt; }
+    #page-15 .flow-step span { font-size: 6.9pt; }
+    #page-15 .grid-2 { gap: 3mm; margin-bottom: 2mm !important; }
+    #page-15 .card { padding: 3mm; }
+    #page-15 .card h3 { margin-bottom: 1.2mm; font-size: 10.5pt; }
+    #page-15 .card ul { font-size: 7.35pt !important; line-height: 1.22 !important; }
+    #page-15 .section-label { margin-bottom: 1.5mm; }
+    #page-15 table.compact { margin-bottom: 2mm !important; font-size: 7.1pt !important; line-height: 1.2 !important; }
+    #page-15 table.compact th, #page-15 table.compact td { padding: 1.55mm 1.8mm; }
+    #page-15 .decision-box { margin-top: 2mm; padding: 3mm 4mm; font-size: 7.7pt; line-height: 1.25; }
+    #page-15 .decision-box h3 { margin-bottom: 1mm; font-size: 10.5pt; }
+
+    #page-16 { padding-top: 10mm; padding-bottom: 12mm; }
+    #page-16 .eyebrow { margin-bottom: 2.2mm; }
+    #page-16 h2 { margin-bottom: 3mm; font-size: 17pt; }
+    #page-16 .callout { margin-bottom: 3mm; padding: 3mm 4mm; font-size: 8.2pt; line-height: 1.35; }
+    #page-16 .flow-row { margin: 2mm 0 3mm; }
+    #page-16 .flow-step { padding: 2.5mm 1.8mm; }
+    #page-16 .flow-step strong { font-size: 8.5pt; }
+    #page-16 .flow-step span { font-size: 7pt; }
+    #page-16 .metrics { gap: 2.2mm; margin-bottom: 3mm; }
+    #page-16 .metric { padding: 2.7mm; }
+    #page-16 .metric strong { font-size: 16pt; }
+    #page-16 .metric span { font-size: 7.4pt; }
+    #page-16 .grid-2 { gap: 3mm; margin-bottom: 2mm !important; }
+    #page-16 .card { padding: 3mm; }
+    #page-16 .card h3 { margin-bottom: 1.2mm; font-size: 10.5pt; }
+    #page-16 .section-label { margin-bottom: 1.5mm; }
+    #page-16 table.compact { margin-bottom: 2mm !important; font-size: 7pt !important; line-height: 1.18 !important; }
+    #page-16 table.compact td { padding: 1.45mm 1.8mm; }
+    #page-16 .decision-box { margin-top: 2mm; padding: 3mm 4mm; font-size: 7.8pt; line-height: 1.3; }
+    #page-16 .decision-box h3 { margin-bottom: 1mm; font-size: 10.5pt; }
+
+    #page-18 { padding-top: 10mm; padding-bottom: 12mm; }
+    #page-18 .eyebrow { margin-bottom: 2mm; }
+    #page-18 h2 { margin-bottom: 2.5mm; font-size: 17.5pt; }
+    #page-18 .legend { margin: 1mm 0 2.5mm; }
+    #page-18 .flow-row { margin: 2mm 0 3mm; }
+    #page-18 .flow-step { padding: 2.6mm 2mm; }
+    #page-18 .formula { margin: 2mm 0 3mm; padding: 3mm 4mm; }
+    #page-18 .section-label { margin-bottom: 1.5mm; }
+    #page-18 table.compact { margin-bottom: 3mm; font-size: 7.15pt; line-height: 1.2; }
+    #page-18 table.compact th, #page-18 table.compact td { padding: 1.5mm 1.8mm; }
+    #page-18 .grid-2 { gap: 3mm; }
+    #page-18 .card { padding: 3mm; }
+    #page-18 .card h3 { margin-bottom: 1.2mm; font-size: 10.7pt; }
+    #page-18 .callout { margin: 3mm 0 0; padding: 3mm 4mm; font-size: 7.7pt; line-height: 1.28; }
+
+    #page-25 { padding-top: 11mm; padding-bottom: 12mm; }
+    #page-25 .eyebrow { margin-bottom: 2mm; }
+    #page-25 h2 { margin-bottom: 3mm; font-size: 17.5pt; }
+    #page-25 .callout { margin-bottom: 3mm; padding: 3mm 4mm; }
+    #page-25 table { margin-bottom: 3mm; font-size: 7.65pt; line-height: 1.25; }
+    #page-25 th, #page-25 td { padding: 1.8mm 2mm; }
+    #page-25 .grid-2 { gap: 3mm; }
+    #page-25 .card { padding: 3mm; }
+    #page-25 .card h3 { margin-bottom: 1.2mm; font-size: 10.7pt; }
+    #page-25 .learning { margin-top: 3mm !important; margin-bottom: 1.5mm; padding: 2.5mm 3mm; }
+    #page-25 .decision-box { margin-top: 2mm; padding: 3mm 4mm; font-size: 8pt; line-height: 1.3; }
+    #page-25 .decision-box h3 { margin-bottom: 1mm; }
+    #page-25 > p.tiny:last-of-type { margin-top: 1.2mm !important; font-size: 6.7pt !important; line-height: 1.12 !important; }
+
+    #page-27 { padding-top: 10mm; padding-bottom: 12mm; }
+    #page-27 .eyebrow { margin-bottom: 2mm; }
+    #page-27 h2 { margin-bottom: 2.5mm; font-size: 17.5pt; }
+    #page-27 .callout { margin-bottom: 2.7mm; padding: 3mm 4mm; font-size: 7.9pt; line-height: 1.28; }
+    #page-27 .flow-row { margin: 2mm 0 3mm; }
+    #page-27 .flow-step { padding: 2.5mm 1.7mm; }
+    #page-27 .flow-step strong { font-size: 8.2pt; }
+    #page-27 .flow-step span { font-size: 6.8pt; }
+    #page-27 .grid-2 { gap: 3mm; margin-bottom: 2.5mm; }
+    #page-27 .card { padding: 2.8mm 3mm; }
+    #page-27 .card h3 { margin-bottom: 1mm; font-size: 10.4pt; }
+    #page-27 .card ul { margin-top: .8mm; font-size: 7.2pt !important; line-height: 1.2; }
+    #page-27 .card li { margin-bottom: .7mm; }
+    #page-27 table.compact { margin-bottom: 2.5mm; font-size: 6.95pt; line-height: 1.18; }
+    #page-27 table.compact th, #page-27 table.compact td { padding: 1.45mm 1.7mm; }
+    #page-27 .decision-box { margin-top: 2mm; padding: 3mm 4mm; font-size: 7.7pt; line-height: 1.25; }
+    #page-27 .decision-box h3 { margin-bottom: 1mm; font-size: 10.5pt; }
+    #page-27 > p.tiny { margin-top: 1.5mm !important; font-size: 6.45pt !important; line-height: 1.12 !important; }
+
+    #page-28 { padding-top: 10mm; padding-bottom: 12mm; }
+    #page-28 .eyebrow { margin-bottom: 2mm; }
+    #page-28 h2 { margin-bottom: 2.5mm; font-size: 17.5pt; }
+    #page-28 .callout { margin-bottom: 2.7mm; padding: 3mm 4mm; font-size: 7.9pt; line-height: 1.28; }
+    #page-28 table.compact { margin-bottom: 2.8mm; font-size: 7.05pt; line-height: 1.2; }
+    #page-28 table.compact th, #page-28 table.compact td { padding: 1.5mm 1.75mm; }
+    #page-28 .grid-2 { gap: 3mm; margin-bottom: 2.7mm; }
+    #page-28 .card { padding: 3mm; }
+    #page-28 .card h3 { margin-bottom: 1.2mm; font-size: 10.5pt; }
+    #page-28 .card p, #page-28 .card li { font-size: 7.25pt; line-height: 1.25; }
+    #page-28 .card ul { margin-top: 1mm; }
+    #page-28 .card li { margin-bottom: .7mm; }
+    #page-28 pre { margin: 1.5mm 0 0; padding: 2.5mm 3mm; font-size: 6.5pt; line-height: 1.3; }
+    #page-28 .decision-box { margin-top: 2mm; padding: 3mm 4mm; font-size: 7.65pt; line-height: 1.25; }
+    #page-28 .decision-box h3 { margin-bottom: 1mm; font-size: 10.5pt; }
+    #page-28 > p.tiny { margin-top: 1.4mm !important; font-size: 6.35pt !important; line-height: 1.12 !important; }
+
+    @page { size: A4; margin: 0; }
+    @media print {
+      html, body { background: #fff; }
+      .page { width: 210mm; height: 297mm; min-height: 297mm; max-height: 297mm; margin: 0; box-shadow: none; overflow: hidden; break-after: page; page-break-after: always; }
+      .page:last-child { break-after: auto; page-break-after: auto; }
+    }
+  
+    #page-2 .card, #page-3 .card, #page-4 .card { padding: 3.6mm; }
+    #page-3 table.compact { font-size: 7.45pt; line-height: 1.28; }
+    #page-3 table.compact th, #page-3 table.compact td { padding: 1.9mm 2.1mm; }
+    #page-4 .next-list li { margin-bottom: 2mm; padding: 2.6mm 3mm; }
+    #page-4 .decision-box { margin-top: 3mm; }
+  </style>
+</head>
+
+<body>
+  <section class="page cover" id="page-1">
+    <div class="brand-line">
+      <div class="brand-mark">T</div>
+      <span>TBC DEVNET · ENGINEERING &amp; RESEARCH</span>
+    </div>
+
+    <p class="eyebrow" style="color:#72d6ef;">Living weekly project report</p>
+    <h1>新一周项目进度、学习与验证报告</h1>
+    <p class="cover-subtitle">
+      为 7–13 Dec 2026 建立独立记录基线。从本次切换起，新的学习、开发、测试与验证将只写入本报告；上一周期报告保持封存，不重复计算。
+    </p>
+
+    <div class="cover-meta">
+      <div>
+        <small>Reporting period</small>
+        <strong>7–13 December 2026</strong>
+      </div>
+      <div>
+        <small>Opened early</small>
+        <strong>4 December 2026</strong>
+      </div>
+      <div>
+        <small>Document status</small>
+        <strong>Living report · Initialized</strong>
+      </div>
+      <div>
+        <small>Current evidence</small>
+        <strong>No new-period results recorded yet</strong>
+      </div>
+    </div>
+
+    <div class="page-footer" style="color:#9fc8da;">Living report · Opened 4 Dec 2026 · Prior-period results are not duplicated</div>
+    <div class="page-number" style="color:#9fc8da;">01</div>
+  </section>
+
+  <section class="page" id="page-2">
+    <p class="eyebrow">Period opening brief</p>
+    <h2>新周期已建立，成果从零开始累计</h2>
+
+    <div class="callout green">
+      <strong>状态：</strong>新报告骨架已于 4 Dec 提前建立。7–13 Dec 的完成事项、学习结论、自动化测试、手动／Live 观察和研究证据，将按实际发生日期逐项加入。
+    </div>
+
+    <div class="callout amber">
+      <strong>时间边界：</strong>4–6 Dec 若发生新的项目工作，只能标为“周期前准备（pre-period preparation）”，并保留真实日期；不得计入 7–13 Dec 的成果、测试数量或完成率。
+    </div>
+
+    <p class="section-label">Current reporting baseline</p>
+    <div class="metrics">
+      <div class="metric"><strong>0</strong><span>新周期完成事项</span></div>
+      <div class="metric"><strong>0</strong><span>新周期自动化测试证据</span></div>
+      <div class="metric"><strong>0</strong><span>新周期手动／Live 观察</span></div>
+      <div class="metric"><strong>0</strong><span>新周期研究结论</span></div>
+    </div>
+
+    <p class="section-label">Carry-forward focus · 尚未验证</p>
+    <div class="grid-2">
+      <div class="card panel">
+        <span class="badge amber">Planned / unverified</span>
+        <h3>独立 Oracle 基础设施</h3>
+        <p class="muted">把 replay-head、数据库与运行环境从单机学习栈拆出，验证独立故障域、TLS、备份与恢复能力。</p>
+      </div>
+      <div class="card panel">
+        <span class="badge amber">Planned / unverified</span>
+        <h3>签名报告与 Consumer</h3>
+        <p class="muted">明确独立 signer、quorum、报告持久化及 TuringUSD 消费接口，再进行 testnet 验证。</p>
+      </div>
+      <div class="card panel">
+        <span class="badge amber">Planned / unverified</span>
+        <h3>市场微结构与质量门</h3>
+        <p class="muted">把 bid/ask 中间价扩展到 depth、quoted size、recent trades、slippage 与异常来源处理。</p>
+      </div>
+      <div class="card panel">
+        <span class="badge amber">Planned / unverified</span>
+        <h3>浏览器 E2E 与运维恢复</h3>
+        <p class="muted">覆盖真实浏览器流程、断网重连、数据陈旧、WebSocket fallback 与可观察性。</p>
+      </div>
+    </div>
+
+    <div class="decision-box">
+      <h3>Manager takeaway</h3>
+      <p>本页只定义新周期的记录边界和待验证方向，不把上一周期成绩包装成新进度。真正的周度结论将在证据产生后更新。</p>
+    </div>
+
+    <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Period opening</div>
+    <div class="page-number">02</div>
+  </section>
+
+  <section class="page" id="page-3">
+    <p class="eyebrow">Carry-forward backlog</p>
+    <h2>下一阶段候选工作与验收证据</h2>
+
+    <div class="callout red">
+      <strong>重要：</strong>以下项目全部是从上一周期带入的候选方向，当前状态均为 <em>Planned / unverified</em>；只有完成实施并留下可复核证据后，才可移入“completed work”。
+    </div>
+
+    <table class="compact">
+      <thead>
+        <tr>
+          <th style="width:12%;">优先级</th>
+          <th style="width:25%;">Workstream</th>
+          <th style="width:35%;">拟进行工作</th>
+          <th style="width:28%;">最低验收证据</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge red">P0</span></td>
+          <td><strong>Independent replay-head</strong></td>
+          <td>独立 PostgreSQL／服务部署；定义 TLS、HA、retention、备份与恢复；避免与应用共故障域。</td>
+          <td>部署配置、健康检查、故障演练、恢复记录与时间戳。</td>
+        </tr>
+        <tr>
+          <td><span class="badge red">P0</span></td>
+          <td><strong>Signer &amp; validation</strong></td>
+          <td>独立 signer、来源验证、quorum、nonce／round／expiry 与密钥托管边界。</td>
+          <td>签名向量、负向测试、quorum 测试、密钥不落日志证明。</td>
+        </tr>
+        <tr>
+          <td><span class="badge amber">P1</span></td>
+          <td><strong>TuringUSD consumer</strong></td>
+          <td>冻结报告 schema、价格单位、decimals、freshness、confidence 与 rejection rules。</td>
+          <td>规范、testnet verifier、有效／过期／重放／错误签名测试。</td>
+        </tr>
+        <tr>
+          <td><span class="badge amber">P1</span></td>
+          <td><strong>Market microstructure</strong></td>
+          <td>纳入 order-book depth、quoted size、recent trades、slippage 与来源离群策略。</td>
+          <td>可重放样本、计算说明、异常输入测试与质量门输出。</td>
+        </tr>
+        <tr>
+          <td><span class="badge amber">P1</span></td>
+          <td><strong>Immutable report store</strong></td>
+          <td>保存原始来源、规范化输入、聚合结果、签名与验证结果，形成可审计链路。</td>
+          <td>append-only 记录、hash／signature 校验及查询示例。</td>
+        </tr>
+        <tr>
+          <td><span class="badge">P2</span></td>
+          <td><strong>Browser E2E &amp; recovery</strong></td>
+          <td>真实浏览器测试 network recovery、WebSocket 重连、stale/fallback UI 与操作提示。</td>
+          <td>脚本、截图、日志、成功与失败路径结果分列。</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="section-label">Recommended sequencing</p>
+    <div class="flow-row">
+      <div class="flow-step future"><strong>1 · Specification</strong><span>schema、trust boundary、acceptance</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step future"><strong>2 · Independent services</strong><span>replay-head、signer、storage</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step future"><strong>3 · Adversarial tests</strong><span>stale、replay、bad signer、outlier</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step future"><strong>4 · Consumer activation</strong><span>testnet first，then review</span></div>
+    </div>
+
+    <div class="callout">
+      顺序可以随实际任务调整，但“先定义验收，再实现，再做负向验证，最后激活 consumer”的证据链不可省略。
+    </div>
+
+    <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Planned / unverified backlog</div>
+    <div class="page-number">03</div>
+  </section>
+
+  <section class="page" id="page-4">
+    <p class="eyebrow">Evidence register &amp; close-out</p>
+    <h2>如何把后续工作写成可交付证据</h2>
+
+    <div class="grid-2" style="margin-bottom:5mm;">
+      <div class="card panel">
+        <span class="badge green">Automated test</span>
+        <h3>自动化测试</h3>
+        <p class="muted">记录 command／suite、pass/fail/skip、运行日期、适用环境和失败解释；禁止只写“测试通过”。</p>
+      </div>
+      <div class="card panel">
+        <span class="badge">Manual / live</span>
+        <h3>手动或 Live 观察</h3>
+        <p class="muted">说明页面、动作、观察结果、截图或日志，以及它只能证明什么、不能证明什么。</p>
+      </div>
+      <div class="card panel">
+        <span class="badge amber">Research</span>
+        <h3>研究发现</h3>
+        <p class="muted">记录来源、访问日期、事实与推论的边界；外部产品行为不得未经验证写成我们的实现事实。</p>
+      </div>
+      <div class="card panel">
+        <span class="badge red">Plan / limitation</span>
+        <h3>计划与限制</h3>
+        <p class="muted">计划必须保持未验证状态；限制需写明影响、临时保护措施及解除条件。</p>
+      </div>
+    </div>
+
+    <p class="section-label">Current evidence register</p>
+    <table class="compact">
+      <thead>
+        <tr>
+          <th>类别</th>
+          <th>7–13 Dec 状态</th>
+          <th>说明</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Completed work</td><td class="status-watch">尚无记录</td><td>等待本周期实际完成事项。</td></tr>
+        <tr><td>Learning outcome</td><td class="status-watch">尚无记录</td><td>等待本周期形成可复述、可应用的结论。</td></tr>
+        <tr><td>Verification evidence</td><td class="status-watch">尚无记录</td><td>等待自动化测试、手动／Live 观察或研究证据。</td></tr>
+        <tr><td>Current limitation</td><td class="status-watch">待本周期复核</td><td>上一页候选项仅是 carry-forward backlog，不视为新发现。</td></tr>
+        <tr><td>Pre-period preparation</td><td>允许单列</td><td>4–6 Dec 的新增必须用真实日期记录，且不计入本周指标。</td></tr>
+      </tbody>
+    </table>
+
+    <p class="section-label">Weekly close-out checklist</p>
+    <ol class="next-list">
+      <li><div><strong>经理摘要</strong><div class="small muted">用结果、业务意义、风险和下一步回答“这一周交付了什么”。</div></div></li>
+      <li><div><strong>证据分类</strong><div class="small muted">自动化、手动／Live、研究、计划和限制分开陈述。</div></div></li>
+      <li><div><strong>可复核数据</strong><div class="small muted">保留精确测试结果、日期、环境、截图／日志与失败说明。</div></div></li>
+      <li><div><strong>安全审查</strong><div class="small muted">执行 secrets、完整钱包地址、私钥、token 与 session 数据扫描。</div></div></li>
+      <li><div><strong>交付验证</strong><div class="small muted">检查链接、分页、代表页与最终页，确认 HTML/PDF 内容一致。</div></div></li>
+    </ol>
+
+    <div class="decision-box">
+      <h3>Next update behavior</h3>
+      <p>每次完成实质性学习、研究、实现、重构、测试、验证、review 或 live inspection 后，先更新 HTML，再重建并检查 PDF；旧周期报告不再被回写。</p>
+    </div>
+
+    <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Evidence rules</div>
+    <div class="page-number">04</div>
+  </section>
+</body>
+</html>
+
