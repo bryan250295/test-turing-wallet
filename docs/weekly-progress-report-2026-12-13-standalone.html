@@ -360,8 +360,21 @@
     #page-2 .card, #page-3 .card, #page-4 .card { padding: 3.6mm; }
     #page-3 table.compact { font-size: 7.45pt; line-height: 1.28; }
     #page-3 table.compact th, #page-3 table.compact td { padding: 1.9mm 2.1mm; }
-    #page-4 .next-list li { margin-bottom: 2mm; padding: 2.6mm 3mm; }
-    #page-4 .decision-box { margin-top: 3mm; }
+    #page-4 { padding-top: 9mm; padding-bottom: 12mm; }
+    #page-4 .eyebrow { margin-bottom: 1.8mm; }
+    #page-4 h2 { margin-bottom: 2.5mm; font-size: 17.5pt; }
+    #page-4 .grid-2 { gap: 2.5mm; margin-bottom: 3mm !important; }
+    #page-4 .card { padding: 2.7mm 3mm; }
+    #page-4 .card h3 { margin-bottom: .7mm; font-size: 10pt; }
+    #page-4 .card p { font-size: 7.2pt; line-height: 1.2; }
+    #page-4 .section-label { margin-bottom: 1.4mm; }
+    #page-4 table.compact { margin-bottom: 2.5mm; font-size: 6.9pt; line-height: 1.16; }
+    #page-4 table.compact th, #page-4 table.compact td { padding: 1.3mm 1.6mm; }
+    #page-4 .next-list li { gap: 2mm; margin-bottom: 1.2mm; padding: 1.8mm 2.5mm; }
+    #page-4 .next-list li::before { width: 6mm; height: 6mm; }
+    #page-4 .next-list .small { font-size: 7.1pt; line-height: 1.18; }
+    #page-4 .decision-box { margin-top: 2mm; padding: 2.7mm 3.5mm; font-size: 7.2pt; line-height: 1.2; }
+    #page-4 .decision-box h3 { margin-bottom: .6mm; font-size: 9.5pt; }
     #page-5 { padding-top: 9mm; padding-bottom: 12mm; }
     #page-5 .eyebrow { margin-bottom: 1.7mm; }
     #page-5 h2 { margin-bottom: 2.4mm; font-size: 17pt; }
@@ -381,6 +394,34 @@
     #page-5 .decision-box { margin-top: 2mm; padding: 2.5mm 3.5mm; font-size: 7.2pt; line-height: 1.22; }
     #page-5 .decision-box h3 { margin-bottom: .7mm; font-size: 9.5pt; }
     #page-5 > p.tiny { margin-top: 1mm !important; font-size: 6.1pt; line-height: 1.1; }
+    #page-7 { padding-top: 9mm; padding-bottom: 12mm; }
+    #page-7 .eyebrow { margin-bottom: 1.7mm; }
+    #page-7 h2 { margin-bottom: 2.4mm; font-size: 17pt; }
+    #page-7 .callout { margin-bottom: 2.5mm; padding: 2.6mm 3.5mm; font-size: 7.5pt; line-height: 1.22; }
+    #page-7 .section-label { margin-bottom: 1.2mm; }
+    #page-7 .flow-row { margin: 1.5mm 0 2.7mm; }
+    #page-7 .flow-step { padding: 2.3mm 1.5mm; }
+    #page-7 .flow-step strong { margin-bottom: .5mm; font-size: 8pt; }
+    #page-7 .flow-step span { font-size: 6.4pt; line-height: 1.2; }
+    #page-7 table.compact { margin-bottom: 2.5mm; font-size: 6.55pt; line-height: 1.13; }
+    #page-7 table.compact th, #page-7 table.compact td { padding: 1.2mm 1.45mm; }
+    #page-7 .grid-2 { gap: 2.5mm; }
+    #page-7 .card { padding: 2.5mm 2.8mm; }
+    #page-7 .card h3 { margin-bottom: .7mm; font-size: 9.5pt; }
+    #page-7 .card ul { margin-top: .6mm; font-size: 6.7pt !important; line-height: 1.16; }
+    #page-7 .card li { margin-bottom: .5mm; }
+    #page-7 .decision-box { margin-top: 2mm; padding: 2.5mm 3.5mm; font-size: 7pt; line-height: 1.18; }
+    #page-7 .decision-box h3 { margin-bottom: .6mm; font-size: 9.5pt; }
+    #page-7 > p.tiny { margin-top: 1mm !important; font-size: 5.9pt; line-height: 1.08; }
+    #page-8 .flow-row { margin: 2mm 0 3mm; }
+    #page-8 .flow-step { padding: 2.6mm 1.7mm; }
+    #page-8 .flow-step strong { font-size: 8pt; }
+    #page-8 .flow-step span { font-size: 6.6pt; line-height: 1.2; }
+    #page-8 table.compact { font-size: 7pt; line-height: 1.16; }
+    #page-8 table.compact th, #page-8 table.compact td { padding: 1.55mm 1.7mm; }
+    #page-8 .card { padding: 3mm 3.3mm; }
+    #page-8 .card ul { font-size: 7pt !important; line-height: 1.2; }
+    #page-8 .decision-box { margin-top: 2.5mm; }
   </style>
 </head>
 
@@ -394,7 +435,7 @@
     <p class="eyebrow" style="color:#72d6ef;">Living weekly project report</p>
     <h1>新一周项目进度、学习与验证报告</h1>
     <p class="cover-subtitle">
-      为 7–13 Dec 2026 建立独立记录基线。从本次切换起，新的学习、开发、测试与验证将只写入本报告；上一周期报告保持封存，不重复计算。
+      记录 7–13 Dec 2026 的学习、研究、开发与验证。本周期已完成 Turing/TBC 的 DEX、NFT、TuringUSD 获取路径调查，以及 Wallet 3.2.2／Faucet 连接竞态诊断与兼容修复，并保留可复核来源、代码、自动测试与 Live 观察证据。
     </p>
 
     <div class="cover-meta">
@@ -408,24 +449,24 @@
       </div>
       <div>
         <small>Document status</small>
-        <strong>Living report · Pre-period review added</strong>
+        <strong>Living report · Wallet fast-path implemented; live reload pending</strong>
       </div>
       <div>
         <small>Current evidence</small>
-        <strong>No new-period results recorded yet</strong>
+        <strong>4 completed tasks · 4 automated tests · 6 live/runtime observations</strong>
       </div>
     </div>
 
-    <div class="page-footer" style="color:#9fc8da;">Living report · Opened 4 Dec 2026 · Reviewed 5 Dec 2026</div>
+    <div class="page-footer" style="color:#9fc8da;">Living report · 7–13 Dec 2026 · Updated 7 Dec 2026</div>
     <div class="page-number" style="color:#9fc8da;">01</div>
   </section>
 
   <section class="page" id="page-2">
-    <p class="eyebrow">Period opening brief</p>
-    <h2>新周期已建立，成果从零开始累计</h2>
+    <p class="eyebrow">Period progress brief</p>
+    <h2>新周期已开始累计学习与研究证据</h2>
 
     <div class="callout green">
-      <strong>状态：</strong>新报告骨架已于 4 Dec 提前建立。7–13 Dec 的完成事项、学习结论、自动化测试、手动／Live 观察和研究证据，将按实际发生日期逐项加入。
+      <strong>状态：</strong>7 Dec 已完成 Turing/TBC DEX、NFT 与 TuringUSD 获取路径研究；Wallet 3.2.2／TBC Drop Faucet 也完成刷新后复测、竞态定位与本地兼容修复。已授权来源现在先查 <code>isConnected</code> 并直接读取地址，不再建立多余 connect approval；4 项自动回归测试通过。Chrome Reload 后的实际登录／claim 仍待人工复验。TUSD 路径见第 6–7 页，完整连接证据链见第 8 页。
     </div>
 
     <div class="callout amber">
@@ -434,10 +475,10 @@
 
     <p class="section-label">Current reporting baseline</p>
     <div class="metrics">
-      <div class="metric"><strong>0</strong><span>新周期完成事项</span></div>
-      <div class="metric"><strong>0</strong><span>新周期自动化测试证据</span></div>
-      <div class="metric"><strong>0</strong><span>新周期手动／Live 观察</span></div>
-      <div class="metric"><strong>0</strong><span>新周期研究结论</span></div>
+      <div class="metric"><strong>4</strong><span>新周期完成事项</span></div>
+      <div class="metric"><strong>4</strong><span>新周期自动化测试证据</span></div>
+      <div class="metric"><strong>6</strong><span>新周期手动／Live 观察</span></div>
+      <div class="metric"><strong>13</strong><span>新周期研究／学习结论</span></div>
     </div>
 
     <p class="section-label">Optional refinements · 尚未执行</p>
@@ -586,10 +627,10 @@
         </tr>
       </thead>
       <tbody>
-        <tr><td>Completed work</td><td class="status-watch">尚无记录</td><td>等待本周期实际完成事项。</td></tr>
-        <tr><td>Learning outcome</td><td class="status-watch">尚无记录</td><td>等待本周期形成可复述、可应用的结论。</td></tr>
-        <tr><td>Verification evidence</td><td class="status-watch">尚无记录</td><td>等待自动化测试、手动／Live 观察或研究证据。</td></tr>
-        <tr><td>Current limitation</td><td class="status-watch">待本周期复核</td><td>上一页候选项仅是 carry-forward backlog，不视为新发现。</td></tr>
+        <tr><td>Completed work</td><td class="status-pass">4 项完成</td><td>已复核 DEX／NFT 生态边界、TuringUSD 获取条件，并完成 Wallet 3.2.2／Faucet 竞态诊断及 authorized-connect fast-path 修复。</td></tr>
+        <tr><td>Learning outcome</td><td class="status-pass">13 项可复述结论</td><td>已区分协议能力、市场产品、资产发行与二级转移；另确认 dApp refresh 只能修复旧 content context，而幂等 connect 可避免已授权来源重入 approval lifecycle。</td></tr>
+        <tr><td>Verification evidence</td><td class="status-pass">Research + code + 4 automated + 6 Live/runtime</td><td>官方资料与仓库交叉检查；7 Dec 复核 Wallet runtime、Faucet bundle 与 HTTP cache；真实 provider 实现的授权、未授权、bridge error、缺地址四条回归路径全部通过。</td></tr>
+        <tr><td>Current limitation</td><td class="status-watch">两项待解除边界</td><td>TUSD 二级路线仍未证明；Wallet 修复已通过自动测试，但 Chrome Reload 后的 Faucet login／claim 尚未完成端到端人工复验。</td></tr>
         <tr><td>Pre-period preparation</td><td class="status-pass">已记录 1 项审查</td><td>5 Dec Oracle 完成度审查；不计入 7–13 Dec 指标，详见下一页。</td></tr>
       </tbody>
     </table>
@@ -679,6 +720,191 @@
     <p class="tiny muted" style="margin-top:2mm;">Evidence type: code inspection + automated local verification + configuration inspection. This page is pre-period preparation and is excluded from 7–13 Dec completion metrics.</p>
     <div class="page-footer">Weekly progress · Pre-period preparation · 5 Dec 2026</div>
     <div class="page-number">05</div>
+  </section>
+
+  <section class="page" id="page-6">
+    <p class="eyebrow">Ecosystem research · 7 Dec 2026</p>
+    <h2>Turing DEX 与 NFT：能力已存在，产品边界要分开</h2>
+
+    <div class="callout green">
+      <strong>研究结论：</strong>TBC 已有外部去中心化交易市场，也具备原生 AMM／Pool 与 TBC721 NFT 基础设施；但截至本次查阅，未确认 Turing 已正式上线自有品牌 DEX 前端或 OpenSea 式 NFT marketplace。
+    </div>
+
+    <div class="grid-2" style="margin-bottom:4mm;">
+      <div class="card panel">
+        <span class="badge green">DEX · verified boundary</span>
+        <h3>已验证的交易与协议能力</h3>
+        <ul class="small">
+          <li><strong>Live external market:</strong> TBC/USDC 已可在 Hyperliquid HyperCore 现货市场交易；TBC 官方文档提供往返路线。</li>
+          <li><strong>Native infrastructure:</strong> TBC API／SDK 已提供 Pool、LP、swap fee 与 PoolNFT swap 能力。</li>
+          <li><strong>Not proven:</strong> 没有找到可确认为正式上线的 Turing 原生公开 DEX 前端。ZeroeDEX 当前仅能作为技术设计参考。</li>
+          <li>MEXC、LBank、Gate 是 CEX；Changelly 是非托管兑换服务，都不等于 Turing 原生 DEX。</li>
+        </ul>
+      </div>
+
+      <div class="card panel">
+        <span class="badge green">NFT · live API observed</span>
+        <h3>TBC721 已存在，但合集不等于官方认证</h3>
+        <ul class="small">
+          <li><strong>Confirmed:</strong> TBC721 支持合集、NFT、UTXO、持有人与转移历史的查询；SDK／钱包接口支持创建与转移流程。</li>
+          <li><strong>Live snapshot:</strong> 7 Dec 主网公开 API 回传 333 个合集、22,148 个 NFT。</li>
+          <li><strong>Documented example:</strong> Chainfire Seal 记录包含 Inferno／Flame／Ember 概念；治理权和通行证用途仅是 metadata 宣称，未被 API 独立证明。</li>
+          <li><strong>Not proven:</strong> 未见策展认证、挂牌／竞价、地板价或版税结算等成熟 marketplace 证据。</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="section-label">Reusable learning model</p>
+    <table class="compact">
+      <thead><tr><th>对象</th><th>它能证明什么</th><th>不能直接证明什么</th></tr></thead>
+      <tbody>
+        <tr><td>DEX 市场</td><td>用户当前可下单买卖的具体场所与交易对。</td><td>Turing 已经拥有自有 DEX 产品。</td></tr>
+        <tr><td>AMM／Pool SDK</td><td>开发者可构建流动性池与 swap 交易。</td><td>已有公开前端、流动性或经过审计的产品。</td></tr>
+        <tr><td>TBC721 与 API</td><td>NFT 记录可被创建、持有、转移与查询。</td><td>合集官方性、IP 权利、实际 utility 或市场价值。</td></tr>
+        <tr><td>PoolNFT</td><td>流动性池状态／权益的 NFT 式合约表示。</td><td>它不一定是艺术图片或收藏品 NFT。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="decision-box">
+      <h3>Manager takeaway &amp; next step</h3>
+      <p>当前可准确对外表述为：“TBC 有外部 DEX 市场，且链上支持 AMM 与 TBC721；尚未确认 Turing 自有的公开 DEX 或成熟 NFT 市场。” 后续若要验证产品层，必须找到官方入口并实际检查下单／swap 或 NFT 挂牌流程。</p>
+    </div>
+
+    <p class="tiny muted" style="margin-top:2mm;">Sources accessed 7 Dec 2026: <a href="https://docs.turingbitchain.io/en/guides/TBC-to-HyperCore">HyperCore route</a> · <a href="https://turingbitchain.com/ecosystem/exchange">official exchange page</a> · <a href="https://docs.turingbitchain.io/en/TBC20">TBC20 / Pool API</a> · <a href="https://docs.turingbitchain.io/en/TBC721">TBC721 API</a>. Live API counts include permissionless user-created and test data and are not official-collection counts.</p>
+    <div class="page-footer">Weekly progress · 7–13 Dec 2026 · DEX / NFT ecosystem research</div>
+    <div class="page-number">06</div>
+  </section>
+
+  <section class="page" id="page-7">
+    <p class="eyebrow">TuringUSD acquisition research · 7 Dec 2026</p>
+    <h2>通过 DEX／NFT 获取 TUSD：能转移，不能创造</h2>
+
+    <div class="callout green">
+      <strong>核心结论：</strong>DEX swap、NFT 出售或 OTC 付款只能把某位持有人现有的 TuringUSD 转到另一钱包；目前确认的新发行入口仍是抵押 TBC 后由 TuringUSD testnet 协议借出。二级交易不是免费增发，也不会自动解决利息或还款缺口。
+    </div>
+
+    <p class="section-label">Where TUSD originates and how a market would move it</p>
+    <div class="flow-row five">
+      <div class="flow-step current"><strong>1 · Lock TBC</strong><span>提供抵押品</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step current"><strong>2 · Borrow TUSD</strong><span>协议发行并记录债务</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step partial"><strong>3 · Existing holder</strong><span>借款人／买家／LP</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step future"><strong>4 · DEX or NFT sale</strong><span>必须有池、买家与原子结算</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step partial"><strong>5 · Your wallet</strong><span>收到既有 TUSD，再调用 repay</span></div>
+    </div>
+
+    <p class="section-label">Route assessment</p>
+    <table class="compact">
+      <thead><tr><th>路径</th><th>会新增 TUSD？</th><th>必要条件与当前证据</th><th>当前判断</th></tr></thead>
+      <tbody>
+        <tr><td>抵押 TBC 借款</td><td>会，但同时产生债务</td><td>Live app 与 protocol API 显示 testnet vault／borrow 流程。</td><td class="status-pass">已确认</td></tr>
+        <tr><td>TBC→TUSD DEX swap</td><td>不会，只移动池中库存</td><td>需同一 TuringUSD 合约、兼容池、初始 TUSD、真实流动性与 slippage 保护；未发现 live pair。</td><td class="status-watch">未证明</td></tr>
+        <tr><td>出售 NFT 收 TUSD</td><td>不会，只由买家付款</td><td>需买家持有 TUSD，以及挂牌／托管／原子交换；TBC721 与钱包转账能力不等于 marketplace。</td><td class="status-watch">未证明</td></tr>
+        <tr><td>其他持有人转账／OTC</td><td>不会</td><td>需要可信对手方持有完全相同的 TuringUSD；普通转账不直接减少 vault 债务，仍需调用 repay。</td><td class="status-watch">条件式可行</td></tr>
+        <tr><td>外部 TrueUSD（同为 TUSD）</td><td>不是同一资产</td><td>ticker 相同但网络、合约与发行人不同；没有已验证 bridge，不能用于偿还 TuringUSD。</td><td class="status-stop">不可混用</td></tr>
+        <tr><td>再借 TUSD 偿还旧债</td><td>新增供应也新增债务</td><td>只会把债务移到另一 vault／提高总风险，不产生净价值，且继续面对利息与清算。</td><td class="status-stop">不是解决方案</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2">
+      <div class="card panel">
+        <span class="badge amber">Current limitation</span>
+        <h3>现在缺少的产品层</h3>
+        <ul class="small">
+          <li>未验证 <code>TUSD/TBC</code>、<code>TUSD/USDC</code> 或 <code>TUSD/USD</code> 流动池。</li>
+          <li>未验证 NFT 以 TuringUSD 挂牌、成交或抵押借款。</li>
+          <li>Hyperliquid 的 <code>TBC/USDC</code> 不会自动变成 TBC 链上的 TuringUSD。</li>
+        </ul>
+      </div>
+      <div class="card panel">
+        <span class="badge">Planned / unverified</span>
+        <h3>若要开发，先做最小安全路径</h3>
+        <ul class="small">
+          <li>先固定并显示 TuringUSD contract／network identity，阻止 TrueUSD 误接。</li>
+          <li>测试用途优先考虑官方 testnet faucet／operator top-up；这是建议，不是现有功能。</li>
+          <li>交易产品优先验证 fungible DEX pool；NFT 抵押还需估值、oracle、托管与清算，复杂度更高。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="decision-box">
+      <h3>Manager takeaway</h3>
+      <p>概念上可以用 DEX 或 NFT 销售取得别人持有的 TUSD；截至本次查阅，尚不能把它当作 live 可用路线。若目标只是维持 testnet 测试，最合理的产品缺口是受控 faucet／测试补给，而不是让测试人员不断新增抵押债务。</p>
+    </div>
+
+    <p class="tiny muted" style="margin-top:2mm;">Evidence type: research finding + repository inspection + live public protocol snapshot. Sources accessed 7 Dec 2026: <a href="https://dai.tbcdev.org/">TuringUSD</a> · <a href="https://dai.tbcdev.org/api/v1/protocol">protocol API</a> · <a href="https://docs.turingbitchain.io/en/guides/TBC-to-HyperCore">TBC/USDC route</a> · <a href="https://docs.turingbitchain.io/en/TBC20">Pool API</a> · <a href="https://docs.turingbitchain.io/en/Stablecoin">Stablecoin API</a> · <a href="https://docs.turingbitchain.io/en/TBC721">TBC721</a> · <a href="https://github.com/TuringBitChain/turing-wallet-provider">wallet provider</a>. Suggested faucet／pool work remains unimplemented.</p>
+    <div class="page-footer">Weekly progress · 7–13 Dec 2026 · TuringUSD acquisition routes</div>
+    <div class="page-number">07</div>
+  </section>
+
+  <section class="page" id="page-8">
+    <p class="eyebrow">Wallet compatibility fix · 7 Dec 2026</p>
+    <h2>已修复 authorized connect 竞态，待实机确认</h2>
+
+    <div class="callout green">
+      <strong>实施结果：</strong>根因是 Wallet 对已授权来源仍建立 connect approval，并在回传成功后才清理 global pending；Faucet 紧接请求 <code>signMessage</code> 因而被拒。MAIN-world provider 已加入严格 fast-path：仅当 <code>isConnected() === true</code> 且地址可用时直接返回地址，否则保留原始 connect approval。签名仍需独立批准，来源权限没有扩大。
+    </div>
+
+    <p class="section-label">Patched authorized flow · live completion still unverified</p>
+    <div class="flow-row five">
+      <div class="flow-step current"><strong>1 · Status</strong><span>isConnected = true</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step current"><strong>2 · Address</strong><span>直接返回；不建 pending</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step partial"><strong>3 · Challenge</strong><span>Faucet 获取登录内容</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step future"><strong>4 · Sign</strong><span>应出现独立批准页</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step future"><strong>5 · Login</strong><span>Reload 后待人工确认</span></div>
+    </div>
+
+    <table class="compact">
+      <thead><tr><th style="width:20%;">证据类型</th><th style="width:32%;">已确认事实</th><th>解释与边界</th></tr></thead>
+      <tbody>
+        <tr><td>Manual / live</td><td>旧 Faucet tab 曾出现 <code>Extension context invalidated</code>；刷新后 Connect Request 会短暂出现并自动消失，但页面仍未连接。</td><td>消息链与 side panel 已恢复；短暂出现不是用户漏按按钮，而是 authorized auto-approve 行为。</td></tr>
+        <tr><td>Wallet runtime</td><td>最新流程写入并删除 <code>connectRequest</code>／<code>pendingApproval</code>，且 origin 已授权；当前没有残留 pending。</td><td>连接请求确实到达 Wallet，不是 provider 缺失、网络选错或 whitelist 缺失。</td></tr>
+        <tr><td>HTTP + request</td><td><code>/api/session/challenge</code> 曾返回 200，但 8 次 authorized connect 均未建立新的 <code>signMessageRequest</code> 或调用 login。</td><td>服务器 challenge 正常；原流程在签名 approval 建立前停止。</td></tr>
+        <tr><td>Code inspection</td><td>authorized UI 自动 approved，约 300ms 后才 finish；connect response 先于 pending teardown。</td><td>与闪现 UI、global guard 和 Faucet 未显示 <code>{error}</code> 的行为一致。</td></tr>
+        <tr><td>Implementation</td><td><code>content-scripts/provider.js</code> 对已授权来源直接返回 <code>getAddress()</code>；地址错误时回退原 connect。</td><td>只复用 Wallet 自己的 whitelist 判断；新来源与签名批准流程不变。</td></tr>
+        <tr><td>Automated</td><td><strong>4/4 passed</strong>：authorized、unauthorized、isConnected error、missing address。</td><td>测试执行真实 bundle 中提取的 connect 实现；授权序列为 isConnected→getAddress→signMessage，无 connect。</td></tr>
+        <tr><td>Verification boundary</td><td>bundle syntax、Manifest 结构与回归矩阵已通过；尚未 Reload Chrome extension 完成 login／claim。</td><td>实现证据与 live 证据分开；端到端结果不会提前标记为成功。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2">
+      <div class="card panel">
+        <span class="badge amber">Activation required</span>
+        <h3>Chrome 实机复验顺序</h3>
+        <ul class="small">
+          <li>在 <code>chrome://extensions</code> Reload unpacked Wallet 3.2.2。</li>
+          <li>关闭并重开 side panel，再 Hard Refresh Faucet；旧 tab 仍持有失效 script。</li>
+          <li>点击 Connect 后应不再闪现 connect approval，而直接进入 Sign Message。</li>
+          <li>批准后确认 session login 成功；claim 仍由用户决定。</li>
+        </ul>
+      </div>
+      <div class="card panel">
+        <span class="badge green">Code hardening · implemented</span>
+        <h3>兼容层与安全边界</h3>
+        <ul class="small">
+          <li>严格判断 boolean <code>true</code>；错误对象不会被误当作授权。</li>
+          <li><code>getAddress</code> 失败时恢复原 connect，不会静默伪造成功。</li>
+          <li>未授权来源仍显示原始 Connect Request；signMessage 仍需批准。</li>
+          <li>长期版本应在 source-level background 直接避免多余 pending。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="decision-box">
+      <h3>Manager takeaway</h3>
+      <p>问题不是用户操作、API 字段、GitHub 验证或 testnet 选择造成，而是 connect approval 清理时序与 Faucet 紧接签名的组合。已在本地 unpacked Wallet 实施最小兼容 fast-path，并以 4 条自动回归路径验证权限与回退边界。尚未修改 live Faucet、执行 claim 或把 Chrome Reload 后的登录结果标成成功。</p>
+    </div>
+
+    <p class="tiny muted" style="margin-top:2mm;">Evidence type: post-refresh manual observation + Wallet runtime lifecycle + cached HTTP/Faucet bundle + local Wallet 3.2.2 code inspection and implementation + Node regression tests (4/4). Implemented 7 Dec 2026. Chrome reload and end-to-end reconnect remain unverified; no secrets or full wallet data are included.</p>
+    <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Wallet/Faucet compatibility fix</div>
+    <div class="page-number">08</div>
   </section>
 </body>
 </html>
