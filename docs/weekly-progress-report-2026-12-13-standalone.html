@@ -362,6 +362,25 @@
     #page-3 table.compact th, #page-3 table.compact td { padding: 1.9mm 2.1mm; }
     #page-4 .next-list li { margin-bottom: 2mm; padding: 2.6mm 3mm; }
     #page-4 .decision-box { margin-top: 3mm; }
+    #page-5 { padding-top: 9mm; padding-bottom: 12mm; }
+    #page-5 .eyebrow { margin-bottom: 1.7mm; }
+    #page-5 h2 { margin-bottom: 2.4mm; font-size: 17pt; }
+    #page-5 .callout { margin-bottom: 2.5mm; padding: 2.6mm 3.5mm; font-size: 7.7pt; line-height: 1.25; }
+    #page-5 .section-label { margin-bottom: 1.2mm; }
+    #page-5 table.compact { margin-bottom: 2.4mm; font-size: 6.9pt; line-height: 1.16; }
+    #page-5 table.compact th, #page-5 table.compact td { padding: 1.25mm 1.6mm; }
+    #page-5 .metrics { gap: 2mm; margin-bottom: 2.4mm; }
+    #page-5 .metric { padding: 2.5mm; }
+    #page-5 .metric strong { font-size: 15pt; }
+    #page-5 .metric span { font-size: 6.9pt; }
+    #page-5 .grid-2 { gap: 2.5mm; }
+    #page-5 .card { padding: 2.6mm 3mm; }
+    #page-5 .card h3 { margin-bottom: .8mm; font-size: 9.6pt; }
+    #page-5 .card ul { margin-top: .6mm; font-size: 6.9pt !important; line-height: 1.18; }
+    #page-5 .card li { margin-bottom: .55mm; }
+    #page-5 .decision-box { margin-top: 2mm; padding: 2.5mm 3.5mm; font-size: 7.2pt; line-height: 1.22; }
+    #page-5 .decision-box h3 { margin-bottom: .7mm; font-size: 9.5pt; }
+    #page-5 > p.tiny { margin-top: 1mm !important; font-size: 6.1pt; line-height: 1.1; }
   </style>
 </head>
 
@@ -389,7 +408,7 @@
       </div>
       <div>
         <small>Document status</small>
-        <strong>Living report · Initialized</strong>
+        <strong>Living report · Pre-period review added</strong>
       </div>
       <div>
         <small>Current evidence</small>
@@ -397,7 +416,7 @@
       </div>
     </div>
 
-    <div class="page-footer" style="color:#9fc8da;">Living report · Opened 4 Dec 2026 · Prior-period results are not duplicated</div>
+    <div class="page-footer" style="color:#9fc8da;">Living report · Opened 4 Dec 2026 · Reviewed 5 Dec 2026</div>
     <div class="page-number" style="color:#9fc8da;">01</div>
   </section>
 
@@ -421,33 +440,33 @@
       <div class="metric"><strong>0</strong><span>新周期研究结论</span></div>
     </div>
 
-    <p class="section-label">Carry-forward focus · 尚未验证</p>
+    <p class="section-label">Optional refinements · 尚未执行</p>
     <div class="grid-2">
       <div class="card panel">
-        <span class="badge amber">Planned / unverified</span>
-        <h3>独立 Oracle 基础设施</h3>
-        <p class="muted">把 replay-head、数据库与运行环境从单机学习栈拆出，验证独立故障域、TLS、备份与恢复能力。</p>
+        <span class="badge amber">Optional / unverified</span>
+        <h3>Unified confidence label</h3>
+        <p class="muted">若希望阅读更快，可把现有 coverage、quality 与来源状态概括为 High／Limited／Unavailable，同时保留全部依据。</p>
       </div>
       <div class="card panel">
-        <span class="badge amber">Planned / unverified</span>
-        <h3>签名报告与 Consumer</h3>
-        <p class="muted">明确独立 signer、quorum、报告持久化及 TuringUSD 消费接口，再进行 testnet 验证。</p>
+        <span class="badge amber">Optional / unverified</span>
+        <h3>可信度解释与显示</h3>
+        <p class="muted">在 Market 页集中显示当前等级、构成因素、扣分／阻断原因及所用 policy version，让用户能复核判断。</p>
       </div>
       <div class="card panel">
-        <span class="badge amber">Planned / unverified</span>
-        <h3>市场微结构与质量门</h3>
-        <p class="muted">把 bid/ask 中间价扩展到 depth、quoted size、recent trades、slippage 与异常来源处理。</p>
+        <span class="badge amber">Optional / unverified</span>
+        <h3>阈值校准与历史复盘</h3>
+        <p class="muted">利用已保存的 learning rounds 检查阈值是否过松或过严；在有样本前继续标注为学习阈值。</p>
       </div>
       <div class="card panel">
-        <span class="badge amber">Planned / unverified</span>
-        <h3>浏览器 E2E 与运维恢复</h3>
-        <p class="muted">覆盖真实浏览器流程、断网重连、数据陈旧、WebSocket fallback 与可观察性。</p>
+        <span class="badge amber">Optional / unverified</span>
+        <h3>失败状态与边界提示</h3>
+        <p class="muted">验证断网、stale、outlier、REST fallback 和部分来源缺失时的等级变化，并明确它不是交易或链上证明。</p>
       </div>
     </div>
 
     <div class="decision-box">
       <h3>Manager takeaway</h3>
-      <p>本页只定义新周期的记录边界和待验证方向，不把上一周期成绩包装成新进度。真正的周度结论将在证据产生后更新。</p>
+      <p>本项目当前目标是“可解释的参考报价可信度显示”，不是可供其他产品执行交易的签名／链上 Oracle。Signer、verifier、consumer 与生产级独立节点不再作为当前范围的完成门槛。</p>
     </div>
 
     <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Period opening</div>
@@ -455,17 +474,17 @@
   </section>
 
   <section class="page" id="page-3">
-    <p class="eyebrow">Carry-forward backlog</p>
-    <h2>下一阶段候选工作与验收证据</h2>
+    <p class="eyebrow">Optional refinement backlog</p>
+    <h2>参考报价可信度：可选优化清单</h2>
 
     <div class="callout red">
-      <strong>重要：</strong>以下项目全部是从上一周期带入的候选方向，当前状态均为 <em>Planned / unverified</em>；只有完成实施并留下可复核证据后，才可移入“completed work”。
+      <strong>范围校正：</strong>当前目标已由现有 Quality Gate、coverage、来源 metrics 与拒绝原因达到。以下均是 <em>Optional / unverified</em> 优化，不是完成阻碍；也不要求证明交易、链上结算或供外部产品消费。
     </div>
 
     <table class="compact">
       <thead>
         <tr>
-          <th style="width:12%;">优先级</th>
+          <th style="width:12%;">类型</th>
           <th style="width:25%;">Workstream</th>
           <th style="width:35%;">拟进行工作</th>
           <th style="width:28%;">最低验收证据</th>
@@ -473,60 +492,60 @@
       </thead>
       <tbody>
         <tr>
-          <td><span class="badge red">P0</span></td>
-          <td><strong>Independent replay-head</strong></td>
-          <td>独立 PostgreSQL／服务部署；定义 TLS、HA、retention、备份与恢复；避免与应用共故障域。</td>
-          <td>部署配置、健康检查、故障演练、恢复记录与时间戳。</td>
+          <td><span class="badge">Optional</span></td>
+          <td><strong>Confidence definition</strong></td>
+          <td>定义 High／Medium／Low／Unavailable 的确定性规则，以及每个输入信号的作用。</td>
+          <td>版本化规格、示例输入／输出、等级边界与免责声明。</td>
         </tr>
         <tr>
-          <td><span class="badge red">P0</span></td>
-          <td><strong>Signer &amp; validation</strong></td>
-          <td>独立 signer、来源验证、quorum、nonce／round／expiry 与密钥托管边界。</td>
-          <td>签名向量、负向测试、quorum 测试、密钥不落日志证明。</td>
+          <td><span class="badge">Optional</span></td>
+          <td><strong>Confidence UI</strong></td>
+          <td>在报价旁显示统一可信度等级、来源通过数、freshness、价差和主要警告。</td>
+          <td>页面截图、可访问状态文字及 High／Low／Unavailable 样例。</td>
         </tr>
         <tr>
-          <td><span class="badge amber">P1</span></td>
-          <td><strong>TuringUSD consumer</strong></td>
-          <td>冻结报告 schema、价格单位、decimals、freshness、confidence 与 rejection rules。</td>
-          <td>规范、testnet verifier、有效／过期／重放／错误签名测试。</td>
+          <td><span class="badge">Optional</span></td>
+          <td><strong>Reason transparency</strong></td>
+          <td>把 rejected source、stale、wide spread、outlier、fallback 等原因转换成用户可读说明。</td>
+          <td>每个 rejection code 的 UI 映射与自动化边界测试。</td>
         </tr>
         <tr>
-          <td><span class="badge amber">P1</span></td>
-          <td><strong>Market microstructure</strong></td>
-          <td>纳入 order-book depth、quoted size、recent trades、slippage 与来源离群策略。</td>
-          <td>可重放样本、计算说明、异常输入测试与质量门输出。</td>
+          <td><span class="badge">Optional</span></td>
+          <td><strong>Threshold calibration</strong></td>
+          <td>从 learning rounds 观察正常分布，校准 freshness、spread、skew 与 deviation 阈值。</td>
+          <td>样本区间、分布摘要、阈值理由及变更前后 replay。</td>
         </tr>
         <tr>
-          <td><span class="badge amber">P1</span></td>
-          <td><strong>Immutable report store</strong></td>
-          <td>保存原始来源、规范化输入、聚合结果、签名与验证结果，形成可审计链路。</td>
-          <td>append-only 记录、hash／signature 校验及查询示例。</td>
+          <td><span class="badge">Optional</span></td>
+          <td><strong>Deterministic confidence tests</strong></td>
+          <td>覆盖全来源健康、部分来源缺失、数据陈旧、价格离群和恢复路径。</td>
+          <td>固定 fixtures、精确等级结果与 0 fail 的测试记录。</td>
         </tr>
         <tr>
-          <td><span class="badge">P2</span></td>
-          <td><strong>Browser E2E &amp; recovery</strong></td>
-          <td>真实浏览器测试 network recovery、WebSocket 重连、stale/fallback UI 与操作提示。</td>
-          <td>脚本、截图、日志、成功与失败路径结果分列。</td>
+          <td><span class="badge">Optional</span></td>
+          <td><strong>User comprehension check</strong></td>
+          <td>确认用户能区分“高参考可信度”和“交易／链上证明”。</td>
+          <td>简短说明文案、手动检查记录与误导性用语审查。</td>
         </tr>
       </tbody>
     </table>
 
-    <p class="section-label">Recommended sequencing</p>
+    <p class="section-label">If pursued · recommended sequencing</p>
     <div class="flow-row">
-      <div class="flow-step future"><strong>1 · Specification</strong><span>schema、trust boundary、acceptance</span></div>
+      <div class="flow-step future"><strong>1 · Define signals</strong><span>coverage、freshness、spread、deviation</span></div>
       <div class="arrow">→</div>
-      <div class="flow-step future"><strong>2 · Independent services</strong><span>replay-head、signer、storage</span></div>
+      <div class="flow-step future"><strong>2 · Map confidence</strong><span>deterministic grade + reasons</span></div>
       <div class="arrow">→</div>
-      <div class="flow-step future"><strong>3 · Adversarial tests</strong><span>stale、replay、bad signer、outlier</span></div>
+      <div class="flow-step future"><strong>3 · Display clearly</strong><span>grade、metrics、warnings、boundary</span></div>
       <div class="arrow">→</div>
-      <div class="flow-step future"><strong>4 · Consumer activation</strong><span>testnet first，then review</span></div>
+      <div class="flow-step future"><strong>4 · Replay &amp; calibrate</strong><span>fixtures、history、threshold review</span></div>
     </div>
 
     <div class="callout">
-      顺序可以随实际任务调整，但“先定义验收，再实现，再做负向验证，最后激活 consumer”的证据链不可省略。
+      可信度表示的是“目前这组市场资料有多健康、结论有多可解释”，不表示交易一定正确，也不证明链上事件或任何参与方身份。
     </div>
 
-    <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Planned / unverified backlog</div>
+    <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Optional / unverified backlog</div>
     <div class="page-number">03</div>
   </section>
 
@@ -571,7 +590,7 @@
         <tr><td>Learning outcome</td><td class="status-watch">尚无记录</td><td>等待本周期形成可复述、可应用的结论。</td></tr>
         <tr><td>Verification evidence</td><td class="status-watch">尚无记录</td><td>等待自动化测试、手动／Live 观察或研究证据。</td></tr>
         <tr><td>Current limitation</td><td class="status-watch">待本周期复核</td><td>上一页候选项仅是 carry-forward backlog，不视为新发现。</td></tr>
-        <tr><td>Pre-period preparation</td><td>允许单列</td><td>4–6 Dec 的新增必须用真实日期记录，且不计入本周指标。</td></tr>
+        <tr><td>Pre-period preparation</td><td class="status-pass">已记录 1 项审查</td><td>5 Dec Oracle 完成度审查；不计入 7–13 Dec 指标，详见下一页。</td></tr>
       </tbody>
     </table>
 
@@ -591,6 +610,75 @@
 
     <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Evidence rules</div>
     <div class="page-number">04</div>
+  </section>
+
+  <section class="page" id="page-5">
+    <p class="eyebrow">Pre-period preparation · 5 Dec 2026</p>
+    <h2>Oracle 范围校正：参考价格可信度展示已达到目标</h2>
+
+    <div class="callout amber">
+      <strong>结论：</strong>本项目负责把多交易所公开行情聚合为 TBC/USD 参考价，并向用户显示来源覆盖、时效、价差、来源偏差与 Quality Gate 结果；不承担交易证明、借贷／清算消费或链上验证。按此真实边界，核心功能可判定为 <strong>Complete / Go</strong>。
+    </div>
+
+    <p class="section-label">Code review · implementation boundary</p>
+    <table class="compact">
+      <thead>
+        <tr>
+          <th style="width:31%;">能力</th>
+          <th style="width:18%;">状态</th>
+          <th>审查结论</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>5 路行情、normalization、backend WebSocket</td><td class="status-pass">Complete</td><td>实时行情、REST fallback、稳定币换算与前端状态流已接入。</td></tr>
+        <tr><td>50/40/10 聚合与参考价</td><td class="status-pass">Complete</td><td>项目定义的权重、换算公式、strict／indicative estimate 与 partial coverage 已实现。</td></tr>
+        <tr><td>Quality Gate／fail-closed</td><td class="status-pass">Complete</td><td>检查 freshness、spread、lag、skew、median deviation 与 stablecoin peg；失败时暂停 strict price。</td></tr>
+        <tr><td>Frontend trust visibility</td><td class="status-pass">Complete</td><td>显示 Complete／Partial、coverage、Quality passed／blocked、Accepted／Rejected、metrics 与原因。</td></tr>
+        <tr><td>Historical learning rounds</td><td class="status-pass">Complete</td><td>保留质量结果、来源数量、coverage、参考价、formula 与 policy version 供复盘。</td></tr>
+        <tr><td>High／Limited／Unavailable 总结标签</td><td class="status-watch">可选优化</td><td>当前透明的二元判断与细项指标已满足范围；统一文字等级可进一步降低阅读成本。</td></tr>
+        <tr><td>Signer、链上 verifier、产品 consumer</td><td class="status-pass">当前范围外</td><td>可保留为独立研究工作流，但不再视为本项目未完成阻碍。</td></tr>
+      </tbody>
+    </table>
+
+    <p class="section-label">Automated verification · executed 5 Dec 2026</p>
+    <div class="metrics">
+      <div class="metric"><strong>198</strong><span>Market tests passed</span></div>
+      <div class="metric"><strong>5/5</strong><span>Wallet parser passed</span></div>
+      <div class="metric"><strong>14/14</strong><span>Python vectors verified</span></div>
+      <div class="metric"><strong>3/3</strong><span>Quality scenarios passed</span></div>
+    </div>
+    <div class="callout green small">
+      <strong>自动化结果：</strong><code>market:test</code> 共 199 项，198 pass、0 fail、1 个需 disposable PostgreSQL 的整合测试 skip；wallet parser 5/5、Python vectors 14/14、Quality v2 scenarios 3/3 均通过，backend／wallet typecheck 亦通过。最初 sandbox 的 loopback bind EPERM 属运行限制；允许本机 loopback 后相关测试通过。
+    </div>
+
+    <div class="grid-2">
+      <div class="card panel">
+        <h3>Manual code／UI inspection</h3>
+        <ul class="small">
+          <li>报价区域已显示 WebSocket／fallback、Complete／Partial 和 Quality passed／blocked。</li>
+          <li>各来源均显示 Accepted／Rejected、bid／ask、时间和质量 metrics。</li>
+          <li>拒绝原因会转为可读说明；失败时 strict composite 自动暂停。</li>
+          <li>历史列表显示 quality、accepted source count、coverage 与 policy version。</li>
+        </ul>
+      </div>
+      <div class="card panel">
+        <h3>Interpretation boundary &amp; optional polish</h3>
+        <ul class="small">
+          <li>可信度表示资料健康与解释充分程度，不代表交易事实或资产真实性证明。</li>
+          <li>50/40/10 与阈值是项目 policy，不是行业通用真理；目前未评估 depth／trades／slippage。</li>
+          <li>可选加入 High／Limited／Unavailable 标签，并以历史 rounds 校准阈值。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="decision-box">
+      <h3>Manager decision</h3>
+      <p><strong>可以关闭：</strong>Oracle reference-price confidence display Phase 1。<br /><strong>后续可选：</strong>统一可信度文字等级、历史阈值校准和浏览器断线／恢复观察；签名／链上 consumer 不影响本范围完成。</p>
+    </div>
+
+    <p class="tiny muted" style="margin-top:2mm;">Evidence type: code inspection + automated local verification + configuration inspection. This page is pre-period preparation and is excluded from 7–13 Dec completion metrics.</p>
+    <div class="page-footer">Weekly progress · Pre-period preparation · 5 Dec 2026</div>
+    <div class="page-number">05</div>
   </section>
 </body>
 </html>
