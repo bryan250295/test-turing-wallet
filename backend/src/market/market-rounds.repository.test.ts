@@ -4,7 +4,11 @@ import { MARKET_QUALITY_POLICY, MARKET_SOURCE_SPECS } from '../../../shared/src/
 import { Prisma, type MarketLearningRound } from '../../generated/prisma/client';
 import type { PrismaService } from '../database/prisma.service';
 import type { TbcMarketSnapshot } from './market.service';
-import { MarketLearningRoundsRepository, marketLearningRoundPublic } from './market-rounds.repository';
+import {
+	MARKET_CALIBRATION_EVIDENCE_ROUND_LIMIT,
+	MarketLearningRoundsRepository,
+	marketLearningRoundPublic,
+} from './market-rounds.repository';
 
 function snapshot(generatedAt = '2026-12-01T12:00:15.000Z'): TbcMarketSnapshot {
 	return {
@@ -294,6 +298,52 @@ test('rejects unsafe replay batch limits and cursors before querying the databas
 	await assert.rejects(rounds.listReplayBatch({ limit: 1, afterRoundId: 0n, throughRoundId: 2n }), /Replay cursor/);
 	await assert.rejects(rounds.listReplayBatch({ limit: 1, throughRoundId: 0n }), /Replay boundary/);
 	await assert.rejects(rounds.listReplayBatch({ limit: 1, afterRoundId: 2n, throughRoundId: 2n }), /below/);
+	assert.equal(reads, 0);
+});
+
+test('reads one bounded recent calibration window and returns it oldest-first', async () => {
+	let findArguments: Record<string, unknown> | undefined;
+	const newest = row(9n, '2026-12-01T12:02:00.000Z');
+	const older = row(8n, '2026-12-01T12:01:00.000Z');
+	const rounds = repository({
+		marketLearningRound: {
+			findMany: async (value: Record<string, unknown>) => {
+				findArguments = value;
+				return [newest, older];
+			},
+		},
+	});
+	const result = await rounds.listRecentCalibrationRounds(2);
+	assert.deepEqual(result.map((item) => item.roundId), ['8', '9']);
+	assert.equal(Object.isFrozen(result[0]?.snapshot), true);
+	assert.deepEqual(findArguments, {
+		where: {
+			pair: 'TBC/USD',
+			schemaVersion: 'learning-round-v1',
+			formulaVersion: 'weighted-midpoint-50-40-10-v1',
+			qualityPolicyVersion: 'learning-v1',
+		},
+		orderBy: { roundId: 'desc' },
+		take: 2,
+		select: {
+			roundId: true,
+			bucketStart: true,
+			generatedAt: true,
+			snapshot: true,
+		},
+	});
+});
+
+test('rejects calibration windows outside the fixed public bound before querying', async () => {
+	let reads = 0;
+	const rounds = repository({
+		marketLearningRound: { findMany: async () => { reads += 1; return []; } },
+	});
+	await assert.rejects(rounds.listRecentCalibrationRounds(0), /Calibration evidence limit/);
+	await assert.rejects(
+		rounds.listRecentCalibrationRounds(MARKET_CALIBRATION_EVIDENCE_ROUND_LIMIT + 1),
+		/Calibration evidence limit/,
+	);
 	assert.equal(reads, 0);
 });
 

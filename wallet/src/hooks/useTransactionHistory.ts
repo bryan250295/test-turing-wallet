@@ -16,7 +16,7 @@ interface HistorySnapshot {
 	checkedAt: string;
 }
 
-function parseSnapshot(value: unknown): HistorySnapshot {
+export function parseSnapshot(value: unknown): HistorySnapshot {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid live history message.');
 	const snapshot = value as Record<string, unknown>;
 	if (snapshot.type !== 'history' || typeof snapshot.address !== 'string' || !Array.isArray(snapshot.rows) || !Array.isArray(snapshot.errors) || typeof snapshot.checkedAt !== 'string' || !Number.isFinite(new Date(snapshot.checkedAt).getTime())) throw new Error('Invalid live history message.');
@@ -27,7 +27,7 @@ function parseSnapshot(value: unknown): HistorySnapshot {
 		const records = row.records.map((value) => {
 			if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid live transaction record.');
 			const record = value as Record<string, unknown>;
-			if ((record.source !== 'Native TBC' && record.source !== 'FT tokens') || !record.data || typeof record.data !== 'object' || Array.isArray(record.data) || (record.data as Record<string, unknown>).txid !== row.txid) throw new Error('Invalid live transaction record.');
+			if ((record.source !== 'Native TBC' && record.source !== 'FT tokens' && record.source !== 'StableCoin tokens') || !record.data || typeof record.data !== 'object' || Array.isArray(record.data) || (record.data as Record<string, unknown>).txid !== row.txid) throw new Error('Invalid live transaction record.');
 			return { source: record.source, data: record.data } as TransactionRow['records'][number];
 		});
 		return { txid: row.txid.toLowerCase(), records };
@@ -36,7 +36,7 @@ function parseSnapshot(value: unknown): HistorySnapshot {
 	return { type: 'history', address: snapshot.address, rows, errors: snapshot.errors as string[], checkedAt: snapshot.checkedAt };
 }
 
-export default function useTransactionHistory(address: string, networkIsDevnet: boolean, hidden: boolean | undefined, notifyConfirmation: (txid: string) => void) {
+export default function useTransactionHistory(address: string, networkIsDevnet: boolean, backendReady: boolean, backendSessionKey: string, hidden: boolean | undefined, notifyConfirmation: (txid: string) => void) {
 	const detailRequests = useRef(new Map<string, AbortController>());
 	const detailVersions = useRef(new Map<string, string>());
 	const [detailsByTxid, setDetailsByTxid] = useState<Record<string, TransactionDetails>>({});
@@ -51,8 +51,9 @@ export default function useTransactionHistory(address: string, networkIsDevnet: 
 		detailVersions.current.clear();
 		setDetailsByTxid({});
 		setCheckedAt('');
-		if (hidden || !address || !networkIsDevnet) {
+		if (hidden || !address || !networkIsDevnet || !backendReady) {
 			setRealtime('off');
+			if (!hidden && address && networkIsDevnet) setState({ address, loading: true, rows: [], errors: [] });
 			return;
 		}
 		if (observed.current.address !== address) {
@@ -97,7 +98,7 @@ export default function useTransactionHistory(address: string, networkIsDevnet: 
 			for (const controller of detailRequests.current.values()) controller.abort();
 			detailRequests.current.clear();
 		};
-	}, [address, networkIsDevnet, hidden, notifyConfirmation]);
+	}, [address, networkIsDevnet, backendReady, backendSessionKey, hidden, notifyConfirmation]);
 
 	async function loadTransactionDetails(row: TransactionRow) {
 		if (!row.records.some((record) => record.source === 'FT tokens') ||

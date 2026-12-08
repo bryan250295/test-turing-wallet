@@ -1,6 +1,7 @@
 import { Controller, Get, Inject, NotFoundException, Param, Query } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { parseMarketRoundCursor, parseMarketRoundId, parseMarketRoundLimit } from './market-round-query';
+import { MarketCalibrationEvidenceService } from './market-calibration-evidence.service';
 import { MarketLearningRoundsRepository } from './market-rounds.repository';
 import { MarketService } from './market.service';
 import { MarketOracleRuntimeService } from './market-oracle-runtime.service';
@@ -11,6 +12,7 @@ export class MarketController {
 		@Inject(MarketService) private readonly market: MarketService,
 		@Inject(MarketLearningRoundsRepository) private readonly rounds: MarketLearningRoundsRepository,
 		@Inject(MarketOracleRuntimeService) private readonly oracleRuntime: MarketOracleRuntimeService,
+		@Inject(MarketCalibrationEvidenceService) private readonly calibrationEvidence: MarketCalibrationEvidenceService,
 	) {}
 
 	@Get('tbc-usd')
@@ -24,6 +26,12 @@ export class MarketController {
 	@Throttle({ default: { limit: 30, ttl: 60_000 } })
 	async learningRounds(@Query('limit') limit?: string, @Query('before') before?: string) {
 		return { data: await this.rounds.listPublic(parseMarketRoundLimit(limit), parseMarketRoundCursor(before)) };
+	}
+
+	@Get('tbc-usd/calibration-evidence')
+	@Throttle({ default: { limit: 12, ttl: 60_000 } })
+	async historicalCalibrationEvidence() {
+		return { data: await this.calibrationEvidence.getEvidence() };
 	}
 
 	@Get('tbc-usd/rounds/:roundId')

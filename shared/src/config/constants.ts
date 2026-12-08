@@ -5,6 +5,17 @@ export const DEVNET_DOMAIN = 'api.tbcdev.org';
 export const DEVNET_API_BASE = `https://${DEVNET_DOMAIN}/api/tbc`;
 export const HTLC_INSPECTION_BATCH_LIMIT = 25;
 
+// StableCoin balances are not a safe discovery mechanism for history: after an
+// account sends its full balance, the public stablecoin list can become empty
+// while outgoing history still exists. Track public Testnet asset identities
+// explicitly so both senders and receivers retain complete history coverage.
+export const DEVNET_STABLECOINS = [{
+	stablecoinId: '3c4e57b4fab9738367cd6b027ee99642a277ac0e76082d8e3369563f6493511c',
+	name: 'TuringUSD',
+	symbol: 'TUSD',
+	decimal: 6,
+}] as const;
+
 export const API_URLS = {
 	htlcSecretChallenge: '/__htlc/secret/challenge',
 	htlcSecretRetrieve: '/__htlc/secret/retrieve',
@@ -37,6 +48,8 @@ export const API_URLS = {
 		`${DEVNET_API_BASE}/history/address/${encodeURIComponent(address)}/start/${start}/end/${end}`,
 	tokenHistory: (address: string, start: number, end: number) =>
 		`${DEVNET_API_BASE}/ft/allhistory/address/${encodeURIComponent(address)}/start/${start}/end/${end}`,
+	stablecoinHistory: (address: string, stablecoinId: string, start: number, end: number) =>
+		`${DEVNET_API_BASE}/stablecoin/history/address/${encodeURIComponent(address)}/stablecoinid/${encodeURIComponent(stablecoinId)}/start/${start}/end/${end}`,
 	transaction: (txid: string) =>
 		`${DEVNET_API_BASE}/decode/txid/${encodeURIComponent(txid)}`,
 	nativeUtxos: (address: string) =>

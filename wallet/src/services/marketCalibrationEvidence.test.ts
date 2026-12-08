@@ -1,0 +1,264 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+	MARKET_CALIBRATION_EVIDENCE_MAX_ROUNDS,
+	MARKET_CALIBRATION_METRIC_CATALOG,
+	parseMarketCalibrationEvidence,
+} from './marketCalibrationEvidence';
+
+function currentLimit(metric: string, pair: string) {
+	if (metric === 'sourceAgeMs') return { minimumInclusive: '0', maximumInclusive: '90000' };
+	if (metric === 'receiptLagMs') return { minimumInclusive: '-10000', maximumInclusive: '30000' };
+	if (metric === 'observationSkewMs') return { minimumInclusive: '0', maximumInclusive: '30000' };
+	if (metric === 'spreadBps') {
+		return {
+			minimumInclusive: '0.000000000000',
+			maximumInclusive: pair === 'TBC/USDC' || pair === 'TBC/USDT'
+				? '100.000000000000'
+				: '50.000000000000',
+		};
+	}
+	return { minimumInclusive: '0.000000000000', maximumInclusive: '300.000000000000' };
+}
+
+function evidence(): Record<string, unknown> {
+	return {
+		schemaVersion: 'market-calibration-evidence-v1',
+		purpose: 'descriptive-historical-threshold-evidence',
+		status: 'not-calibrated',
+		thresholdSelection: 'none',
+		automaticThresholdSelection: false,
+		activePolicyChanged: false,
+		activePolicyVersion: 'learning-v1',
+		replayPolicyVersion: 'learning-fixed-point-v2',
+		window: {
+			maxRounds: MARKET_CALIBRATION_EVIDENCE_MAX_ROUNDS,
+			firstRoundId: '100',
+			throughRoundId: '107',
+			firstGeneratedAt: '2026-12-08T00:00:00.000Z',
+			lastGeneratedAt: '2026-12-08T00:07:00.000Z',
+			inputRounds: 8,
+			evaluatedRounds: 6,
+			unavailableRounds: 2,
+		},
+		metrics: MARKET_CALIBRATION_METRIC_CATALOG.map((contract) => {
+			const fixed = contract.scaleDecimals === 12;
+			return {
+				key: contract.key,
+				venue: contract.venue,
+				pair: contract.pair,
+				metric: contract.metric,
+				unit: contract.unit,
+				scaleDecimals: contract.scaleDecimals,
+				currentLimit: currentLimit(contract.metric, contract.pair),
+				sampleCount: 5,
+				missingSampleCount: 1,
+				belowLimitCount: 0,
+				aboveLimitCount: 0,
+				p50: fixed ? '10.000000000000' : '10',
+				p95: fixed ? '20.000000000000' : '20',
+				p99: fixed ? '30.000000000000' : '30',
+				max: fixed ? '40.000000000000' : '40',
+			};
+		}),
+		limitations: [
+			'Historical values are descriptive only.',
+			'Unavailable values are censored.',
+		],
+	};
+}
+
+function windowOf(value: Record<string, unknown>) {
+	return value.window as Record<string, unknown>;
+}
+
+function metricsOf(value: Record<string, unknown>) {
+	return value.metrics as Array<Record<string, unknown>>;
+}
+
+test('parser accepts and sanitizes the complete fixed non-activation contract', () => {
+	const parsed = parseMarketCalibrationEvidence(evidence());
+
+	assert.equal(Object.isFrozen(MARKET_CALIBRATION_METRIC_CATALOG), true);
+	assert.equal(Object.isFrozen(MARKET_CALIBRATION_METRIC_CATALOG[0]), true);
+	assert.equal(Object.isFrozen(MARKET_CALIBRATION_METRIC_CATALOG[0]!.currentLimit), true);
+	assert.equal(parsed.status, 'not-calibrated');
+	assert.equal(parsed.thresholdSelection, 'none');
+	assert.equal(parsed.automaticThresholdSelection, false);
+	assert.equal(parsed.activePolicyChanged, false);
+	assert.equal(parsed.metrics.length, 23);
+	assert.deepEqual(parsed.window, {
+		maxRounds: 1_440,
+		firstRoundId: '100',
+		throughRoundId: '107',
+		firstGeneratedAt: '2026-12-08T00:00:00.000Z',
+		lastGeneratedAt: '2026-12-08T00:07:00.000Z',
+		inputRounds: 8,
+		evaluatedRounds: 6,
+		unavailableRounds: 2,
+	});
+});
+
+test('parser accepts an empty bounded window with null timestamps and percentiles', () => {
+	const candidate = evidence();
+	Object.assign(windowOf(candidate), {
+		firstRoundId: null,
+		throughRoundId: null,
+		firstGeneratedAt: null,
+		lastGeneratedAt: null,
+		inputRounds: 0,
+		evaluatedRounds: 0,
+		unavailableRounds: 0,
+	});
+	for (const metric of metricsOf(candidate)) {
+		Object.assign(metric, {
+			sampleCount: 0,
+			missingSampleCount: 0,
+			belowLimitCount: 0,
+			aboveLimitCount: 0,
+			p50: null,
+			p95: null,
+			p99: null,
+			max: null,
+		});
+	}
+
+	const parsed = parseMarketCalibrationEvidence(candidate);
+	assert.equal(parsed.window.inputRounds, 0);
+	assert.equal(parsed.metrics.every((metric) => metric.max === null), true);
+});
+
+test('parser rejects unknown top-level and nested fields', () => {
+	const root = evidence();
+	root.activationCandidate = true;
+	assert.throws(() => parseMarketCalibrationEvidence(root), /response fields/);
+
+	const nested = evidence();
+	(metricsOf(nested)[0]!.currentLimit as Record<string, unknown>).suggestedMaximum = '120000';
+	assert.throws(() => parseMarketCalibrationEvidence(nested), /current limit fields/);
+});
+
+test('parser rejects every attempted policy activation signal', () => {
+	for (const [field, activatingValue] of [
+		['status', 'calibrated'],
+		['thresholdSelection', 'p99'],
+		['automaticThresholdSelection', true],
+		['activePolicyChanged', true],
+	] as const) {
+		const candidate = evidence();
+		candidate[field] = activatingValue;
+		assert.throws(
+			() => parseMarketCalibrationEvidence(candidate),
+			/Unsupported or activating/,
+			field,
+		);
+	}
+});
+
+test('parser rejects inconsistent input, evaluated and unavailable counts', () => {
+	const candidate = evidence();
+	windowOf(candidate).unavailableRounds = 1;
+	assert.throws(() => parseMarketCalibrationEvidence(candidate), /window counts/);
+});
+
+test('parser rejects partial empty-window boundaries', () => {
+	const candidate = evidence();
+	Object.assign(windowOf(candidate), { inputRounds: 0, evaluatedRounds: 0, unavailableRounds: 0 });
+	for (const metric of metricsOf(candidate)) {
+		Object.assign(metric, {
+			sampleCount: 0,
+			missingSampleCount: 0,
+			p50: null,
+			p95: null,
+			p99: null,
+			max: null,
+		});
+	}
+	assert.throws(() => parseMarketCalibrationEvidence(candidate), /window boundaries/);
+});
+
+test('parser rejects reversed numeric round boundaries', () => {
+	const candidate = evidence();
+	windowOf(candidate).firstRoundId = '108';
+	assert.throws(() => parseMarketCalibrationEvidence(candidate), /round boundaries are reversed/);
+});
+
+test('parser rejects reversed historical timestamp boundaries', () => {
+	const candidate = evidence();
+	windowOf(candidate).firstGeneratedAt = '2026-12-08T00:08:00.000Z';
+	assert.throws(() => parseMarketCalibrationEvidence(candidate), /timestamp boundaries are reversed/);
+});
+
+test('parser rejects a missing, reordered or substituted metric catalog row', () => {
+	const missing = evidence();
+	metricsOf(missing).pop();
+	assert.throws(() => parseMarketCalibrationEvidence(missing), /catalog size/);
+
+	const reordered = evidence();
+	const metrics = metricsOf(reordered);
+	[metrics[0], metrics[1]] = [metrics[1]!, metrics[0]!];
+	assert.throws(() => parseMarketCalibrationEvidence(reordered), /catalog is not canonical/);
+});
+
+test('parser rejects metric counts that do not reconcile with evaluated rounds', () => {
+	const candidate = evidence();
+	metricsOf(candidate)[0]!.missingSampleCount = 0;
+	assert.throws(() => parseMarketCalibrationEvidence(candidate), /metric counts/);
+});
+
+test('parser rejects a canonical but altered replay-policy maximum', () => {
+	const candidate = evidence();
+	const limit = metricsOf(candidate)[0]!.currentLimit as Record<string, unknown>;
+	limit.maximumInclusive = '90001';
+	assert.throws(() => parseMarketCalibrationEvidence(candidate), /does not match the fixed replay policy/);
+});
+
+test('parser rejects a canonical but altered replay-policy minimum', () => {
+	const candidate = evidence();
+	const limit = metricsOf(candidate)[1]!.currentLimit as Record<string, unknown>;
+	limit.minimumInclusive = '-9999';
+	assert.throws(() => parseMarketCalibrationEvidence(candidate), /does not match the fixed replay policy/);
+});
+
+test('parser rejects below/above counts that exceed the available samples', () => {
+	const candidate = evidence();
+	Object.assign(metricsOf(candidate)[0]!, { belowLimitCount: 3, aboveLimitCount: 3 });
+	assert.throws(() => parseMarketCalibrationEvidence(candidate), /metric counts/);
+});
+
+test('parser rejects incomplete or non-monotonic percentile sets', () => {
+	const incomplete = evidence();
+	metricsOf(incomplete)[0]!.p99 = null;
+	assert.throws(() => parseMarketCalibrationEvidence(incomplete), /percentile availability/);
+
+	const nonMonotonic = evidence();
+	metricsOf(nonMonotonic)[0]!.p95 = '31';
+	assert.throws(() => parseMarketCalibrationEvidence(nonMonotonic), /not monotonic/);
+});
+
+test('parser rejects non-canonical fixed-point values and negative non-lag metrics', () => {
+	const nonCanonical = evidence();
+	metricsOf(nonCanonical)[3]!.p50 = '10.0';
+	assert.throws(() => parseMarketCalibrationEvidence(nonCanonical), /p50/);
+
+	const negative = evidence();
+	metricsOf(negative)[0]!.p50 = '-10';
+	assert.throws(() => parseMarketCalibrationEvidence(negative), /cannot be negative/);
+});
+
+test('parser rejects a maximum above the current ceiling when the above count is zero', () => {
+	const candidate = evidence();
+	metricsOf(candidate)[0]!.max = '90001';
+	assert.throws(() => parseMarketCalibrationEvidence(candidate), /above-limit count/);
+});
+
+test('parser rejects duplicate or empty limitation evidence', () => {
+	const duplicate = evidence();
+	duplicate.limitations = ['Same limitation.', 'Same limitation.'];
+	assert.throws(() => parseMarketCalibrationEvidence(duplicate), /Duplicate/);
+
+	const empty = evidence();
+	empty.limitations = [];
+	assert.throws(() => parseMarketCalibrationEvidence(empty), /limitations/);
+});
+

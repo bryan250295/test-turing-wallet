@@ -2,7 +2,7 @@ import type { HistoryRecord, Token, TransactionData } from './api';
 
 export type TransactionStatus = 'Pending' | 'Confirmed' | 'Unknown';
 export interface TransactionRecord {
-	source: 'Native TBC' | 'FT tokens';
+	source: 'Native TBC' | 'FT tokens' | 'StableCoin tokens';
 	data: HistoryRecord;
 }
 export interface TransactionDetails {

@@ -3,8 +3,22 @@ import type { WalletAddresses, WalletInfo, WalletNetwork, WalletResult } from '.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTuringWallet } from 'turing-wallet-provider';
 import { logAction } from '../services/actionLog';
+import { createLatestRequestGate } from '../utils/latestRequestGate';
 import useBackendSession from './useBackendSession';
 import type { WalletLoginAttempt } from './useBackendSession';
+
+interface WalletRefreshOptions {
+	addresses?: WalletAddresses;
+	network?: WalletNetwork;
+	clearExisting?: boolean;
+}
+
+interface WalletSnapshot {
+	addresses?: WalletAddresses;
+	address: string;
+	network: WalletNetwork | null;
+	info: WalletInfo | null;
+}
 
 export default function useWalletSession() {
 	const wallet = useTuringWallet();
@@ -17,8 +31,37 @@ export default function useWalletSession() {
 	const [connecting, setConnecting] = useState(false);
 	const [connectionAttempt, setConnectionAttempt] = useState<WalletLoginAttempt | null>(null);
 	const automaticLoginAttempts = useRef(new Set<string>());
+	const walletReadGate = useRef(createLatestRequestGate());
 	const networkIsDevnet = network?.network === 'tbc' && network?.type === 'testnet';
 	const backendAuth = useBackendSession(wallet, address, networkIsDevnet, connecting, connectionAttempt);
+	const refreshWalletDetails = useCallback(async ({ addresses, network: networkOverride, clearExisting = false }: WalletRefreshOptions = {}): Promise<WalletSnapshot | null> => {
+		const epoch = walletReadGate.current.begin();
+		if (clearExisting) {
+			setAddress('');
+			setNetwork(null);
+			setWalletInfo(null);
+		}
+		if (!wallet.isReady) return null;
+		try {
+			const [walletAddresses, currentNetwork, info] = await Promise.all([
+				addresses !== undefined ? Promise.resolve(addresses) : wallet.getAddress(),
+				networkOverride !== undefined ? Promise.resolve(networkOverride) : wallet.getNetwork(),
+				wallet.getInfo(),
+			]);
+			if (!walletReadGate.current.isCurrent(epoch)) return null;
+			const normalizedAddresses = walletAddresses as WalletAddresses | undefined;
+			const nextAddress = normalizedAddresses?.tbcAddress ?? normalizedAddresses?.addresses?.tbcAddress ?? '';
+			const nextNetwork = currentNetwork ?? null;
+			const nextInfo = (info as WalletInfo | undefined) ?? null;
+			setAddress((current) => current === nextAddress ? current : nextAddress);
+			setNetwork((current) => current?.network === nextNetwork?.network && current?.type === nextNetwork?.type ? current : nextNetwork);
+			setWalletInfo((current) => current?.name === nextInfo?.name && current?.platform === nextInfo?.platform
+				&& current?.version === nextInfo?.version && current?.walletName === nextInfo?.walletName ? current : nextInfo);
+			return { addresses: normalizedAddresses, address: nextAddress, network: nextNetwork, info: nextInfo };
+		} catch {
+			return null;
+		}
+	}, [wallet]);
 	const requestBackendLogin = useCallback((automatic = false) => {
 		if (!wallet.isReady || !address || !networkIsDevnet) return false;
 		const context = `${address}:tbc:testnet`;
@@ -29,55 +72,51 @@ export default function useWalletSession() {
 		setConnectionAttempt((attempt) => ({ id: (attempt?.id ?? 0) + 1, address }));
 		return true;
 	}, [address, networkIsDevnet, wallet.isReady]);
+	useEffect(() => {
+		if (address && networkIsDevnet) automaticLoginAttempts.current.delete(`${address}:tbc:testnet`);
+	}, [address, networkIsDevnet]);
 
 	useEffect(() => {
-		let active = true;
-		const refreshWalletDetails = async (networkOverride?: WalletNetwork) => {
-			if (!wallet.isReady) return false;
-			try {
-				const [walletAddresses, currentNetwork, info] = await Promise.all([
-					wallet.getAddress(),
-					wallet.getNetwork(),
-					wallet.getInfo(),
-				]);
-				if (!active) return false;
-				setAddress(walletAddresses?.tbcAddress ?? (walletAddresses as WalletAddresses | undefined)?.addresses?.tbcAddress ?? '');
-				setNetwork(networkOverride ?? currentNetwork ?? null);
-				setWalletInfo(info ?? null);
-				return true;
-			} catch {
-				return false;
-			}
-		};
 		const onNetworkChanged = (event: Event) => {
-			void refreshWalletDetails((event as CustomEvent<{ network?: WalletNetwork }>).detail?.network);
+			void refreshWalletDetails({ network: (event as CustomEvent<{ network?: WalletNetwork }>).detail?.network });
 		};
-		const onAccountChanged = () => {
-			void refreshWalletDetails();
+		const onAccountChanged = (event: Event) => {
+			const addresses = (event as CustomEvent<{ addresses?: WalletAddresses }>).detail?.addresses;
+			void refreshWalletDetails({ addresses, clearExisting: true });
 		};
 		const onVisibilityChanged = () => {
-			if (document.visibilityState === 'visible' && address) void refreshWalletDetails();
+			if (document.visibilityState === 'visible') void refreshWalletDetails();
 		};
+		const onFocus = () => { void refreshWalletDetails(); };
 
 		let readinessPoll: number | undefined;
+		let accountPoll: number | undefined;
 		window.addEventListener('TuringNetworkChanged', onNetworkChanged);
 		window.addEventListener('TuringAccountChanged', onAccountChanged);
+		window.addEventListener('focus', onFocus);
 		document.addEventListener('visibilitychange', onVisibilityChanged);
 		if (wallet.isReady) {
 			void refreshWalletDetails();
+			// Extension events are the fast path. This low-frequency visible-page
+			// reconciliation is a fallback for browsers that drop a side-panel event.
+			accountPoll = window.setInterval(() => {
+				if (document.visibilityState === 'visible') void refreshWalletDetails();
+			}, 2_000);
 		} else {
 			readinessPoll = window.setInterval(async () => {
 				if (await refreshWalletDetails()) window.clearInterval(readinessPoll);
 			}, 500);
 		}
 		return () => {
-			active = false;
+			walletReadGate.current.invalidate();
 			if (readinessPoll) window.clearInterval(readinessPoll);
+			if (accountPoll) window.clearInterval(accountPoll);
 			window.removeEventListener('TuringNetworkChanged', onNetworkChanged);
 			window.removeEventListener('TuringAccountChanged', onAccountChanged);
+			window.removeEventListener('focus', onFocus);
 			document.removeEventListener('visibilitychange', onVisibilityChanged);
 		};
-	}, [wallet, address]);
+	}, [wallet.isReady, refreshWalletDetails]);
 
 	async function connect() {
 		let logData: unknown;
@@ -100,24 +139,17 @@ export default function useWalletSession() {
 			try {
 				const connectResult = await wallet.connect();
 				logData = { response: connectResult };
-				const [walletAddresses, currentNetwork, info] = await Promise.all([
-					wallet.getAddress(),
-					wallet.getNetwork(),
-					wallet.getInfo(),
-				]);
-				logData = { response: connectResult, addresses: walletAddresses, network: currentNetwork, info };
-				const connectedAddress = walletAddresses?.tbcAddress
-					?? connectResult?.tbcAddress
-					?? (connectResult as WalletAddresses | undefined)?.addresses?.tbcAddress
-					?? '';
-				setWalletInfo(info ?? null);
+				const snapshot = await refreshWalletDetails({ addresses: connectResult as WalletAddresses | undefined });
+				if (!snapshot) {
+					recordStatus('Connected. Refreshing the latest wallet selection…');
+					return;
+				}
+				const { address: connectedAddress, network: currentNetwork, info } = snapshot;
+				logData = { response: connectResult, addresses: snapshot.addresses, network: currentNetwork, info };
 				if (!connectedAddress) {
-					setNetwork(currentNetwork ?? null);
 					recordStatus('Connected, but Turing Wallet did not return a TBC address. Select a TBC account in the extension and reconnect.');
 					return;
 				}
-				setAddress(connectedAddress);
-				setNetwork(currentNetwork ?? null);
 				if (currentNetwork?.network === 'tbc' && currentNetwork.type === 'testnet') {
 					setConnectionAttempt((attempt) => ({ id: (attempt?.id ?? 0) + 1, address: connectedAddress }));
 				}

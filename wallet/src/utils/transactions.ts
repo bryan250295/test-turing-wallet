@@ -44,25 +44,37 @@ export function formatFeeTbc(satoshis: Amount) {
 	return `${formatHistoryAmount(BigInt(satoshis), 6).replace(/^\+/, '')} TBC`;
 }
 
+function assetRecord(row: TransactionRow) {
+	return row.records.find((record) => record.source === 'StableCoin tokens')
+		?? row.records.find((record) => record.source === 'FT tokens');
+}
+
 export function transactionParties(row: TransactionRow) {
-	const history = row.records.find((record) => record.source === 'FT tokens')?.data || row.records[0].data;
-	const data = row.tokenDetails;
+	const asset = assetRecord(row);
+	const history = asset?.data ?? row.records[0].data;
+	const data = asset?.source === 'FT tokens' ? row.tokenDetails : undefined;
 	return { inputs: data?.input ?? data?.vin ?? history.input ?? history.vin ?? [], outputs: data?.output ?? data?.vout ?? history.output ?? history.vout ?? [] };
 }
 
 export function transactionTokenName(row: TransactionRow) {
-	const token = row.records.find((record) => record.source === 'FT tokens');
+	const token = assetRecord(row);
 	if (!token) return 'Native TBC';
-	const name = row.tokenInfo?.name ?? row.tokenDetails?.name ?? token.data.name;
-	return typeof name === 'string' && name.trim() ? name.trim() : 'FT token';
+	const name = token.source === 'FT tokens'
+		? row.tokenInfo?.name ?? row.tokenDetails?.name ?? token.data.name
+		: token.data.name;
+	const fallback = token.source === 'StableCoin tokens' ? 'StableCoin token' : 'FT token';
+	return typeof name === 'string' && name.trim() ? name.trim() : fallback;
 }
 
 export function transactionAmount(row: TransactionRow, address: string) {
 	const { inputs, outputs } = transactionParties(row);
-	const token = row.records.find((record) => record.source === 'FT tokens');
-	const precision = token ? row.tokenDetails?.decimal ?? row.tokenInfo?.decimal ?? token.data.decimal : 6;
+	const token = assetRecord(row);
+	const precision = token?.source === 'FT tokens'
+		? row.tokenDetails?.decimal ?? row.tokenInfo?.decimal ?? token.data.decimal
+		: token ? token.data.decimal : 6;
 	const decimals = precision == null || String(precision).trim() === '' ? NaN : Number(precision);
-	const unit = token ? row.tokenInfo?.symbol || 'FT' : 'TBC';
+	const historySymbol = typeof token?.data.symbol === 'string' && token.data.symbol.trim() ? token.data.symbol.trim() : '';
+	const unit = token ? (token.source === 'FT tokens' ? row.tokenInfo?.symbol : undefined) || historySymbol || (token.source === 'StableCoin tokens' ? 'StableCoin' : 'FT') : 'TBC';
 	const amount = (entry: TransactionEntry) => {
 		const value = entry.balance ?? entry.value;
 		if ((typeof value === 'number' && !Number.isSafeInteger(value)) || !/^\d+$/.test(String(value))) throw new Error('Invalid amount');

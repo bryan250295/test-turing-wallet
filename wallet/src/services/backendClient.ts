@@ -8,9 +8,10 @@ export interface BackendSession {
 let session: BackendSession | null = null;
 const listeners = new Set<() => void>();
 let loading: Promise<BackendSession | null> | undefined;
+let generation = 0;
 export const getBackendSession = () => session;
 export function subscribeBackendSession(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; }
-function publish(value: BackendSession | null) { session = value; listeners.forEach((listener) => listener()); }
+function publish(value: BackendSession | null) { generation += 1; session = value; listeners.forEach((listener) => listener()); }
 export function acceptBackendSession(value: unknown) {
   if (!value || typeof value !== 'object') throw new Error('Invalid backend login response.');
   const candidate = value as BackendSession;
@@ -41,6 +42,12 @@ export async function backendData(url: string, payload?: unknown, requireSession
 }
 export function refreshBackendSession() {
   if (loading) return loading;
-  loading = backendData('/api/auth/session', undefined, false).then((value: unknown) => value ? acceptBackendSession(value) : (publish(null), null)).finally(() => { loading = undefined; });
+	const startedAt = generation;
+	loading = backendData('/api/auth/session', undefined, false).then((value: unknown) => {
+		// A verified login may finish while this earlier cookie lookup is in
+		// flight. Never let that stale response replace the newer identity.
+		if (generation !== startedAt) return session;
+		return value ? acceptBackendSession(value) : (publish(null), null);
+	}).finally(() => { loading = undefined; });
   return loading;
 }

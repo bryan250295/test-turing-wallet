@@ -3,6 +3,9 @@ import type { HistoryRecord, Utxo } from '../types/api';
 import { invalidResponse, parseToken, parseUtxo, parseHistory, parseTransaction } from './apiValidation';
 import { getApiData } from './apiClient';
 import { API_URLS } from '../config/constants';
+import type { DEVNET_STABLECOINS } from '../config/constants';
+
+export type DevnetStablecoin = (typeof DEVNET_STABLECOINS)[number];
 
 export async function getTokens(address: string, options?: RequestOptions) {
 	const data = await getApiData(API_URLS.tokenList(address), options);
@@ -55,7 +58,12 @@ export async function getTokenInfo(contractId: string, options?: RequestOptions)
 	return parseToken({ ...data, contract_id: data.contract_id ?? contractId });
 }
 
-async function getAllHistory(endpoint: (address: string, start: number, end: number) => string, address: string, options?: RequestOptions) {
+async function getAllHistory(
+	endpoint: (address: string, start: number, end: number) => string,
+	address: string,
+	options?: RequestOptions,
+	decorate: (record: HistoryRecord, page: Record<string, unknown>) => HistoryRecord = (record) => record,
+) {
 	const records: HistoryRecord[] = [];
 	const seen = new Set<string>();
 	for (let start = 0; ; start += 100) {
@@ -63,7 +71,7 @@ async function getAllHistory(endpoint: (address: string, start: number, end: num
 		if (!Array.isArray(data.history_list)) throw invalidResponse('Unexpected history response.');
 		let added = 0;
 		for (const value of data.history_list as unknown[]) {
-			const item = parseHistory(value);
+			const item = decorate(parseHistory(value), data);
 			const key = JSON.stringify(item);
 			if (!seen.has(key)) { seen.add(key); records.push(item); added++; }
 		}
@@ -78,4 +86,29 @@ export function getNativeHistory(address: string, options?: RequestOptions) {
 
 export function getTokenHistory(address: string, options?: RequestOptions) {
 	return getAllHistory(API_URLS.tokenHistory, address, options);
+}
+
+export function getStablecoinHistory(address: string, asset: DevnetStablecoin, options?: RequestOptions) {
+	return getAllHistory(
+		(target, start, end) => API_URLS.stablecoinHistory(target, asset.stablecoinId, start, end),
+		address,
+		options,
+		(record, page) => {
+			const responseDecimal = page.decimal ?? asset.decimal;
+			const decimal = typeof responseDecimal === 'number'
+				? responseDecimal
+				: typeof responseDecimal === 'string' && responseDecimal.trim() !== '' ? Number(responseDecimal) : NaN;
+			if (!Number.isInteger(decimal) || decimal !== asset.decimal) {
+				throw invalidResponse(`Unexpected ${asset.symbol} decimal in StableCoin history.`);
+			}
+			return {
+				...record,
+				contract_id: asset.stablecoinId,
+				stablecoin_id: asset.stablecoinId,
+				name: asset.name,
+				symbol: asset.symbol,
+				decimal: asset.decimal,
+			};
+		},
+	);
 }

@@ -16,8 +16,10 @@ import {
 } from '../../../shared/src/config/market';
 import { backendData } from '../services/backendClient';
 import { openBoundedWebSocket, type BoundedSocketState } from '../utils/boundedWebSocket';
+import { deriveMarketConfidence } from '../utils/marketConfidence';
 import RecentLearningRounds from '../components/market/RecentLearningRounds';
 import OracleSigningReadiness from '../components/market/OracleSigningReadiness';
+import HistoricalThresholdEvidence from '../components/market/HistoricalThresholdEvidence';
 
 const HYPERLIQUID_WEIGHT = marketCompositeWeight('hyperliquid-tbc-usdc');
 const LBANK_WEIGHT = marketCompositeWeight('lbank-tbc-usdt');
@@ -520,7 +522,10 @@ export default function MarketPage() {
 		setTimes(initialTimes());
 	}
 
-	const displayedLiveUsd = live?.strictEstimate.tbcUsd ?? live?.indicativeEstimate.tbcUsd ?? null;
+	const confidence = deriveMarketConfidence(live, realtime, now, liveError);
+	const displayedLiveUsd = confidence.level === 'unavailable'
+		? null
+		: live?.strictEstimate.tbcUsd ?? live?.indicativeEstimate.tbcUsd ?? null;
 	const isStrictLive = live?.strictEstimate.status === 'available';
 	const coverage = live ? Math.round(live.indicativeEstimate.coverageWeight * 100) : 0;
 	const realtimeLabel = realtime === 'connected' ? 'WebSocket live'
@@ -547,6 +552,7 @@ export default function MarketPage() {
 					</div>
 					<div className="oracle-live-actions">
 						<span className={`oracle-live-badge ${realtime === 'connected' ? 'complete' : 'partial'}`} role="status" aria-live="polite" aria-atomic="true">{realtimeLabel}</span>
+						<span className={`oracle-live-badge confidence-${confidence.level}`} role="status" aria-live="polite" aria-atomic="true">Reference confidence · {confidence.label}</span>
 						{live && <span className={`oracle-live-badge ${isStrictLive ? 'complete' : 'partial'}`}>{isStrictLive ? 'Complete composite' : `Partial · ${coverage}% weight`}</span>}
 						{live && <span className={`oracle-live-badge ${isStrictLive ? 'complete' : 'blocked'}`}>{isStrictLive ? 'Quality passed' : 'Quality blocked'}</span>}
 						<button type="button" className="history-secondary" disabled={liveBusy} aria-label="Fetch the latest market snapshot from the backend" onClick={() => void loadLive()}>{liveBusy ? 'Refreshing…' : 'Refresh live price'}</button>
@@ -558,7 +564,14 @@ export default function MarketPage() {
 						<strong>1 TBC ≈ {displayedLiveUsd == null ? '—' : `US$${decimal(displayedLiveUsd, 6)}`}</strong>
 						<small>{live ? `Updated ${displayTime(live.generatedAt)} · quality policy ${live.qualityPolicy.version} · event-driven backend WebSocket · REST fallback every ${live.fallbackPollSeconds}s · sources stale after ${live.sourceStaleSeconds}s` : 'Connecting to the backend market stream…'}</small>
 					</div>
-					{live && <p className={isStrictLive ? 'success' : 'warning'}>{isStrictLive ? live.strictEstimate.reason : live.indicativeEstimate.reason}</p>}
+					<article className={`oracle-confidence-card confidence-${confidence.level}`}>
+						<header><span>Reference confidence</span><strong>{confidence.label}</strong></header>
+						<p>{confidence.summary}</p>
+						<ul>{confidence.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
+						{live && <small>Backend decision: {isStrictLive ? live.strictEstimate.reason : live.indicativeEstimate.reason}</small>}
+						<small>Display policy: {confidence.policyVersion}</small>
+						<small>{confidence.boundary}</small>
+					</article>
 				</div>
 				{liveError && <p className="result error" role="alert">Live market data error: {liveError}</p>}
 				{live && (
@@ -588,6 +601,7 @@ export default function MarketPage() {
 			</section>
 
 			<RecentLearningRounds />
+			<HistoricalThresholdEvidence />
 
 			<aside className="oracle-learning-notice">
 				<strong>Live-linked learning simulator below.</strong> Step 1 market prices update automatically from the backend aggregator; only the example wallet amount is editable in that step. This is not a signed Oracle report or safe for borrowing and liquidation.

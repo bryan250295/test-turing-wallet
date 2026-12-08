@@ -56,8 +56,10 @@ export default function useBackendSession(
 			setPending(true);
 			try {
 				const restored = await refreshBackendSession();
-				if (!active || !walletRef.current.isReady || !address || !networkIsDevnet
-					|| matchesWallet(restored, address, networkIsDevnet)) return;
+				if (!active || !walletRef.current.isReady || !address || !networkIsDevnet) return;
+				if (matchesWallet(restored, address, networkIsDevnet)) {
+					return;
+				}
 				if (!requestedLogin) return;
 
 				await verifyWallet();
@@ -105,5 +107,7 @@ export default function useBackendSession(
 		return () => { active = false; window.clearTimeout(timer); };
 	}, [session, address, networkIsDevnet]);
 
-	return { ready: matchesWallet(session, address, networkIsDevnet), pending, error };
+	const ready = matchesWallet(session, address, networkIsDevnet);
+	const sessionKey = ready && session ? `${session.identity.id}:${session.expiresAt}` : '';
+	return { ready, pending, error, sessionKey };
 }

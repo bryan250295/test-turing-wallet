@@ -61,6 +61,7 @@ export interface MarketLearningRoundReplayBatchRequest {
 }
 
 export const MARKET_LEARNING_REPLAY_BATCH_LIMIT = 500;
+export const MARKET_CALIBRATION_EVIDENCE_ROUND_LIMIT = 1_440;
 
 const replayIdentityWhere = (): Prisma.MarketLearningRoundWhereInput => ({
 	pair: MARKET_LEARNING_ROUND_POLICY.pair,
@@ -303,6 +304,39 @@ export class MarketLearningRoundsRepository {
 			})),
 			nextCursor: rows.length > limit ? page.at(-1)!.roundId.toString() : null,
 		};
+	}
+
+	/**
+	 * Read one bounded, recent window for the public descriptive calibration
+	 * evidence panel. This is deliberately separate from the full replay scan:
+	 * the HTTP path must never expand to the complete retained history by
+	 * accident. Rows are returned oldest-first for deterministic replay.
+	 */
+	async listRecentCalibrationRounds(
+		limit = MARKET_CALIBRATION_EVIDENCE_ROUND_LIMIT,
+	): Promise<MarketLearningRoundReplayRecord[]> {
+		if (!Number.isSafeInteger(limit) || limit < 1 || limit > MARKET_CALIBRATION_EVIDENCE_ROUND_LIMIT) {
+			throw new RangeError(
+				`Calibration evidence limit must be between 1 and ${MARKET_CALIBRATION_EVIDENCE_ROUND_LIMIT}.`,
+			);
+		}
+		const rows = await this.db.marketLearningRound.findMany({
+			where: replayIdentityWhere(),
+			orderBy: { roundId: 'desc' },
+			take: limit,
+			select: {
+				roundId: true,
+				bucketStart: true,
+				generatedAt: true,
+				snapshot: true,
+			},
+		});
+		return rows.reverse().map((row) => ({
+			roundId: row.roundId.toString(),
+			bucketStart: row.bucketStart.toISOString(),
+			generatedAt: row.generatedAt.toISOString(),
+			snapshot: frozenStoredSnapshot(row.snapshot),
+		}));
 	}
 
 	async pruneExpired() {

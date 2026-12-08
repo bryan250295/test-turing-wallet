@@ -1,9 +1,10 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import type { HistoryRecord } from '../../../shared/src/types/api';
-import { getNativeHistory, getTokenHistory } from '../../../shared/src/services/tbcApi';
+import { DEVNET_STABLECOINS } from '../../../shared/src/config/constants';
+import { getNativeHistory, getStablecoinHistory, getTokenHistory } from '../../../shared/src/services/tbcApi';
 import { getErrorMessage } from '../../../shared/src/utils/errors';
 
-export type HistorySource = 'Native TBC' | 'FT tokens';
+export type HistorySource = 'Native TBC' | 'FT tokens' | 'StableCoin tokens';
 export interface StreamedTransactionRow {
 	txid: string;
 	records: { source: HistorySource; data: HistoryRecord }[];
@@ -74,17 +75,23 @@ export class TransactionHistoryService implements OnModuleDestroy {
 		const controller = new AbortController();
 		channel.controller = controller;
 		try {
-			const results = await Promise.allSettled([
-				getNativeHistory(address, { signal: controller.signal }),
-				getTokenHistory(address, { signal: controller.signal }),
-			]);
+			const queries: { source: HistorySource; label: string; promise: Promise<HistoryRecord[]> }[] = [
+				{ source: 'Native TBC', label: 'Native TBC', promise: getNativeHistory(address, { signal: controller.signal }) },
+				{ source: 'FT tokens', label: 'FT tokens', promise: getTokenHistory(address, { signal: controller.signal }) },
+				...DEVNET_STABLECOINS.map((asset) => ({
+					source: 'StableCoin tokens' as const,
+					label: `StableCoin ${asset.symbol}`,
+					promise: getStablecoinHistory(address, asset, { signal: controller.signal }),
+				})),
+			];
+			const results = await Promise.allSettled(queries.map(({ promise }) => promise));
 			if (controller.signal.aborted || this.channels.get(address) !== channel) return;
 			const grouped = new Map<string, StreamedTransactionRow>();
 			const errors: string[] = [];
 			results.forEach((result, index) => {
-				const source: HistorySource = index === 0 ? 'Native TBC' : 'FT tokens';
+				const { source, label } = queries[index];
 				if (result.status === 'rejected') {
-					errors.push(`${source}: ${getErrorMessage(result.reason)}`);
+					errors.push(`${label}: ${getErrorMessage(result.reason)}`);
 					return;
 				}
 				for (const data of result.value) {
@@ -96,7 +103,7 @@ export class TransactionHistoryService implements OnModuleDestroy {
 					row.records.push({ source, data });
 				}
 			});
-			const rows = errors.length === 2 && channel.last
+			const rows = errors.length === queries.length && channel.last
 				? channel.last.rows
 				: [...grouped.values()].sort((a, b) => Number(pending(b)) - Number(pending(a)) || newest(b, 'time') - newest(a, 'time') || newest(b, 'height') - newest(a, 'height') || a.txid.localeCompare(b.txid));
 			const snapshot: TransactionHistorySnapshot = { type: 'history', address, rows, errors, checkedAt: new Date().toISOString() };

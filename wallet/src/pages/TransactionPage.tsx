@@ -72,7 +72,7 @@ export default function TransactionPage({ session, hidden }: WalletPageProps) {
 		setNotices((previous) => previous.filter((value) => value !== txid));
 	}
 	const { state, detailsByTxid, realtime, checkedAt, loadTransactionDetails } =
-		useTransactionHistory(address, networkIsDevnet, hidden, notifyConfirmation);
+		useTransactionHistory(address, networkIsDevnet, session.backendAuth.ready, session.backendAuth.sessionKey, hidden, notifyConfirmation);
 
 	useEffect(() => {
 		setNotices([]);
@@ -179,7 +179,7 @@ export default function TransactionPage({ session, hidden }: WalletPageProps) {
 			<div className="history-toolbar">
 				<label className="history-search">Search activity<input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search TXID, address or contract…" /></label>
 				<label>Status<select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>{['All statuses', 'Confirmed', 'Pending', 'Unknown'].map((value) => <option key={value}>{value}</option>)}</select></label>
-				<label>Asset type<select value={activityFilter} onChange={(event) => setActivityFilter(event.target.value)}>{['All assets', 'Native TBC', 'FT tokens'].map((value) => <option key={value}>{value}</option>)}</select></label>
+				<label>Asset type<select value={activityFilter} onChange={(event) => setActivityFilter(event.target.value)}>{['All assets', 'Native TBC', 'FT tokens', 'StableCoin tokens'].map((value) => <option key={value}>{value}</option>)}</select></label>
 			</div>
 			<p className="history-feedback" role="status">{copyMessage || (state.loading ? 'Loading transaction history…' : `${filtered.length} transactions · Latest first`)}</p>
 			<div className="history-scroll" tabIndex={0} role="region" aria-label="Transaction history"><table className="history-table">
@@ -213,7 +213,7 @@ export default function TransactionPage({ session, hidden }: WalletPageProps) {
 				</tbody>
 			</table></div>
 			<div className="history-footer"><span>{filtered.length ? `${(currentPage - 1) * 15 + 1}–${Math.min(currentPage * 15, filtered.length)} of ${filtered.length}` : '0 results'}</span><div><button type="button" className="history-secondary" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>Previous</button><span>{currentPage} / {pageCount}</span><button type="button" className="history-secondary" disabled={currentPage >= pageCount} onClick={() => setPage(currentPage + 1)}>Next</button></div></div>
-			<p className="history-note">Amount = net change for this account · Fees in TBC · Native TBC & fungible tokens · Times in Malaysia time · NFT activity is not included</p>
+			<p className="history-note">Amount = net change for this account · Fees in TBC · Native TBC, FT & StableCoin tokens · Times in Malaysia time · NFT activity is not included</p>
 		</>}
 	</section></>;
 }

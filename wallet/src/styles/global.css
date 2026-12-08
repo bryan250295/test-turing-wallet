@@ -438,11 +438,27 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 .oracle-live-badge.complete { color: #83e8bf; background: #143c31; }
 .oracle-live-badge.partial { color: #ffd88d; background: #493819; }
 .oracle-live-badge.blocked { color: #ffb2be; background: #4a202a; }
+.oracle-live-badge.confidence-high { color: #83e8bf; background: #143c31; }
+.oracle-live-badge.confidence-limited { color: #ffd88d; background: #493819; }
+.oracle-live-badge.confidence-unavailable { color: #ffb2be; background: #4a202a; }
 .oracle-live-summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr); align-items: stretch; gap: 16px; margin-top: 20px; }
 .oracle-live-summary > div { display: grid; gap: 7px; padding: 18px; border: 1px solid #294866; border-radius: 13px; background: #091727; }
 .oracle-live-summary span, .oracle-live-summary small { color: #91a9c4; font-size: .72rem; }
 .oracle-live-summary strong { color: #74e3b7; font-size: clamp(1.7rem, 4vw, 2.65rem); font-variant-numeric: tabular-nums; }
 .oracle-live-summary > p { display: flex; align-items: center; margin: 0; padding: 16px; border-radius: 13px; font-size: .8rem; line-height: 1.55; }
+.oracle-confidence-card { display: grid; align-content: start; gap: 9px; padding: 16px; border: 1px solid #294866; border-radius: 13px; background: #102435; }
+.oracle-confidence-card header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.oracle-confidence-card header span { color: #9cb1c8; font-size: .65rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.oracle-confidence-card header strong { font-size: 1.05rem; }
+.oracle-confidence-card p { margin: 0; color: #c6d5e5; font-size: .76rem; line-height: 1.5; }
+.oracle-confidence-card ul { display: grid; gap: 5px; margin: 0; padding-left: 18px; color: #a9bfd5; font-size: .67rem; line-height: 1.45; }
+.oracle-confidence-card > small { color: #8198b1; font-size: .62rem; line-height: 1.45; }
+.oracle-confidence-card.confidence-high { border-color: #286a56; background: #102b25; }
+.oracle-confidence-card.confidence-high header strong { color: #83e8bf; }
+.oracle-confidence-card.confidence-limited { border-color: #735929; background: #2a2418; }
+.oracle-confidence-card.confidence-limited header strong { color: #ffd88d; }
+.oracle-confidence-card.confidence-unavailable { border-color: #70404a; background: #2b1b22; }
+.oracle-confidence-card.confidence-unavailable header strong { color: #ffb2be; }
 .oracle-live-sources { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
 .oracle-live-sources article { min-width: 0; padding: 13px; border: 1px solid #2d4b62; border-radius: 11px; background: #0b1727; }
 .oracle-live-sources article.unavailable { border-color: #5e3942; background: #26171d; }
@@ -496,6 +512,49 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 .oracle-round-indicative { color: #a9bdd3; }
 .oracle-round-footnote { margin: 12px 0 0; color: #8197b1; font-size: .68rem; }
 .oracle-round-empty { padding: 28px 16px; border: 1px dashed #30445f; border-radius: 10px; }
+.threshold-evidence { margin: 18px 0; padding: clamp(18px, 3vw, 24px); border: 1px solid #31536d; border-radius: 16px; background: linear-gradient(145deg, #0b1b2d, #0e192b 65%); }
+.threshold-evidence-heading, .threshold-evidence-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.threshold-evidence-heading h2 { margin: 5px 0 0; font-size: 1.15rem; }
+.threshold-evidence-heading .eyebrow { margin: 0; }
+.threshold-evidence-actions { justify-content: flex-end; flex-wrap: wrap; }
+.threshold-evidence-boundary { margin: 16px 0; padding: 14px 16px; border: 1px solid #67552c; border-left: 3px solid #f3c96c; border-radius: 8px; background: #2a2418; }
+.threshold-evidence-boundary strong { color: #ffe2a0; font-size: .78rem; }
+.threshold-evidence-boundary p { margin: 6px 0 0; color: #e1cfaa; font-size: .72rem; line-height: 1.55; }
+.threshold-evidence-boundary code { color: #ffdc8c; }
+.threshold-evidence-loading { margin: 20px 0 0; color: #9cb0c8; font-size: .8rem; }
+.threshold-evidence-error { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.threshold-evidence-error span { line-height: 1.5; }
+.threshold-evidence-error button { flex: none; }
+.threshold-evidence-window { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 18px 0 12px; }
+.threshold-evidence-window > div { display: grid; gap: 5px; min-width: 0; padding: 14px; border: 1px solid #2c4660; border-radius: 11px; background: #0a1728; }
+.threshold-evidence-window span { color: #8ea6c0; font-size: .68rem; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; }
+.threshold-evidence-window strong { color: #dce8f7; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.threshold-evidence-window small { color: #8197b1; font-size: .68rem; line-height: 1.45; }
+.threshold-evidence-range { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; padding: 12px 14px; border: 1px solid #2a4059; border-radius: 9px; background: #0b1727; }
+.threshold-evidence-range strong { color: #bcd0e6; font-size: .7rem; }
+.threshold-evidence-range span { min-width: 0; color: #9db2ca; font-size: .7rem; overflow-wrap: anywhere; }
+.threshold-evidence-range small { grid-column: 1 / -1; color: #7f95ad; font-size: .68rem; line-height: 1.45; }
+.threshold-evidence-groups { display: grid; gap: 14px; margin-top: 16px; }
+.threshold-evidence-source { min-width: 0; overflow: hidden; border: 1px solid #2d4b62; border-radius: 11px; background: #0b1727; }
+.threshold-evidence-source > header { display: flex; align-items: baseline; gap: 8px; padding: 12px 14px; border-bottom: 1px solid #263c53; }
+.threshold-evidence-source > header h3 { display: flex; align-items: baseline; gap: 8px; margin: 0; }
+.threshold-evidence-source > header h3 > span { color: #dce8f7; font-size: .86rem; }
+.threshold-evidence-source > header h3 > small { color: #8ba2bb; font-size: .72rem; font-weight: 600; }
+.threshold-evidence-table-region { margin: 0; }
+.threshold-evidence-table { width: 100%; min-width: 900px; table-layout: fixed; }
+.threshold-evidence-table .threshold-evidence-col-metric { width: 15%; }
+.threshold-evidence-table .threshold-evidence-col-limit { width: 14%; }
+.threshold-evidence-table .threshold-evidence-col-value { width: 9%; }
+.threshold-evidence-table .threshold-evidence-col-count { width: 8%; }
+.threshold-evidence-table .threshold-evidence-col-breach { width: 9.5%; }
+.threshold-evidence-table th, .threshold-evidence-table td { padding: 9px 6px; font-size: .68rem; font-variant-numeric: tabular-nums; }
+.threshold-evidence-table thead th { line-height: 1.25; overflow-wrap: anywhere; white-space: normal; }
+.threshold-evidence-table tbody th { color: #b8cbe0; font-weight: 750; line-height: 1.3; text-align: left; white-space: normal; }
+.threshold-evidence-table td { overflow: hidden; color: #9fb4ca; text-overflow: ellipsis; white-space: nowrap; }
+.threshold-evidence-table td:nth-last-child(-n+4) { text-align: right; }
+.threshold-evidence-limitations { margin-top: 16px; padding: 13px 15px; border: 1px solid #30445f; border-radius: 9px; background: #0a1626; }
+.threshold-evidence-limitations summary { cursor: pointer; color: #b9cce0; font-size: .72rem; font-weight: 750; }
+.threshold-evidence-limitations ul { display: grid; gap: 6px; margin: 12px 0 0; padding-left: 18px; color: #899fb8; font-size: .7rem; line-height: 1.55; }
 .oracle-learning-notice { border-color: #f5c76f; color: #f6deb0; background: #2b2417; }
 .oracle-learning-notice strong { color: #ffe4a3; }
 .oracle-market-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 18px; }
@@ -602,6 +661,9 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 	.oracle-live-sources { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.oracle-round-heading { align-items: flex-start; flex-direction: column; }
 	.oracle-round-actions { width: 100%; justify-content: flex-start; }
+	.threshold-evidence-heading { align-items: flex-start; flex-direction: column; }
+	.threshold-evidence-actions { width: 100%; justify-content: flex-start; }
+	.threshold-evidence-window { grid-template-columns: 1fr; }
 	.oracle-market-grid { grid-template-columns: 1fr; }
 	.oracle-input-grid, .oracle-report-grid, .oracle-checks, .oracle-signing-boundaries, .oracle-runtime-summary { grid-template-columns: 1fr; }
 	.oracle-signer-statuses { grid-template-columns: 1fr; }
@@ -612,6 +674,9 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 	.oracle-live-actions button { width: 100%; }
 	.oracle-round-actions button, .oracle-round-error button { width: 100%; }
 	.oracle-round-error { align-items: stretch; flex-direction: column; }
+	.threshold-evidence-actions button, .threshold-evidence-error button { width: 100%; }
+	.threshold-evidence-error { align-items: stretch; flex-direction: column; }
+	.threshold-evidence-range { grid-template-columns: 1fr; }
 }
 
 /* Read-only learning bridge reconciliation. */

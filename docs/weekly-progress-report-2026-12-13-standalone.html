@@ -242,6 +242,25 @@
     #page-12 .card ul { margin-top: .8mm; font-size: 7.15pt !important; line-height: 1.18; }
     #page-12 .card li { margin-bottom: .7mm; }
 
+    #page-10 { padding-top: 10mm; padding-bottom: 12mm; }
+    #page-10 .eyebrow { margin-bottom: 2mm; }
+    #page-10 h2 { margin-bottom: 3mm; font-size: 18pt; }
+    #page-10 .callout { margin-bottom: 3mm; padding: 3mm 4mm; font-size: 7.8pt; line-height: 1.28; }
+    #page-10 .flow-row { margin: 2mm 0 3mm; }
+    #page-10 .flow-step { padding: 2.5mm 1.8mm; }
+    #page-10 .flow-step strong { font-size: 8.5pt; }
+    #page-10 .flow-step span { font-size: 7pt; }
+    #page-10 .section-label { margin-bottom: 1.5mm; }
+    #page-10 table.compact { margin-bottom: 2.5mm !important; font-size: 6.95pt; line-height: 1.18; }
+    #page-10 table.compact th, #page-10 table.compact td { padding: 1.35mm 1.7mm; }
+    #page-10 .grid-2 { gap: 3mm; }
+    #page-10 .card { padding: 2.5mm 3mm; }
+    #page-10 .card h3 { margin-bottom: 1mm; font-size: 10.5pt; }
+    #page-10 .card p { font-size: 7.25pt; line-height: 1.22; }
+    #page-10 .decision-box { margin-top: 2.5mm; padding: 3mm 4mm; font-size: 7.7pt; line-height: 1.25; }
+    #page-10 .decision-box h3 { margin-bottom: 1mm; font-size: 10.5pt; }
+    #page-10 > p.tiny { margin-bottom: 0; font-size: 6.8pt; line-height: 1.2; }
+
     #page-15 { padding-top: 10mm; padding-bottom: 12mm; }
     #page-15 .eyebrow { margin-bottom: 2mm; }
     #page-15 h2 { margin-bottom: 2.6mm; font-size: 17pt; }
@@ -422,6 +441,24 @@
     #page-8 .card { padding: 3mm 3.3mm; }
     #page-8 .card ul { font-size: 7pt !important; line-height: 1.2; }
     #page-8 .decision-box { margin-top: 2.5mm; }
+    #page-9 { padding-top: 10mm; padding-bottom: 12mm; }
+    #page-9 .eyebrow { margin-bottom: 2mm; }
+    #page-9 h2 { margin-bottom: 2.6mm; font-size: 17.5pt; }
+    #page-9 .callout { margin-bottom: 3mm; padding: 3mm 4mm; font-size: 7.8pt; line-height: 1.28; }
+    #page-9 .flow-row { margin: 2mm 0 3mm; }
+    #page-9 .flow-step { padding: 2.5mm 1.6mm; }
+    #page-9 .flow-step strong { font-size: 8.1pt; }
+    #page-9 .flow-step span { font-size: 6.7pt; line-height: 1.18; }
+    #page-9 table.compact { margin-bottom: 2.8mm; font-size: 7pt; line-height: 1.18; }
+    #page-9 table.compact th, #page-9 table.compact td { padding: 1.5mm 1.7mm; }
+    #page-9 .grid-2 { gap: 3mm; }
+    #page-9 .card { padding: 3mm; }
+    #page-9 .card h3 { margin-bottom: 1mm; font-size: 10.4pt; }
+    #page-9 .card ul { margin-top: .8mm; font-size: 7.1pt !important; line-height: 1.2; }
+    #page-9 .card li { margin-bottom: .65mm; }
+    #page-9 .decision-box { margin-top: 2mm; padding: 3mm 4mm; font-size: 7.6pt; line-height: 1.25; }
+    #page-9 .decision-box h3 { margin-bottom: 1mm; font-size: 10.5pt; }
+    #page-9 > p.tiny { margin-top: 1.4mm !important; font-size: 6.35pt !important; line-height: 1.12 !important; }
   </style>
 </head>
 
@@ -435,7 +472,7 @@
     <p class="eyebrow" style="color:#72d6ef;">Living weekly project report</p>
     <h1>新一周项目进度、学习与验证报告</h1>
     <p class="cover-subtitle">
-      记录 7–13 Dec 2026 的学习、研究、开发与验证。本周期已完成 Turing/TBC 的 DEX、NFT、TuringUSD 获取路径调查，以及 Wallet 3.2.2／Faucet 连接竞态诊断与兼容修复，并保留可复核来源、代码、自动测试与 Live 观察证据。
+      记录 7–13 Dec 2026 的学习、研究、开发与验证。本周期已完成 Turing/TBC 的 DEX、NFT、TuringUSD 获取路径调查，Wallet 3.2.2／Faucet 与 Transaction History 身份竞态修复、14 TUSD 实际转账及 StableCoin/TUSD 通用历史；Market 页现已把 coverage、quality、freshness 与 delivery evidence 统一解释为 High／Limited／Unavailable，并显示最近 1,440 个 learning rounds 的只读历史阈值证据。
     </p>
 
     <div class="cover-meta">
@@ -449,15 +486,15 @@
       </div>
       <div>
         <small>Document status</small>
-        <strong>Living report · Wallet fast-path implemented; live reload pending</strong>
+        <strong>Historical evidence displayed · calibration unverified/unactivated</strong>
       </div>
       <div>
         <small>Current evidence</small>
-        <strong>4 completed tasks · 4 automated tests · 6 live/runtime observations</strong>
+        <strong>11 completed tasks · 250 automated checks · 23 live/runtime observations</strong>
       </div>
     </div>
 
-    <div class="page-footer" style="color:#9fc8da;">Living report · 7–13 Dec 2026 · Updated 7 Dec 2026</div>
+    <div class="page-footer" style="color:#9fc8da;">Living report · 7–13 Dec 2026 · Updated 8 Dec 2026</div>
     <div class="page-number" style="color:#9fc8da;">01</div>
   </section>
 
@@ -466,7 +503,7 @@
     <h2>新周期已开始累计学习与研究证据</h2>
 
     <div class="callout green">
-      <strong>状态：</strong>7 Dec 已完成 Turing/TBC DEX、NFT 与 TuringUSD 获取路径研究；Wallet 3.2.2／TBC Drop Faucet 也完成刷新后复测、竞态定位与本地兼容修复。已授权来源现在先查 <code>isConnected</code> 并直接读取地址，不再建立多余 connect approval；4 项自动回归测试通过。Chrome Reload 后的实际登录／claim 仍待人工复验。TUSD 路径见第 6–7 页，完整连接证据链见第 8 页。
+      <strong>状态：</strong>7–8 Dec 已完成生态研究、Wallet／Faucet 兼容修复、Transaction History 身份与账户切换竞态保护、14 TUSD 实际转账、StableCoin/TUSD 通用历史，以及 Market 参考报价可信度层。最新增量是只读 Historical Threshold Evidence：backend 对最近最多 1,440 个 eligible frozen v1 rounds 以固定 <code>learning-fixed-point-v2</code> 重放，前端显示 5 个来源、23 项指标的 samples／missing／below／above／p50／p95／p99／max。它不自动选择阈值、不修改 active policy；新增 25 项测试，完整 Market suite 206 pass／0 fail／1 skip，typecheck／production build 通过。8 Dec Live API 返回 1,440/1,440 evaluated、0 unavailable、23 metrics。同日研究 Google 公开时序架构，确认当前一分钟 append-only、30 天 retention 与 bounded replay 是合理的小规模实现；Google Search／Finance 的 BTC 图表内部架构并未公开。
     </div>
 
     <div class="callout amber">
@@ -475,33 +512,33 @@
 
     <p class="section-label">Current reporting baseline</p>
     <div class="metrics">
-      <div class="metric"><strong>4</strong><span>新周期完成事项</span></div>
-      <div class="metric"><strong>4</strong><span>新周期自动化测试证据</span></div>
-      <div class="metric"><strong>6</strong><span>新周期手动／Live 观察</span></div>
-      <div class="metric"><strong>13</strong><span>新周期研究／学习结论</span></div>
+      <div class="metric"><strong>11</strong><span>新周期完成事项</span></div>
+      <div class="metric"><strong>250</strong><span>自动化检查（含 244 tests）</span></div>
+      <div class="metric"><strong>23</strong><span>新周期手动／Live 观察</span></div>
+      <div class="metric"><strong>32</strong><span>新周期研究／学习结论</span></div>
     </div>
 
-    <p class="section-label">Optional refinements · 尚未执行</p>
+    <p class="section-label">Confidence &amp; historical evidence status</p>
     <div class="grid-2">
       <div class="card panel">
-        <span class="badge amber">Optional / unverified</span>
+        <span class="badge green">Implemented</span>
         <h3>Unified confidence label</h3>
-        <p class="muted">若希望阅读更快，可把现有 coverage、quality 与来源状态概括为 High／Limited／Unavailable，同时保留全部依据。</p>
+        <p class="muted">已把 coverage、quality、freshness 与 delivery state 统一映射为 High／Limited／Unavailable，并保留全部依据。</p>
       </div>
       <div class="card panel">
-        <span class="badge amber">Optional / unverified</span>
+        <span class="badge green">Implemented</span>
         <h3>可信度解释与显示</h3>
-        <p class="muted">在 Market 页集中显示当前等级、构成因素、扣分／阻断原因及所用 policy version，让用户能复核判断。</p>
+        <p class="muted">Market 页集中显示等级、构成因素、降级／阻断原因、backend decision 与 display policy version。</p>
       </div>
       <div class="card panel">
-        <span class="badge amber">Optional / unverified</span>
-        <h3>阈值校准与历史复盘</h3>
-        <p class="muted">利用已保存的 learning rounds 检查阈值是否过松或过严；在有样本前继续标注为学习阈值。</p>
+        <span class="badge green">Implemented · descriptive</span>
+        <h3>Historical threshold evidence</h3>
+        <p class="muted">只读重放最近最多 1,440 rounds，并显示 23 项分布／越界指标；不选择新阈值，也不激活 policy。</p>
       </div>
       <div class="card panel">
-        <span class="badge amber">Optional / unverified</span>
+        <span class="badge green">Implemented + verified</span>
         <h3>失败状态与边界提示</h3>
-        <p class="muted">验证断网、stale、outlier、REST fallback 和部分来源缺失时的等级变化，并明确它不是交易或链上证明。</p>
+        <p class="muted">自动覆盖 fallback、stale、partial、USD conversion failure 与恢复；Live 观察验证 stream stopped → Limited。</p>
       </div>
     </div>
 
@@ -515,78 +552,80 @@
   </section>
 
   <section class="page" id="page-3">
-    <p class="eyebrow">Optional refinement backlog</p>
-    <h2>参考报价可信度：可选优化清单</h2>
+    <p class="eyebrow">Reference-confidence delivery · 8 Dec 2026</p>
+    <h2>可信度显示与历史阈值证据已实现</h2>
 
-    <div class="callout red">
-      <strong>范围校正：</strong>当前目标已由现有 Quality Gate、coverage、来源 metrics 与拒绝原因达到。以下均是 <em>Optional / unverified</em> 优化，不是完成阻碍；也不要求证明交易、链上结算或供外部产品消费。
+    <div class="callout green">
+      <strong>完成结果：</strong>Market 页新增版本化的 <code>learning-confidence-v1</code> 显示层。它不重算 backend Quality Gate，也不新增未经校准的分数；只把已验证的 snapshot、coverage、source acceptance、transport、stream 与本地 freshness 汇总成一个可读等级，并逐条保留原因。
     </div>
 
     <table class="compact">
       <thead>
         <tr>
-          <th style="width:12%;">类型</th>
+          <th style="width:12%;">状态</th>
           <th style="width:25%;">Workstream</th>
-          <th style="width:35%;">拟进行工作</th>
-          <th style="width:28%;">最低验收证据</th>
+          <th style="width:35%;">已完成规则／行为</th>
+          <th style="width:28%;">验证证据与边界</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><span class="badge">Optional</span></td>
+          <td><span class="badge green">Done</span></td>
           <td><strong>Confidence definition</strong></td>
-          <td>定义 High／Medium／Low／Unavailable 的确定性规则，以及每个输入信号的作用。</td>
-          <td>版本化规格、示例输入／输出、等级边界与免责声明。</td>
+          <td><strong>High</strong> 仅限 fresh strict USD、5/5 accepted、100% coverage、全部 exchange WebSocket/live、浏览器 stream connected 且无 live error。</td>
+          <td>纯函数版本为 <code>learning-confidence-v1</code>；等级只描述 reference-data evidence。</td>
         </tr>
         <tr>
-          <td><span class="badge">Optional</span></td>
+          <td><span class="badge green">Done</span></td>
           <td><strong>Confidence UI</strong></td>
-          <td>在报价旁显示统一可信度等级、来源通过数、freshness、价差和主要警告。</td>
-          <td>页面截图、可访问状态文字及 High／Low／Unavailable 样例。</td>
+          <td>报价旁显示统一 badge、summary、5 路通过数、coverage、delivery／source 原因、backend decision 与 policy version。</td>
+          <td>状态具可访问文字；Unavailable 时价格显示为 “—”，避免旧值继续看似可用。</td>
         </tr>
         <tr>
-          <td><span class="badge">Optional</span></td>
+          <td><span class="badge green">Done</span></td>
           <td><strong>Reason transparency</strong></td>
-          <td>把 rejected source、stale、wide spread、outlier、fallback 等原因转换成用户可读说明。</td>
-          <td>每个 rejection code 的 UI 映射与自动化边界测试。</td>
+          <td><strong>Limited</strong> 覆盖 partial／rejected source、REST fallback、retry／stopped stream 或 fresh cached update warning；原因按来源展开。</td>
+          <td>沿用 backend 结构化 rejection code／message；前端不复制 spread／deviation 算法。</td>
         </tr>
         <tr>
-          <td><span class="badge">Optional</span></td>
-          <td><strong>Threshold calibration</strong></td>
-          <td>从 learning rounds 观察正常分布，校准 freshness、spread、skew 与 deviation 阈值。</td>
-          <td>样本区间、分布摘要、阈值理由及变更前后 replay。</td>
+          <td><span class="badge green">Done</span></td>
+          <td><strong>Freshness fail-closed</strong></td>
+          <td><strong>Unavailable</strong> 用于无有效 USD estimate、零 coverage、snapshot 超时，或已接受来源在浏览器时钟下超过 90 秒。</td>
+          <td>过期后隐藏 cached price；修复原本 Step 1 已清空但顶部仍保持绿色旧报价的不一致。</td>
         </tr>
         <tr>
-          <td><span class="badge">Optional</span></td>
+          <td><span class="badge green">7/7</span></td>
           <td><strong>Deterministic confidence tests</strong></td>
-          <td>覆盖全来源健康、部分来源缺失、数据陈旧、价格离群和恢复路径。</td>
-          <td>固定 fixtures、精确等级结果与 0 fail 的测试记录。</td>
+          <td>覆盖 all-WS High、accepted REST fallback、90% partial、USD conversion failure、snapshot stale、source stale、delivery error 与恢复。</td>
+          <td>7 pass／0 fail；wallet typecheck 与 production build 通过。</td>
         </tr>
         <tr>
-          <td><span class="badge">Optional</span></td>
-          <td><strong>User comprehension check</strong></td>
-          <td>确认用户能区分“高参考可信度”和“交易／链上证明”。</td>
-          <td>简短说明文案、手动检查记录与误导性用语审查。</td>
+          <td><span class="badge green">Done · descriptive</span></td>
+          <td><strong>Historical threshold evidence</strong></td>
+          <td>重放最新最多 1,440 rounds；显示 input／evaluated／unavailable，以及 5 来源 23 metrics 的 samples、missing、below／above、p50／p95／p99／max。</td>
+          <td><code>not-calibrated</code>、<code>thresholdSelection:none</code>、<code>automaticThresholdSelection:false</code>、<code>activePolicyChanged:false</code>。</td>
         </tr>
       </tbody>
     </table>
 
-    <p class="section-label">If pursued · recommended sequencing</p>
+    <p class="section-label">Implemented evidence flow</p>
     <div class="flow-row">
-      <div class="flow-step future"><strong>1 · Define signals</strong><span>coverage、freshness、spread、deviation</span></div>
+      <div class="flow-step done"><strong>1 · Backend evidence</strong><span>quality、coverage、rejection codes</span></div>
       <div class="arrow">→</div>
-      <div class="flow-step future"><strong>2 · Map confidence</strong><span>deterministic grade + reasons</span></div>
+      <div class="flow-step done"><strong>2 · Local freshness</strong><span>snapshot／source 90s fail-closed</span></div>
       <div class="arrow">→</div>
-      <div class="flow-step future"><strong>3 · Display clearly</strong><span>grade、metrics、warnings、boundary</span></div>
+      <div class="flow-step done"><strong>3 · Classify</strong><span>High／Limited／Unavailable</span></div>
       <div class="arrow">→</div>
-      <div class="flow-step future"><strong>4 · Replay &amp; calibrate</strong><span>fixtures、history、threshold review</span></div>
+      <div class="flow-step done"><strong>4 · Explain</strong><span>grade、reasons、version、boundary</span></div>
     </div>
 
     <div class="callout">
-      可信度表示的是“目前这组市场资料有多健康、结论有多可解释”，不表示交易一定正确，也不证明链上事件或任何参与方身份。
+      <strong>Live observation：</strong>8 Dec 本地 Market 页收到 5/5 accepted、100% coverage 与 5 WebSocket／0 REST fallback 的 strict snapshot；浏览器 stream stopped 时正确显示 <strong>Limited</strong>。独立 API 观察返回 1,440 input／1,440 evaluated／0 unavailable、23 metrics；1440px 页面检查确认 10 列完整可见。其中 Hyperliquid spread 有 1 个样本高于 replay-v2 bound；这只是历史描述，不是新阈值建议。
     </div>
 
-    <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Optional / unverified backlog</div>
+    <p class="tiny muted">Verification: backend evidence/repository focused tests 20/20; strict frontend parser 17/17; complete Market suite 206 pass／0 fail／1 PostgreSQL-only skip (207 total); backend/wallet typecheck and production build pass. Historical threshold evidence displayed; calibration remains unverified and unactivated. Percentiles describe retained samples only—not truth, independence, execution safety or a signed Oracle proof.</p>
+
+    <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Confidence + historical evidence</div>
     <div class="page-number">03</div>
   </section>
 
@@ -627,13 +666,25 @@
         </tr>
       </thead>
       <tbody>
-        <tr><td>Completed work</td><td class="status-pass">4 项完成</td><td>已复核 DEX／NFT 生态边界、TuringUSD 获取条件，并完成 Wallet 3.2.2／Faucet 竞态诊断及 authorized-connect fast-path 修复。</td></tr>
-        <tr><td>Learning outcome</td><td class="status-pass">13 项可复述结论</td><td>已区分协议能力、市场产品、资产发行与二级转移；另确认 dApp refresh 只能修复旧 content context，而幂等 connect 可避免已授权来源重入 approval lifecycle。</td></tr>
-        <tr><td>Verification evidence</td><td class="status-pass">Research + code + 4 automated + 6 Live/runtime</td><td>官方资料与仓库交叉检查；7 Dec 复核 Wallet runtime、Faucet bundle 与 HTTP cache；真实 provider 实现的授权、未授权、bridge error、缺地址四条回归路径全部通过。</td></tr>
-        <tr><td>Current limitation</td><td class="status-watch">两项待解除边界</td><td>TUSD 二级路线仍未证明；Wallet 修复已通过自动测试，但 Chrome Reload 后的 Faucet login／claim 尚未完成端到端人工复验。</td></tr>
+        <tr><td>Completed work</td><td class="status-pass">11 项完成</td><td>除生态研究、Wallet／Faucet、TUSD history 与账户竞态工作外，现已完成 Market 参考可信度统一标签、freshness fail-closed、旧报价隐藏，以及最近 1,440 rounds 的只读历史阈值证据。</td></tr>
+        <tr><td>Learning outcome</td><td class="status-pass">32 项可复述结论</td><td>新增确认：历史百分位是描述而非阈值选择；一分钟样本彼此相关；missing／unavailable 会造成截尾／条件化分布；任何 active policy 变化都必须是独立、版本化决定。Google 公开时序模式支持以分片／时间桶、retention 与 rollup 控制规模；当前 Oracle 成本重点是常驻计算与 WebSocket egress，而非约 43,200 个 bounded rows。</td></tr>
+        <tr><td>Verification evidence</td><td class="status-pass">Research + code + 250 automated + 23 Live/runtime</td><td>新增 25 项测试；evidence/repository 20/20、parser 17/17、完整 Market suite 206 pass／0 fail／1 skip，typecheck／production build 通过；Live API 确认 1,440/1,440、0 unavailable、23 metrics；8 Dec 只读数据库量测确认 2,734 rows／6,632 kB。</td></tr>
+        <tr><td>Current limitation</td><td class="status-pass">显示范围无阻断；校准仍开放</td><td>一分钟历史样本相关，missing／unavailable 数据会被截尾；历史稳定不等于价格真实。浏览器 delivery state 未历史保存，depth／trades 未评估，校准／激活仍未验证；本层不是交易、借贷、清算或签名证明。</td></tr>
         <tr><td>Pre-period preparation</td><td class="status-pass">已记录 1 项审查</td><td>5 Dec Oracle 完成度审查；不计入 7–13 Dec 指标，详见下一页。</td></tr>
       </tbody>
     </table>
+
+    <p class="section-label">Research finding · Google-scale time-series pattern · 8 Dec 2026</p>
+    <div class="flow-row" style="margin:1.5mm 0 2mm;">
+      <div class="flow-step partial" style="padding:2.2mm 2mm;"><strong>1 · Stream</strong><span>连续事件、window、watermark</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step partial" style="padding:2.2mm 2mm;"><strong>2 · Bucket / shard</strong><span>按查询模式分布时间序列</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step partial" style="padding:2.2mm 2mm;"><strong>3 · Retain / roll up</strong><span>TTL、降采样、长期聚合</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step partial" style="padding:2.2mm 2mm;"><strong>4 · Serve</strong><span>按所需粒度读取与缓存</span></div>
+    </div>
+    <p class="tiny muted" style="margin-bottom:3mm;font-size:7.1pt;line-height:1.25;"><strong>Research：</strong>Bigtable 建议高频 measurement 写入新 row，并用 time bucket／分布式 row key 避免 hotspot；GC、stream windows 与 downsampling 负责控制生命周期。<strong>Inference boundary：</strong>Google 未公开截图中 BTC 图表的私有实现。<strong>Manual/live inspection：</strong>8 Dec 本地只读 SQL 量测为 2,734 rows、总 relation 6,632 kB、平均完整 row 2,013 B；依当前密度线性推算，30 天上限约 105 MiB，推算值不是 30 天实测。<strong>Cost decision：</strong>保留单 backend＋现有 PostgreSQL、每分钟 append、每日 30-day prune；不增加 Redis／Kafka／Bigtable／独立 managed DB。未来优先降低 WebSocket 广播频率／egress；只有表 &gt;1 GiB、retention &gt;90 天、pairs &gt;20 或查询明显变慢才评估 rollup／partition，不用 <code>updatedAt</code> 覆盖历史。Sources accessed 8 Dec 2026: <a href="https://docs.cloud.google.com/bigtable/docs/schema-design-time-series">Bigtable time-series schema</a> · <a href="https://docs.cloud.google.com/bigtable/docs/schema-design">schema design</a> · <a href="https://docs.cloud.google.com/bigtable/docs/garbage-collection">GC</a> · <a href="https://docs.cloud.google.com/dataflow/docs/concepts/streaming-pipelines">Dataflow</a> · <a href="https://docs.cloud.google.com/monitoring/quotas">Monitoring retention</a>.</p>
 
     <p class="section-label">Weekly close-out checklist</p>
     <ol class="next-list">
@@ -842,23 +893,23 @@
 
   <section class="page" id="page-8">
     <p class="eyebrow">Wallet compatibility fix · 7 Dec 2026</p>
-    <h2>已修复 authorized connect 竞态，待实机确认</h2>
+    <h2>authorized connect 修复已通过 Faucet 实机领取</h2>
 
     <div class="callout green">
       <strong>实施结果：</strong>根因是 Wallet 对已授权来源仍建立 connect approval，并在回传成功后才清理 global pending；Faucet 紧接请求 <code>signMessage</code> 因而被拒。MAIN-world provider 已加入严格 fast-path：仅当 <code>isConnected() === true</code> 且地址可用时直接返回地址，否则保留原始 connect approval。签名仍需独立批准，来源权限没有扩大。
     </div>
 
-    <p class="section-label">Patched authorized flow · live completion still unverified</p>
+    <p class="section-label">Patched authorized flow · live verified 8 Dec 2026</p>
     <div class="flow-row five">
       <div class="flow-step current"><strong>1 · Status</strong><span>isConnected = true</span></div>
       <div class="arrow">→</div>
       <div class="flow-step current"><strong>2 · Address</strong><span>直接返回；不建 pending</span></div>
       <div class="arrow">→</div>
-      <div class="flow-step partial"><strong>3 · Challenge</strong><span>Faucet 获取登录内容</span></div>
+      <div class="flow-step current"><strong>3 · Challenge</strong><span>Faucet 获取登录内容</span></div>
       <div class="arrow">→</div>
-      <div class="flow-step future"><strong>4 · Sign</strong><span>应出现独立批准页</span></div>
+      <div class="flow-step current"><strong>4 · Sign</strong><span>授权流程完成</span></div>
       <div class="arrow">→</div>
-      <div class="flow-step future"><strong>5 · Login</strong><span>Reload 后待人工确认</span></div>
+      <div class="flow-step current"><strong>5 · Claim</strong><span>测试币领取成功</span></div>
     </div>
 
     <table class="compact">
@@ -870,19 +921,19 @@
         <tr><td>Code inspection</td><td>authorized UI 自动 approved，约 300ms 后才 finish；connect response 先于 pending teardown。</td><td>与闪现 UI、global guard 和 Faucet 未显示 <code>{error}</code> 的行为一致。</td></tr>
         <tr><td>Implementation</td><td><code>content-scripts/provider.js</code> 对已授权来源直接返回 <code>getAddress()</code>；地址错误时回退原 connect。</td><td>只复用 Wallet 自己的 whitelist 判断；新来源与签名批准流程不变。</td></tr>
         <tr><td>Automated</td><td><strong>4/4 passed</strong>：authorized、unauthorized、isConnected error、missing address。</td><td>测试执行真实 bundle 中提取的 connect 实现；授权序列为 isConnected→getAddress→signMessage，无 connect。</td></tr>
-        <tr><td>Verification boundary</td><td>bundle syntax、Manifest 结构与回归矩阵已通过；尚未 Reload Chrome extension 完成 login／claim。</td><td>实现证据与 live 证据分开；端到端结果不会提前标记为成功。</td></tr>
+        <tr><td>Manual / live acceptance</td><td>8 Dec 用户在 Reload 后的 Chrome 环境确认 Faucet 已能完成领取。</td><td>证明当前测试环境的 connect→login／claim 主路径可用；未保留密码、session token 或完整钱包地址，也不代表可绕过 Faucet 自身资格与限流。</td></tr>
       </tbody>
     </table>
 
     <div class="grid-2">
       <div class="card panel">
-        <span class="badge amber">Activation required</span>
-        <h3>Chrome 实机复验顺序</h3>
+        <span class="badge green">Live acceptance complete</span>
+        <h3>Chrome 实机结果</h3>
         <ul class="small">
-          <li>在 <code>chrome://extensions</code> Reload unpacked Wallet 3.2.2。</li>
-          <li>关闭并重开 side panel，再 Hard Refresh Faucet；旧 tab 仍持有失效 script。</li>
-          <li>点击 Connect 后应不再闪现 connect approval，而直接进入 Sign Message。</li>
-          <li>批准后确认 session login 成功；claim 仍由用户决定。</li>
+          <li>修补后的 Wallet 3.2.2 已在 Chrome 环境重新启用。</li>
+          <li>Faucet 不再停在闪现后消失的 Connect Request。</li>
+          <li>用户确认最终领取测试币成功。</li>
+          <li>该结果属于人工 Live 验收，不改写 4/4 自动回归证据。</li>
         </ul>
       </div>
       <div class="card panel">
@@ -899,12 +950,133 @@
 
     <div class="decision-box">
       <h3>Manager takeaway</h3>
-      <p>问题不是用户操作、API 字段、GitHub 验证或 testnet 选择造成，而是 connect approval 清理时序与 Faucet 紧接签名的组合。已在本地 unpacked Wallet 实施最小兼容 fast-path，并以 4 条自动回归路径验证权限与回退边界。尚未修改 live Faucet、执行 claim 或把 Chrome Reload 后的登录结果标成成功。</p>
+      <p>问题不是用户操作、API 字段、GitHub 验证或 testnet 选择造成，而是 connect approval 清理时序与 Faucet 紧接签名的组合。最小 fast-path 已通过 4 条自动回归路径，并于 8 Dec 在 Chrome 实机完成 Faucet 领取，形成“根因→修复→自动测试→Live 验收”的闭环。</p>
     </div>
 
-    <p class="tiny muted" style="margin-top:2mm;">Evidence type: post-refresh manual observation + Wallet runtime lifecycle + cached HTTP/Faucet bundle + local Wallet 3.2.2 code inspection and implementation + Node regression tests (4/4). Implemented 7 Dec 2026. Chrome reload and end-to-end reconnect remain unverified; no secrets or full wallet data are included.</p>
+    <p class="tiny muted" style="margin-top:2mm;">Evidence type: Wallet runtime lifecycle + cached HTTP/Faucet bundle + local Wallet 3.2.2 code implementation + Node regression tests (4/4) + user-performed Chrome manual/live acceptance on 8 Dec 2026. No secrets or full wallet data are included.</p>
     <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Wallet/Faucet compatibility fix</div>
     <div class="page-number">08</div>
+  </section>
+
+  <section class="page" id="page-9">
+    <p class="eyebrow">Transaction History identity recovery · 7–8 Dec 2026</p>
+    <h2>历史身份恢复与账户切换已通过 Live 验收</h2>
+
+    <div class="callout green">
+      <strong>实施与验证结果：</strong>已修复旧 cookie 身份先开历史 WebSocket 的竞态，并实现扩展账户切换保护。历史连接等待当前 backend session 与钱包身份匹配；session key 变化会清理并重建连接。账户事件先清空旧身份，再采用事件载荷或重新读取钱包；latest-request gate 阻止较慢旧请求覆盖新账户，focus／可见页轮询负责事件丢失后的校正，backend generation guard 也阻止旧 session 响应覆盖新登录。8 Dec 自动化验证通过后，用户完成 Wallet 1 → Wallet 2 → Wallet 1 实机往返并确认页面正常；该结果属于用户报告的 Manual／Live acceptance，未另存逐步截图或 runtime log。
+    </div>
+
+    <p class="section-label">Observed race → corrected sequence</p>
+    <div class="flow-row five">
+      <div class="flow-step rejected"><strong>旧流程 · Cookie A</strong><span>页面用旧 session 先开 WS</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step rejected"><strong>Wallet B</strong><span>首包地址不同，连接停止</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step current"><strong>新流程 · Wait</strong><span>backendReady 前不连历史</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step current"><strong>Verify B</strong><span>登录成功并发布 session key</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step current"><strong>WS B</strong><span>重建后只接收当前身份</span></div>
+    </div>
+
+    <table class="compact">
+      <thead><tr><th style="width:20%;">证据类型</th><th style="width:35%;">已确认事实</th><th>解释与边界</th></tr></thead>
+      <tbody>
+        <tr><td>Manual / live</td><td>Transaction History 同时出现绿色 backend connected、红色 connection stopped 与 identity mismatch。</td><td>证明钱包登录结果与已打开的历史 socket 不一致；不代表链上历史数据本身错误。</td></tr>
+        <tr><td>Runtime log</td><td>旧身份 WebSocket 先建立；随后当前钱包的 challenge／verify 才成功。</td><td>日志中的钱包身份已在报告中脱敏；顺序与前端错误完全吻合。</td></tr>
+        <tr><td>Code inspection</td><td>历史 hook 原本只依赖 address／network／hidden；message mismatch 会令 bounded socket 永久 stopped。</td><td>Reconnect 只刷新 backend session，原 effect 没有 session readiness／revision 依赖，故不会自行恢复。</td></tr>
+        <tr><td>Session implementation</td><td><code>useBackendSession</code> 发布稳定 session key；历史 hook 只在 ready 时连接，并以 key 变化触发 cleanup + reconnect。</td><td>不放宽 Base58 地址比较；旧身份资料仍不会显示给当前钱包。</td></tr>
+        <tr><td>Switch implementation</td><td>账户事件、latest-request gate、focus／2 秒可见页校正与 backend generation guard 共同保证“最新身份获胜”。</td><td>旧账户立即从页面撤下；较慢的旧钱包读取或 cookie 响应不能回写新状态。</td></tr>
+        <tr><td>Automated verification</td><td>wallet 聚焦测试 7/7 通过，覆盖旧 cookie refresh、最新钱包读取、cleanup invalidation、StableCoin 显示及 FT details 隔离；wallet typecheck／production build 通过，Vite 转换 552 modules。</td><td>证明竞态保护、类型与 bundle 可重复验证；不等同于真实 Chrome extension 端到端验收。</td></tr>
+        <tr><td>Manual / live acceptance</td><td>8 Dec 截图先确认当前身份保持 <code>Live</code> 且无旧 identity error；用户随后完成 Wallet 1 → Wallet 2 → Wallet 1 往返并确认页面正常。</td><td>支持 session-gated 恢复与账户切换主路径已通过实机验收；切换结论来自用户确认，未附独立逐步截图／日志，完整地址已排除。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2">
+      <div class="card panel">
+        <span class="badge green">Security preserved</span>
+        <h3>为何不直接忽略 mismatch</h3>
+        <ul class="small">
+          <li>地址不匹配仍视为无效 live message，并停止旧 socket。</li>
+          <li>修复的是启动顺序与重建机制，不是降低身份验证标准。</li>
+          <li>等待 backendReady 可避免旧 cookie 数据短暂进入当前页面。</li>
+        </ul>
+      </div>
+      <div class="card panel">
+        <span class="badge green">Identity + switch Live verified</span>
+        <h3>8 Dec 实机验收结果</h3>
+        <ul class="small">
+          <li><code>/transaction</code> 显示绿色 TBC Devnet connected。</li>
+          <li>右上连接状态保持为 <code>Live</code>。</li>
+          <li>页面正确返回当前身份历史，没有旧 identity error。</li>
+          <li>Wallet 1 → Wallet 2 → Wallet 1 往返切换由用户确认正常。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="decision-box">
+      <h3>Manager takeaway</h3>
+      <p>原 identity mismatch 来自旧 cookie 身份与新钱包登录的启动顺序；账户切换缺口则来自扩展事件与异步重新读取可能乱序。两层保护均已实现，并由自动化检查与用户实机往返结果共同支持，同时继续保持 fail-closed。当前学习范围内已闭环，不再保留账户切换 blocker。</p>
+    </div>
+
+    <p class="tiny muted">Evidence type: redacted backend sequence + source inspection + implementation + 7 focused wallet tests + typecheck/build + Chrome manual/live observations + user-reported Wallet 1→2→1 acceptance on 8 Dec. The switch result has no separate step-by-step screenshot/log and is not counted as automated evidence. No passwords, session tokens or full wallet addresses are included.</p>
+    <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Transaction History identity recovery</div>
+    <div class="page-number">09</div>
+  </section>
+
+  <section class="page" id="page-10">
+    <p class="eyebrow">TUSD transfer &amp; StableCoin history integration · 8 Dec 2026</p>
+    <h2>14 TUSD 已确认；通用 StableCoin 历史已 Live 验证</h2>
+
+    <div class="callout green">
+      <strong>结果与当前证据：</strong>补充可花费的原生 TBC fee 后，Wallet 2 → Wallet 1 的 14 TUSD 已于 7 Dec 16:19:54 MYT 广播并确认；双侧官方 StableCoin history 返回同一脱敏 TXID、14,000,000 raw units（decimal 6）及至少 156 confirmations。通用历史现已把 TUSD 作为第三类来源接入 backend snapshot 与前端。8 Dec Chrome 截图进一步确认页面处于 Live、21 笔全部 confirmed，并实际显示 <code>StableCoin tokens</code>／<code>TuringUSD</code> 的 −2.576283 TUSD 记录、fee 与 15 confirmations。该截图未单独证明旧 ±14 TUSD 两侧行；账户往返切换则由用户随后完成的独立 Manual／Live 验收支持。
+    </div>
+
+    <p class="section-label">Transfer succeeded → display pipeline implemented</p>
+    <div class="flow-row">
+      <div class="flow-step done"><strong>Native TBC fee</strong><span>补足独立 fee UTXO</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step done"><strong>14 TUSD sent</strong><span>钱包返回并广播 TXID</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step done"><strong>Both sides indexed</strong><span>StableCoin history 同一记录</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step done"><strong>History Live</strong><span>Native + FT + StableCoin 已显示</span></div>
+    </div>
+
+    <table class="compact">
+      <thead><tr><th style="width:20%;">证据类型</th><th style="width:35%;">7–8 Dec 结果</th><th>能证明什么／边界</th></tr></thead>
+      <tbody>
+        <tr><td>Manual / live transfer</td><td>用户从 Wallet 2 向受控 Wallet 1 发送全部 14 TUSD；发送账户随后不再列出 TUSD，接收账户出现 StableCoin 余额。</td><td>证明先前的 fee blocker 已解除；余额变化与双侧 API 记录共同支持转账成功。</td></tr>
+        <tr><td>Manual / live Wallet detail</td><td>Wallet 1 → TUSD → Transaction Details 能显示该笔收款交易；同一时刻，localhost 通用 Transaction History 仍只列出 Native TBC。</td><td>直接证明 Turing Wallet 的 StableCoin history 路径正常，缺口仅位于本项目通用历史页的数据聚合与显示层。</td></tr>
+        <tr><td>Live API · dual history</td><td>发送与接收两侧的 StableCoin history 均返回同一 TXID、14 TUSD 与已确认状态；检查时至少 156 confirmations。</td><td>这是转账成功的主要复核证据；报告仅保留脱敏 TXID，不包含完整地址。</td></tr>
+        <tr><td>Manual / live page</td><td>实施前仅显示 Native TBC；实施后 Chrome 页面为 Live、21/21 confirmed，并显示 TuringUSD −2.576283 TUSD、fee 与 15 confirmations。</td><td>端到端证明 StableCoin source、解析与显示已工作；本截图不证明旧 ±14 TUSD 两侧行，账户切换由另一项用户 Manual／Live 验收支持。</td></tr>
+        <tr><td>Implementation</td><td>共享层注册 public Testnet TUSD 身份并直接查询 StableCoin history；后端新增第三类 source，前端新增解析、筛选、名称、symbol 与 decimal 金额处理。</td><td>不依赖当前余额列表发现历史：发送方余额归零后，既有 outgoing TUSD 仍可被查询；decimal 不一致时 fail closed。</td></tr>
+        <tr><td>Automated · backend</td><td>3/3 通过：精确 endpoint 与超大整数保真、decimal mismatch 拒绝、StableCoin 合并及全来源失败时保留 last-good snapshot。</td><td>证明数据层和容错规则；Chrome Live 证据再验证实际浏览器链路。</td></tr>
+        <tr><td>Automated · frontend</td><td>4/4 金额／来源隔离测试通过：接收方 +14 TUSD、发送方 −14 TUSD、同 TXID 时 StableCoin 优先于 Native／FT details；无效精度显示 Unavailable。</td><td>防止把 fee 或 FT details 误当 StableCoin 金额，也防止直接显示未缩放 raw units。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2">
+      <div class="card panel">
+        <span class="badge green">Reusable lesson</span>
+        <h3>余额发现不等于历史发现</h3>
+        <p class="small muted">发送全部余额后，StableCoin list 可能不再包含 TUSD，但 outgoing history 仍存在。因此历史索引必须从经核验的资产 registry 直接查询，不能只遍历当前余额。</p>
+      </div>
+      <div class="card panel">
+        <span class="badge green">Integration + switch accepted</span>
+        <h3>账户切换验收已完成</h3>
+        <p class="small muted">用户已完成 Wallet 1 → Wallet 2 → Wallet 1 往返并确认页面正常。此结论属于 Manual／Live acceptance，未另存逐步截图或 session log；旧 ±14 TUSD 两侧行可按需用 StableCoin filter 核对。</p>
+      </div>
+    </div>
+
+    <div class="decision-box">
+      <h3>Manager takeaway</h3>
+      <p>14 TUSD 实际转账、双侧索引、通用历史接入、StableCoin/TUSD 的 Chrome Live 显示及账户往返切换均已完成；先前 fee blocker 与“只读取 Native／FT”缺口已闭环。旧 ±14 TUSD 两侧行只属按需核对，不是当前 blocker，也不需要重新发送 TUSD。</p>
+    </div>
+
+    <p class="tiny muted">Evidence type: user-performed transfer + live public StableCoin history inspection + implementation + 7 focused StableCoin tests + backend/wallet typecheck/builds + 8 Dec Chrome manual/live observation + user-reported account-switch acceptance. StableCoin integration and switch flow are Live accepted; the switch has no separate screenshot/log and is not automated evidence. Identifiers are masked; no passwords, private keys, session tokens or full wallet data are included.</p>
+    <div class="page-footer">Weekly progress · 7–13 Dec 2026 · TUSD history integration</div>
+    <div class="page-number">10</div>
   </section>
 
 </body>
