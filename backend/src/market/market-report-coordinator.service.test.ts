@@ -16,6 +16,7 @@ import type { MarketSignerClient, MarketSignerRequest } from './market-signer.cl
 
 const TEST_KEYS = [11n, 12n, 13n, 14n].map((value) => `0x${value.toString(16).padStart(64, '0')}` as Hex);
 const ACCOUNTS = TEST_KEYS.map((key) => privateKeyToAccount(key));
+const INVALID_SIGNATURE = `0x${'00'.repeat(65)}` as Hex;
 const IDENTITIES: readonly MarketOracleSigner[] = ACCOUNTS.slice(0, 3).map((account, index) => ({
 	keyId: `coordinator-test-${index + 1}`,
 	address: account.address,
@@ -108,9 +109,9 @@ test('reaches 2-of-3 quorum when one signer is offline and exposes only sanitize
 test('fails clearly below quorum and bounds a non-responsive signer by the configured timeout', async () => {
 	const clients = [
 		signingClient(0),
-		new FakeSignerClient(async (request) => ({
+		new FakeSignerClient(async () => ({
 			keyId: IDENTITIES[1].keyId,
-			signature: await ACCOUNTS[3].signTypedData(marketReportV1TypedData(request.context, request.report)),
+			signature: INVALID_SIGNATURE,
 		})),
 		new FakeSignerClient(() => new Promise(() => undefined)),
 	] as const;

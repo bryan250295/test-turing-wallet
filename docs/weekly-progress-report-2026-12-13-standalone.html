@@ -212,18 +212,27 @@
     #page-8 .callout { margin-top: 2mm; padding: 2.5mm 3mm !important; font-size: 7.25pt; line-height: 1.22; }
 
     #page-11 { padding-top: 10mm; padding-bottom: 12mm; }
-    #page-11 .eyebrow { margin-bottom: 2mm; }
-    #page-11 h2 { margin-bottom: 3mm; font-size: 18pt; }
-    #page-11 .next-list li { gap: 2.5mm; margin-bottom: 1.8mm; padding: 2.4mm 3mm; }
-    #page-11 .next-list li::before { width: 6.5mm; height: 6.5mm; }
-    #page-11 .next-list .small { font-size: 7.8pt; line-height: 1.28; }
-    #page-11 .section-label { margin-top: 3mm !important; margin-bottom: 1.8mm; }
-    #page-11 .term-grid { gap: 2.2mm; }
-    #page-11 .term { padding: 2.7mm 3mm; }
-    #page-11 .term strong { margin-bottom: .7mm; }
-    #page-11 .term span { font-size: 7.75pt; line-height: 1.25; }
-    #page-11 .decision-box { margin-top: 3mm; padding: 3.2mm 4mm; font-size: 7.9pt; line-height: 1.3; }
-    #page-11 .decision-box h3 { margin-bottom: 1mm; font-size: 10.5pt; }
+    #page-11 .eyebrow { margin-bottom: 1.7mm; }
+    #page-11 h2 { margin-bottom: 2.4mm; font-size: 17.5pt; }
+    #page-11 .callout { margin-bottom: 2.5mm; padding: 2.6mm 3.5mm; font-size: 7.4pt; line-height: 1.2; }
+    #page-11 .section-label { margin-bottom: 1.2mm; }
+    #page-11 .flow-row { margin: 1.4mm 0 2.4mm; }
+    #page-11 .flow-step { padding: 2.2mm 1.4mm; }
+    #page-11 .flow-step strong { margin-bottom: .45mm; font-size: 7.8pt; }
+    #page-11 .flow-step span { font-size: 6.25pt; line-height: 1.16; }
+    #page-11 .metrics { gap: 2mm; margin-bottom: 2.4mm; }
+    #page-11 .metric { padding: 2.2mm; }
+    #page-11 .metric strong { font-size: 14.5pt; }
+    #page-11 .metric span { font-size: 6.7pt; }
+    #page-11 table.compact { margin-bottom: 2.2mm; font-size: 6.65pt; line-height: 1.13; }
+    #page-11 table.compact th, #page-11 table.compact td { padding: 1.05mm 1.3mm; }
+    #page-11 .grid-2 { gap: 2.5mm; }
+    #page-11 .card { padding: 2.2mm 2.6mm; }
+    #page-11 .card h3 { margin-bottom: .6mm; font-size: 9.2pt; }
+    #page-11 .card p { font-size: 6.75pt; line-height: 1.16; }
+    #page-11 .decision-box { margin-top: 2mm; padding: 2.2mm 3.4mm; font-size: 6.9pt; line-height: 1.16; }
+    #page-11 .decision-box h3 { margin-bottom: .6mm; font-size: 9.5pt; }
+    #page-11 > p.tiny { margin-top: 1mm; font-size: 5.9pt; line-height: 1.05; }
 
     #page-12 { padding-top: 10mm; padding-bottom: 12mm; }
     #page-12 .eyebrow { margin-bottom: 2mm; }
@@ -472,7 +481,7 @@
     <p class="eyebrow" style="color:#72d6ef;">Living weekly project report</p>
     <h1>新一周项目进度、学习与验证报告</h1>
     <p class="cover-subtitle">
-      记录 7–13 Dec 2026 的学习、研究、开发与验证。本周期已完成 Turing/TBC 的 DEX、NFT、TuringUSD 获取路径调查，Wallet 3.2.2／Faucet 与 Transaction History 身份竞态修复、14 TUSD 实际转账及 StableCoin/TUSD 通用历史；Market 页现已把 coverage、quality、freshness 与 delivery evidence 统一解释为 High／Limited／Unavailable，并显示最近 1,440 个 learning rounds 的只读历史阈值证据。
+      记录 7–13 Dec 2026 的学习、研究、开发与验证。本周期已完成 Turing/TBC 的 DEX、NFT、TuringUSD 获取路径调查，Wallet 3.2.2／Faucet 与 Transaction History 身份竞态修复、14 TUSD 实际转账及 StableCoin/TUSD 通用历史；Market 页现已把 coverage、quality、freshness 与 delivery evidence 统一解释为 High／Limited／Unavailable，显示最近 1,440 个 learning rounds 的只读历史阈值证据，并以共享订阅、语义去重与限频降低浏览器行情交付成本。
     </p>
 
     <div class="cover-meta">
@@ -486,11 +495,11 @@
       </div>
       <div>
         <small>Document status</small>
-        <strong>Historical evidence displayed · calibration unverified/unactivated</strong>
+        <strong>Historical evidence displayed · public delivery cost-optimized</strong>
       </div>
       <div>
         <small>Current evidence</small>
-        <strong>11 completed tasks · 250 automated checks · 23 live/runtime observations</strong>
+        <strong>12 completed tasks · 251 automated checks · 23 live/runtime observations</strong>
       </div>
     </div>
 
@@ -503,7 +512,7 @@
     <h2>新周期已开始累计学习与研究证据</h2>
 
     <div class="callout green">
-      <strong>状态：</strong>7–8 Dec 已完成生态研究、Wallet／Faucet 兼容修复、Transaction History 身份与账户切换竞态保护、14 TUSD 实际转账、StableCoin/TUSD 通用历史，以及 Market 参考报价可信度层。最新增量是只读 Historical Threshold Evidence：backend 对最近最多 1,440 个 eligible frozen v1 rounds 以固定 <code>learning-fixed-point-v2</code> 重放，前端显示 5 个来源、23 项指标的 samples／missing／below／above／p50／p95／p99／max。它不自动选择阈值、不修改 active policy；新增 25 项测试，完整 Market suite 206 pass／0 fail／1 skip，typecheck／production build 通过。8 Dec Live API 返回 1,440/1,440 evaluated、0 unavailable、23 metrics。同日研究 Google 公开时序架构，确认当前一分钟 append-only、30 天 retention 与 bounded replay 是合理的小规模实现；Google Search／Finance 的 BTC 图表内部架构并未公开。
+      <strong>状态：</strong>7–8 Dec 已完成生态研究、Wallet／Faucet 兼容修复、Transaction History 身份与账户切换竞态保护、14 TUSD 实际转账、StableCoin/TUSD 通用历史，以及 Market 参考报价可信度层。只读 Historical Threshold Evidence 会重放最近最多 1,440 个 eligible rounds，显示 5 个来源、23 项指标，但不自动选择阈值或修改 active policy；Live API 返回 1,440/1,440 evaluated、0 unavailable。成本审查后又完成浏览器行情交付优化：内部 <code>MarketService</code> 的 500ms cadence 保持不变，public WebSocket 改为共享 subscription／serialization、语义去重、5 秒 leading/trailing throttle 与 30 秒完整 snapshot heartbeat。完整 Market suite 207 pass／0 fail／1 skip，backend typecheck／production build 通过。
     </div>
 
     <div class="callout amber">
@@ -512,10 +521,10 @@
 
     <p class="section-label">Current reporting baseline</p>
     <div class="metrics">
-      <div class="metric"><strong>11</strong><span>新周期完成事项</span></div>
-      <div class="metric"><strong>250</strong><span>自动化检查（含 244 tests）</span></div>
+      <div class="metric"><strong>12</strong><span>新周期完成事项</span></div>
+      <div class="metric"><strong>251</strong><span>自动化检查（含 245 tests）</span></div>
       <div class="metric"><strong>23</strong><span>新周期手动／Live 观察</span></div>
-      <div class="metric"><strong>32</strong><span>新周期研究／学习结论</span></div>
+      <div class="metric"><strong>35</strong><span>新周期研究／学习结论</span></div>
     </div>
 
     <p class="section-label">Confidence &amp; historical evidence status</p>
@@ -623,7 +632,7 @@
       <strong>Live observation：</strong>8 Dec 本地 Market 页收到 5/5 accepted、100% coverage 与 5 WebSocket／0 REST fallback 的 strict snapshot；浏览器 stream stopped 时正确显示 <strong>Limited</strong>。独立 API 观察返回 1,440 input／1,440 evaluated／0 unavailable、23 metrics；1440px 页面检查确认 10 列完整可见。其中 Hyperliquid spread 有 1 个样本高于 replay-v2 bound；这只是历史描述，不是新阈值建议。
     </div>
 
-    <p class="tiny muted">Verification: backend evidence/repository focused tests 20/20; strict frontend parser 17/17; complete Market suite 206 pass／0 fail／1 PostgreSQL-only skip (207 total); backend/wallet typecheck and production build pass. Historical threshold evidence displayed; calibration remains unverified and unactivated. Percentiles describe retained samples only—not truth, independence, execution safety or a signed Oracle proof.</p>
+    <p class="tiny muted">Verification: backend evidence/repository focused tests 20/20; strict frontend parser 17/17; public-delivery integration 1/1; complete Market suite 207 pass／0 fail／1 PostgreSQL-only skip (208 total); backend/wallet typecheck and production build pass. Historical threshold evidence displayed; calibration remains unverified and unactivated. Percentiles describe retained samples only—not truth, independence, execution safety or a signed Oracle proof.</p>
 
     <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Confidence + historical evidence</div>
     <div class="page-number">03</div>
@@ -666,10 +675,10 @@
         </tr>
       </thead>
       <tbody>
-        <tr><td>Completed work</td><td class="status-pass">11 项完成</td><td>除生态研究、Wallet／Faucet、TUSD history 与账户竞态工作外，现已完成 Market 参考可信度统一标签、freshness fail-closed、旧报价隐藏，以及最近 1,440 rounds 的只读历史阈值证据。</td></tr>
-        <tr><td>Learning outcome</td><td class="status-pass">32 项可复述结论</td><td>新增确认：历史百分位是描述而非阈值选择；一分钟样本彼此相关；missing／unavailable 会造成截尾／条件化分布；任何 active policy 变化都必须是独立、版本化决定。Google 公开时序模式支持以分片／时间桶、retention 与 rollup 控制规模；当前 Oracle 成本重点是常驻计算与 WebSocket egress，而非约 43,200 个 bounded rows。</td></tr>
-        <tr><td>Verification evidence</td><td class="status-pass">Research + code + 250 automated + 23 Live/runtime</td><td>新增 25 项测试；evidence/repository 20/20、parser 17/17、完整 Market suite 206 pass／0 fail／1 skip，typecheck／production build 通过；Live API 确认 1,440/1,440、0 unavailable、23 metrics；8 Dec 只读数据库量测确认 2,734 rows／6,632 kB。</td></tr>
-        <tr><td>Current limitation</td><td class="status-pass">显示范围无阻断；校准仍开放</td><td>一分钟历史样本相关，missing／unavailable 数据会被截尾；历史稳定不等于价格真实。浏览器 delivery state 未历史保存，depth／trades 未评估，校准／激活仍未验证；本层不是交易、借贷、清算或签名证明。</td></tr>
+        <tr><td>Completed work</td><td class="status-pass">12 项完成</td><td>除生态研究、Wallet／Faucet、TUSD history 与账户竞态工作外，现已完成 Market 可信度标签、freshness fail-closed、1,440 rounds 历史证据，以及低成本 public WebSocket delivery。</td></tr>
+        <tr><td>Learning outcome</td><td class="status-pass">35 项可复述结论</td><td>内部 Oracle cadence 与浏览器交付频率应分离；多客户端应共享 upstream subscription／serialization；语义去重、限频与完整 heartbeat 可同时控制 egress 和保持可见 freshness。历史阈值证据仍只作描述。</td></tr>
+        <tr><td>Verification evidence</td><td class="status-pass">Research + code + 251 automated + 23 Live/runtime</td><td>public-delivery integration 1/1、完整 Market suite 207 pass／0 fail／1 skip、backend typecheck／build 通过；Live API 确认 1,440/1,440、0 unavailable、23 metrics；只读数据库量测为 2,734 rows／6,632 kB。</td></tr>
+        <tr><td>Current limitation</td><td class="status-pass">显示范围无阻断；校准仍开放</td><td>尚未执行 production load test，也没有实测 bandwidth、CPU 或账单下降；10× 是连续更新时的发送频率上限比较，不是成本承诺。历史样本、depth／trades、校准／激活与非交易证明边界保持不变。</td></tr>
         <tr><td>Pre-period preparation</td><td class="status-pass">已记录 1 项审查</td><td>5 Dec Oracle 完成度审查；不计入 7–13 Dec 指标，详见下一页。</td></tr>
       </tbody>
     </table>
@@ -684,7 +693,7 @@
       <div class="arrow">→</div>
       <div class="flow-step partial" style="padding:2.2mm 2mm;"><strong>4 · Serve</strong><span>按所需粒度读取与缓存</span></div>
     </div>
-    <p class="tiny muted" style="margin-bottom:3mm;font-size:7.1pt;line-height:1.25;"><strong>Research：</strong>Bigtable 建议高频 measurement 写入新 row，并用 time bucket／分布式 row key 避免 hotspot；GC、stream windows 与 downsampling 负责控制生命周期。<strong>Inference boundary：</strong>Google 未公开截图中 BTC 图表的私有实现。<strong>Manual/live inspection：</strong>8 Dec 本地只读 SQL 量测为 2,734 rows、总 relation 6,632 kB、平均完整 row 2,013 B；依当前密度线性推算，30 天上限约 105 MiB，推算值不是 30 天实测。<strong>Cost decision：</strong>保留单 backend＋现有 PostgreSQL、每分钟 append、每日 30-day prune；不增加 Redis／Kafka／Bigtable／独立 managed DB。未来优先降低 WebSocket 广播频率／egress；只有表 &gt;1 GiB、retention &gt;90 天、pairs &gt;20 或查询明显变慢才评估 rollup／partition，不用 <code>updatedAt</code> 覆盖历史。Sources accessed 8 Dec 2026: <a href="https://docs.cloud.google.com/bigtable/docs/schema-design-time-series">Bigtable time-series schema</a> · <a href="https://docs.cloud.google.com/bigtable/docs/schema-design">schema design</a> · <a href="https://docs.cloud.google.com/bigtable/docs/garbage-collection">GC</a> · <a href="https://docs.cloud.google.com/dataflow/docs/concepts/streaming-pipelines">Dataflow</a> · <a href="https://docs.cloud.google.com/monitoring/quotas">Monitoring retention</a>.</p>
+    <p class="tiny muted" style="margin-bottom:3mm;font-size:7.1pt;line-height:1.25;"><strong>Research：</strong>Bigtable 建议高频 measurement 写入新 row，并用 time bucket／分布式 row key 避免 hotspot；GC、stream windows 与 downsampling 负责控制生命周期。<strong>Inference boundary：</strong>Google 未公开截图中 BTC 图表的私有实现。<strong>Manual/live inspection：</strong>8 Dec 本地只读 SQL 量测为 2,734 rows、总 relation 6,632 kB、平均完整 row 2,013 B；依当前密度线性推算，30 天上限约 105 MiB，推算值不是 30 天实测。<strong>Cost decision：</strong>保留单 backend＋现有 PostgreSQL、每分钟 append、每日 30-day prune；不增加 Redis／Kafka／Bigtable／独立 managed DB。public WebSocket 降频／共享广播已实施；只有表 &gt;1 GiB、retention &gt;90 天、pairs &gt;20 或查询明显变慢才评估 rollup／partition，不用 <code>updatedAt</code> 覆盖历史。Sources accessed 8 Dec 2026: <a href="https://docs.cloud.google.com/bigtable/docs/schema-design-time-series">Bigtable time-series schema</a> · <a href="https://docs.cloud.google.com/bigtable/docs/schema-design">schema design</a> · <a href="https://docs.cloud.google.com/bigtable/docs/garbage-collection">GC</a> · <a href="https://docs.cloud.google.com/dataflow/docs/concepts/streaming-pipelines">Dataflow</a> · <a href="https://docs.cloud.google.com/monitoring/quotas">Monitoring retention</a>.</p>
 
     <p class="section-label">Weekly close-out checklist</p>
     <ol class="next-list">
@@ -1077,6 +1086,67 @@
     <p class="tiny muted">Evidence type: user-performed transfer + live public StableCoin history inspection + implementation + 7 focused StableCoin tests + backend/wallet typecheck/builds + 8 Dec Chrome manual/live observation + user-reported account-switch acceptance. StableCoin integration and switch flow are Live accepted; the switch has no separate screenshot/log and is not automated evidence. Identifiers are masked; no passwords, private keys, session tokens or full wallet data are included.</p>
     <div class="page-footer">Weekly progress · 7–13 Dec 2026 · TUSD history integration</div>
     <div class="page-number">10</div>
+  </section>
+
+  <section class="page" id="page-11">
+    <p class="eyebrow">Cost-controlled public market delivery · 8 Dec 2026</p>
+    <h2>浏览器行情广播已降频；内部 Oracle 计算保持不变</h2>
+
+    <div class="callout green">
+      <strong>完成结果：</strong>Market 的 public WebSocket delivery 已改为单一 lazy upstream subscription、共享 serialization／fan-out、语义去重、5 秒 leading/trailing throttle 与 30 秒完整 snapshot heartbeat。优化只发生在浏览器交付边界；交易所 feeds、价格公式、Quality Gate、数据库及 <code>MarketService</code> 内部 500ms cadence 均未改变。
+    </div>
+
+    <p class="section-label">Implemented data path</p>
+    <div class="flow-row">
+      <div class="flow-step done"><strong>Exchange feeds</strong><span>原始 WebSocket／fallback 行情</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step done"><strong>MarketService</strong><span>内部 500ms coalescing 不变</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step done"><strong>Shared delivery</strong><span>dedup + latest-only throttle</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step done"><strong>Browsers</strong><span>≤1/5s；30s 完整 heartbeat</span></div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><strong>1</strong><span>共享 upstream subscription</span></div>
+      <div class="metric"><strong>0.2/s</strong><span>连续事件广播频率上限</span></div>
+      <div class="metric"><strong>30s</strong><span>完整 snapshot heartbeat</span></div>
+      <div class="metric"><strong>207/1</strong><span>Market pass／skip</span></div>
+    </div>
+
+    <table class="compact">
+      <thead><tr><th style="width:24%;">机制</th><th style="width:43%;">已实现行为</th><th>成本／正确性意义</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Shared subscription</strong></td><td>第一位 browser client 才启动一个 <code>MarketService.subscribe()</code>；其余连接复用相同 upstream。</td><td>客户端增加时，不重复建立内部订阅或重复处理同一 snapshot。</td></tr>
+        <tr><td><strong>Serialize once</strong></td><td>一次全局广播只构造一份 v2 <code>market-snapshot</code> payload，再 fan-out 给 active clients。</td><td>减少重复 JSON serialization；保持现有前端协议兼容。</td></tr>
+        <tr><td><strong>Semantic dedup</strong></td><td>仅 timestamp／age 推进不会触发 event broadcast；价格、可用性、quality／rejection、transport、stream 与 policy 变化仍保留。</td><td>过滤无用户意义的 churn；重要降级最多延迟一个 5 秒窗口。</td></tr>
+        <tr><td><strong>Leading + trailing</strong></td><td>静默期后的首次变化立即发送；5 秒窗口内只保留最后一份变化，持续变化不会无限 debounce。</td><td>连续行情的 event-driven sends 上限由约 2/s 降至 0.2/s。</td></tr>
+        <tr><td><strong>Freshness delivery</strong></td><td>30 秒发送最新完整 snapshot；late join client 立即取得最新 cache，不等待下一窗口。</td><td>在低活动时仍更新可见时间信息，又不新增不兼容 heartbeat 类型。</td></tr>
+        <tr><td><strong>Lifecycle controls</strong></td><td>最后一位 client 离开时取消 subscription，并清除 throttle／heartbeat timer 与 cache；慢 client 保护保留。</td><td>没有浏览器时不维持多余 public delivery 工作。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2">
+      <div class="card panel">
+        <span class="badge green">Automated verification</span>
+        <h3>新增 public-delivery integration test</h3>
+        <p class="small muted">1/1 通过，覆盖共享订阅、timestamp／age dedup、30 秒语义 heartbeat、leading/trailing、latest-only、late join、质量／transport 降级、末位离线清理与 v2 envelope。Coordinator timeout fixture 改用固定错误签名隔离 timer，保留 valid／invalid／timeout 语义并通过 8/8。完整 Market suite：207 pass／0 fail／1 PostgreSQL-only skip（208 total）；backend typecheck／production build 通过。</p>
+      </div>
+      <div class="card panel">
+        <span class="badge amber">Measured boundary</span>
+        <h3>10× 是设计上限变化，不是账单实测</h3>
+        <p class="small muted">500ms → 5s 代表连续更新时 event-driven send cap 理论上最多减少约 10 倍，semantic dedup 可进一步减少发送；尚未执行 production load test，也未量测实际 bandwidth、CPU、memory 或费用下降。</p>
+      </div>
+    </div>
+
+    <div class="decision-box">
+      <h3>Manager takeaway</h3>
+      <p>当前规模继续使用单 backend、现有 PostgreSQL 与 bounded history 即可。先降低浏览器 fan-out／egress，比引入 Redis、Kafka、Bigtable 或独立 managed database 更符合成本目标；若日后连接数、pairs、retention 或查询延迟明显增长，再以真实监控数据决定下一项优化。</p>
+    </div>
+
+    <p class="tiny muted">Evidence type: implementation + one local WebSocket integration test + complete Market regression suite + backend typecheck/build. No new manual/live observation is claimed. Database retention and write cadence were not changed in this task.</p>
+    <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Public delivery cost optimization</div>
+    <div class="page-number">11</div>
   </section>
 
 </body>
