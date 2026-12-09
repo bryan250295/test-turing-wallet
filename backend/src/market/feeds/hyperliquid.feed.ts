@@ -1,15 +1,17 @@
 import type { RawData, WebSocket } from 'ws';
+import { marketRequestSymbol } from '../../../../shared/src/config/market';
 import { ManagedMarketFeed } from './managed-market-feed';
 import { checkedQuote, marketQuoteIdentity, marketSourceSpec, positive, quoteProvenance, record, type MarketFeedQuote } from './market-feed.types';
 
 const SOURCE = marketSourceSpec('hyperliquid-tbc-usdc');
+const WEBSOCKET_SYMBOL = marketRequestSymbol(SOURCE.key, 'websocket');
 const ENDPOINT = 'wss://api.hyperliquid.xyz/ws';
 
 export function parseHyperliquidBook(value: unknown, endpointUrl = ENDPOINT): MarketFeedQuote | null {
 	const message = record(value);
 	if (message.channel !== 'bbo' && message.channel !== 'l2Book') return null;
 	const data = record(message.data);
-	if (data.coin !== '@1059') return null;
+	if (data.coin !== WEBSOCKET_SYMBOL) return null;
 
 	let bid: Record<string, unknown>;
 	let ask: Record<string, unknown>;
@@ -41,7 +43,7 @@ export class HyperliquidFeed extends ManagedMarketFeed {
 		// BBO is emitted only when the best prices change. This thin market can
 		// remain unchanged past the first-quote timeout, while l2Book supplies an
 		// immediate snapshot and then updates on subsequent blocks.
-		socket.send(JSON.stringify({ method: 'subscribe', subscription: { type: 'l2Book', coin: '@1059', nSigFigs: 5 } }));
+		socket.send(JSON.stringify({ method: 'subscribe', subscription: { type: 'l2Book', coin: WEBSOCKET_SYMBOL, nSigFigs: 5 } }));
 	}
 
 	protected onMessage(data: RawData, isBinary: boolean) {

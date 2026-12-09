@@ -115,6 +115,15 @@ version live in `shared/src/config/market.ts`. Backend feeds and the frontend
 validator both derive their identities from that catalog, so a source change must
 not be copied into separate client and server constants.
 
+Exchange request symbols are catalogued there by transport as well. WebSocket
+parsers/subscriptions and REST fallbacks call the same typed lookup instead of
+repeating raw symbols inside each adapter. This distinction is necessary for
+Kraken, whose WebSocket pairs contain `/` while its REST aliases do not. The
+public provenance field intentionally keeps the existing `upstreamSymbol`, so
+this refactor does not change the stream schema, formula, cadence or quote
+identity. Protocol envelopes and endpoint paths remain adapter-local, and the
+catalog lookup adds no network request, timer, database table or database write.
+
 ### Market stream v3: live provenance and Source Quality Gate v1
 
 Stream version 3 keeps the learning-only source quality gate and adds a bounded

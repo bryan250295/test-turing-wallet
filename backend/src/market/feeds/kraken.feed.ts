@@ -1,14 +1,17 @@
 import type { RawData, WebSocket } from 'ws';
+import { marketRequestSymbol } from '../../../../shared/src/config/market';
 import { ManagedMarketFeed } from './managed-market-feed';
 import { checkedQuote, marketQuoteIdentity, marketSourceSpec, positive, quoteProvenance, record, type MarketFeedQuote, type MarketSourceKey } from './market-feed.types';
 
 const USDC_USDT_SOURCE = marketSourceSpec('kraken-usdc-usdt');
 const USDT_USD_SOURCE = marketSourceSpec('kraken-usdt-usd');
+const USDC_USDT_WEBSOCKET_SYMBOL = marketRequestSymbol(USDC_USDT_SOURCE.key, 'websocket');
+const USDT_USD_WEBSOCKET_SYMBOL = marketRequestSymbol(USDT_USD_SOURCE.key, 'websocket');
 const ENDPOINT = 'wss://ws.kraken.com/v2';
 
 const PAIRS = {
-	[USDC_USDT_SOURCE.pair]: USDC_USDT_SOURCE.key,
-	[USDT_USD_SOURCE.pair]: USDT_USD_SOURCE.key,
+	[USDC_USDT_WEBSOCKET_SYMBOL]: USDC_USDT_SOURCE.key,
+	[USDT_USD_WEBSOCKET_SYMBOL]: USDT_USD_SOURCE.key,
 } as const satisfies Record<string, MarketSourceKey>;
 
 export function parseKrakenTicker(value: unknown, endpointUrl = ENDPOINT): MarketFeedQuote | null {
@@ -34,7 +37,7 @@ export class KrakenFeed extends ManagedMarketFeed {
 	protected onOpen(socket: WebSocket) {
 		socket.send(JSON.stringify({
 			method: 'subscribe',
-			params: { channel: 'ticker', symbol: [USDC_USDT_SOURCE.pair, USDT_USD_SOURCE.pair], event_trigger: 'bbo', snapshot: true },
+			params: { channel: 'ticker', symbol: [USDC_USDT_WEBSOCKET_SYMBOL, USDT_USD_WEBSOCKET_SYMBOL], event_trigger: 'bbo', snapshot: true },
 			req_id: 1,
 		}));
 	}

@@ -1,11 +1,8 @@
 import type { RawData, WebSocket } from 'ws';
 import { ManagedMarketFeed } from './managed-market-feed';
 import { marketSourceSpec, type MarketFeedQuote } from './market-feed.types';
-import { parseMexcBookTicker } from './mexc-protobuf';
+import { MEXC_BOOK_TICKER_CHANNEL, parseMexcBookTicker } from './mexc-protobuf';
 
-// MEXC currently accepts 100ms or 10ms for the individual book ticker.
-// Use the documented 100ms stream rather than the unsupported 50ms variant.
-const CHANNEL = 'spot@public.aggre.bookTicker.v3.api.pb@100ms@TBCUSDT';
 const SOURCE = marketSourceSpec('mexc-tbc-usdt');
 
 export class MexcFeed extends ManagedMarketFeed {
@@ -15,7 +12,7 @@ export class MexcFeed extends ManagedMarketFeed {
 	constructor(protected readonly url: string) { super(); }
 
 	protected onOpen(socket: WebSocket) {
-		socket.send(JSON.stringify({ method: 'SUBSCRIPTION', params: [CHANNEL] }));
+		socket.send(JSON.stringify({ method: 'SUBSCRIPTION', params: [MEXC_BOOK_TICKER_CHANNEL] }));
 	}
 
 	protected onMessage(data: RawData, isBinary: boolean): MarketFeedQuote | null {

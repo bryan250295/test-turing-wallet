@@ -4,10 +4,11 @@ import {
 	MARKET_FEED_IDS,
 	MARKET_SOURCE_SPECS,
 	marketQuoteIdentity,
+	marketRequestSymbol,
 	type MarketFeedId,
 	type MarketSourceKey,
 } from '../../../shared/src/config/market';
-import { quoteProvenance, type MarketFeedQuote, type MarketFeedStatus, type MarketTransport } from './feeds/market-feed.types';
+import { quoteProvenance, type MarketFeed, type MarketFeedQuote, type MarketFeedStatus, type MarketTransport } from './feeds/market-feed.types';
 import { MarketService } from './market.service';
 
 type StoredTestQuote = MarketFeedQuote & { transport: Exclude<MarketTransport, 'none'> };
@@ -18,14 +19,15 @@ interface MarketServiceHarness {
 	started: boolean;
 	logger: { warn(message: string): void };
 	latest: Map<MarketSourceKey, StoredTestQuote>;
+	feeds: readonly MarketFeed[];
 	feedStatuses: Map<MarketFeedId, MarketFeedStatus>;
 	lastRestAttempt: Map<MarketSourceKey, number>;
 	mexcApiBaseUrl: string;
-	json(url: string): Promise<unknown>;
+	json(url: string, init?: RequestInit): Promise<unknown>;
 	hyperliquidRest(): Promise<MarketFeedQuote>;
 	lbankRest(): Promise<MarketFeedQuote>;
 	mexcRest(): Promise<MarketFeedQuote>;
-	krakenRest(pair: 'USDCUSDT' | 'USDTUSD'): Promise<MarketFeedQuote>;
+	krakenRest(key: 'kraken-usdc-usdt' | 'kraken-usdt-usd'): Promise<MarketFeedQuote>;
 	loadRestQuote(key: MarketSourceKey): Promise<MarketFeedQuote>;
 	storeQuote(quote: StoredTestQuote): void;
 }
@@ -91,6 +93,17 @@ function seedAllSources(service: MarketServiceHarness, overrides: Partial<Record
 	}
 }
 
+test('wires every catalog source into exactly one runtime feed', (context) => {
+	const service = serviceHarness();
+	context.after(() => service.onModuleDestroy());
+	const runtimeKeys = service.feeds.flatMap((feed) => [...feed.sourceKeys]);
+	assert.equal(new Set(runtimeKeys).size, runtimeKeys.length);
+	assert.deepEqual(
+		[...runtimeKeys].sort(),
+		MARKET_SOURCE_SPECS.map((source) => source.key).sort(),
+	);
+});
+
 test('publishes the complete weighted estimate and reports its active transports', async (context) => {
 	const service = serviceHarness();
 	context.after(() => service.onModuleDestroy());
@@ -118,13 +131,15 @@ test('publishes the complete weighted estimate and reports its active transports
 	assert.ok(snapshot.sources.every((source) => source.quality.accepted));
 });
 
-test('REST adapters disclose official origins, redact custom hosts and label synthesized timestamps', async (context) => {
+test('REST adapters use catalog request symbols, disclose origins and label synthesized timestamps', async (context) => {
 	const service = serviceHarness();
 	context.after(() => service.onModuleDestroy());
 	service.mexcApiBaseUrl = 'https://market-proxy.internal.example';
 	const exchangeTime = Date.now();
-	service.json = async (url) => {
+	const requests: Array<{ url: URL; init?: RequestInit }> = [];
+	service.json = async (url, init) => {
 		const endpoint = new URL(url);
+		requests.push({ url: endpoint, init });
 		if (endpoint.hostname === 'api.hyperliquid.xyz') {
 			return { time: exchangeTime, levels: [[{ px: '3.1' }], [{ px: '3.2' }]] };
 		}
@@ -143,7 +158,27 @@ test('REST adapters disclose official origins, redact custom hosts and label syn
 	const hyperliquid = await service.hyperliquidRest();
 	const lbank = await service.lbankRest();
 	const mexc = await service.mexcRest();
-	const kraken = await service.krakenRest('USDTUSD');
+	const krakenUsdcUsdt = await service.krakenRest('kraken-usdc-usdt');
+	const krakenUsdtUsd = await service.krakenRest('kraken-usdt-usd');
+
+	const hyperliquidRequest = requests.find(({ url }) => url.hostname === 'api.hyperliquid.xyz')!;
+	const hyperliquidBody = JSON.parse(String(hyperliquidRequest.init?.body)) as Record<string, unknown>;
+	assert.equal(
+		hyperliquidBody.coin,
+		marketRequestSymbol('hyperliquid-tbc-usdc', 'rest'),
+	);
+	const lbankRequest = requests.find(({ url }) => url.hostname === 'api.lbank.info')!;
+	assert.equal(lbankRequest.url.searchParams.get('symbol'), marketRequestSymbol('lbank-tbc-usdt', 'rest'));
+	const mexcRequest = requests.find(({ url }) => url.hostname === 'market-proxy.internal.example')!;
+	assert.equal(mexcRequest.url.searchParams.get('symbol'), marketRequestSymbol('mexc-tbc-usdt', 'rest'));
+	const krakenRequests = requests.filter(({ url }) => url.hostname === 'api.kraken.com');
+	assert.deepEqual(
+		krakenRequests.map(({ url }) => url.searchParams.get('pair')),
+		[
+			marketRequestSymbol('kraken-usdc-usdt', 'rest'),
+			marketRequestSymbol('kraken-usdt-usd', 'rest'),
+		],
+	);
 
 	assert.deepEqual(hyperliquid.provenance.endpoint, { protocol: 'https', host: 'api.hyperliquid.xyz', disclosure: 'official' });
 	assert.equal(hyperliquid.provenance.timestampBasis, 'exchange-event');
@@ -151,8 +186,10 @@ test('REST adapters disclose official origins, redact custom hosts and label syn
 	assert.equal(lbank.provenance.timestampBasis, 'backend-receipt-fallback');
 	assert.deepEqual(mexc.provenance.endpoint, { protocol: 'https', host: null, disclosure: 'custom-redacted' });
 	assert.equal(mexc.provenance.timestampBasis, 'backend-receipt-fallback');
-	assert.deepEqual(kraken.provenance.endpoint, { protocol: 'https', host: 'api.kraken.com', disclosure: 'official' });
-	assert.equal(kraken.provenance.timestampBasis, 'backend-receipt-fallback');
+	assert.deepEqual(krakenUsdcUsdt.provenance.endpoint, { protocol: 'https', host: 'api.kraken.com', disclosure: 'official' });
+	assert.equal(krakenUsdcUsdt.provenance.timestampBasis, 'backend-receipt-fallback');
+	assert.deepEqual(krakenUsdtUsd.provenance.endpoint, { protocol: 'https', host: 'api.kraken.com', disclosure: 'official' });
+	assert.equal(krakenUsdtUsd.provenance.timestampBasis, 'backend-receipt-fallback');
 });
 
 test('suspends strict aggregation but renormalizes the indicative estimate when a market source is stale', async (context) => {

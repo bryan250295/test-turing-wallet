@@ -5,6 +5,7 @@ import {
 	MARKET_SOURCE_SPECS,
 	marketCompositeWeight,
 	marketQuoteIdentity,
+	marketRequestSymbol,
 	marketSourceSpec,
 	type MarketRole,
 	type MarketSourceProvenance,
@@ -37,6 +38,7 @@ const QUALITY_SHADOW_LOG_INTERVAL_MS = 60_000;
 
 type SourceStatus = 'available' | 'unavailable';
 type ActiveTransport = Exclude<MarketTransport, 'none'>;
+type KrakenRestSourceKey = Extract<MarketSourceKey, 'kraken-usdc-usdt' | 'kraken-usdt-usd'>;
 
 interface StoredQuote extends MarketFeedQuote {
 	transport: ActiveTransport;
@@ -304,15 +306,16 @@ export class MarketService implements OnModuleDestroy {
 			case 'hyperliquid-tbc-usdc': return this.hyperliquidRest();
 			case 'lbank-tbc-usdt': return this.lbankRest();
 			case 'mexc-tbc-usdt': return this.mexcRest();
-			case 'kraken-usdc-usdt': return this.krakenRest('USDCUSDT');
-			case 'kraken-usdt-usd': return this.krakenRest('USDTUSD');
+			case 'kraken-usdc-usdt': return this.krakenRest(key);
+			case 'kraken-usdt-usd': return this.krakenRest(key);
 		}
 	}
 
 	private async hyperliquidRest(): Promise<MarketFeedQuote> {
+		const key = 'hyperliquid-tbc-usdc' as const;
 		const endpoint = 'https://api.hyperliquid.xyz/info';
 		const body = object(await this.json(endpoint, {
-			method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'l2Book', coin: '@1059', nSigFigs: 5 }),
+			method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'l2Book', coin: marketRequestSymbol(key, 'rest'), nSigFigs: 5 }),
 		}));
 		const levels = body.levels;
 		if (!Array.isArray(levels) || !Array.isArray(levels[0]) || !Array.isArray(levels[1])) throw new Error('Missing order book.');
@@ -321,15 +324,18 @@ export class MarketService implements OnModuleDestroy {
 		const observed = Number(body.time);
 		const hasExchangeTime = Number.isFinite(observed) && observed > 0;
 		return checkedQuote({
-			...marketQuoteIdentity('hyperliquid-tbc-usdc'),
+			...marketQuoteIdentity(key),
 			bid, ask, observedAt: hasExchangeTime ? new Date(observed).toISOString() : new Date().toISOString(),
-			provenance: quoteProvenance('hyperliquid-tbc-usdc', endpoint, hasExchangeTime ? 'exchange-event' : 'backend-receipt-fallback'),
+			provenance: quoteProvenance(key, endpoint, hasExchangeTime ? 'exchange-event' : 'backend-receipt-fallback'),
 		});
 	}
 
 	private async lbankRest(): Promise<MarketFeedQuote> {
-		const endpoint = 'https://api.lbank.info/v2/depth.do?symbol=tbc_usdt&size=1';
-		const body = object(await this.json(endpoint));
+		const key = 'lbank-tbc-usdt' as const;
+		const endpoint = new URL('/v2/depth.do', 'https://api.lbank.info');
+		endpoint.searchParams.set('symbol', marketRequestSymbol(key, 'rest'));
+		endpoint.searchParams.set('size', '1');
+		const body = object(await this.json(endpoint.toString()));
 		const data = object(body.data);
 		const bids = data.bids;
 		const asks = data.asks;
@@ -337,27 +343,29 @@ export class MarketService implements OnModuleDestroy {
 		const observed = Number(data.timestamp ?? body.ts);
 		const hasExchangeTime = Number.isFinite(observed) && observed > 0;
 		return checkedQuote({
-			...marketQuoteIdentity('lbank-tbc-usdt'),
+			...marketQuoteIdentity(key),
 			bid: positive(bids[0][0]), ask: positive(asks[0][0]),
 			observedAt: hasExchangeTime ? new Date(observed).toISOString() : new Date().toISOString(),
-			provenance: quoteProvenance('lbank-tbc-usdt', endpoint, hasExchangeTime ? 'exchange-event' : 'backend-receipt-fallback'),
+			provenance: quoteProvenance(key, endpoint.toString(), hasExchangeTime ? 'exchange-event' : 'backend-receipt-fallback'),
 		});
 	}
 
 	private async mexcRest(): Promise<MarketFeedQuote> {
+		const key = 'mexc-tbc-usdt' as const;
 		const endpoint = new URL('/api/v3/ticker/bookTicker', this.mexcApiBaseUrl);
-		endpoint.searchParams.set('symbol', 'TBCUSDT');
+		endpoint.searchParams.set('symbol', marketRequestSymbol(key, 'rest'));
 		const body = object(await this.json(endpoint.toString()));
 		return checkedQuote({
-			...marketQuoteIdentity('mexc-tbc-usdt'),
+			...marketQuoteIdentity(key),
 			bid: positive(body.bidPrice), ask: positive(body.askPrice), observedAt: new Date().toISOString(),
-			provenance: quoteProvenance('mexc-tbc-usdt', endpoint.toString(), 'backend-receipt-fallback'),
+			provenance: quoteProvenance(key, endpoint.toString(), 'backend-receipt-fallback'),
 		});
 	}
 
-	private async krakenRest(pair: 'USDCUSDT' | 'USDTUSD'): Promise<MarketFeedQuote> {
-		const key = pair === 'USDCUSDT' ? 'kraken-usdc-usdt' : 'kraken-usdt-usd';
-		const body = object(await this.json(`https://api.kraken.com/0/public/Ticker?pair=${pair}`));
+	private async krakenRest(key: KrakenRestSourceKey): Promise<MarketFeedQuote> {
+		const endpoint = new URL('/0/public/Ticker', 'https://api.kraken.com');
+		endpoint.searchParams.set('pair', marketRequestSymbol(key, 'rest'));
+		const body = object(await this.json(endpoint.toString()));
 		if (Array.isArray(body.error) && body.error.length) throw new Error('Kraken returned an error.');
 		const result = object(body.result);
 		const ticker = object(Object.values(result)[0]);
@@ -367,7 +375,7 @@ export class MarketService implements OnModuleDestroy {
 		return checkedQuote({
 			...marketQuoteIdentity(key),
 			bid: positive(bidValues[0]), ask: positive(askValues[0]), observedAt: new Date().toISOString(),
-			provenance: quoteProvenance(key, `https://api.kraken.com/0/public/Ticker?pair=${pair}`, 'backend-receipt-fallback'),
+			provenance: quoteProvenance(key, endpoint.toString(), 'backend-receipt-fallback'),
 		});
 	}
 

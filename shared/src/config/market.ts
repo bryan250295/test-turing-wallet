@@ -88,6 +88,7 @@ export const MARKET_FEED_IDS = ['hyperliquid', 'lbank', 'mexc', 'kraken'] as con
 export const MARKET_VENUES = ['Hyperliquid', 'LBank', 'MEXC', 'Kraken'] as const;
 export const MARKET_ROLES = ['tbc-market', 'conversion'] as const;
 export const MARKET_ASSET_IDENTITY_STATUSES = ['official-route-linked', 'official-listing-match', 'not-applicable'] as const;
+export const MARKET_REQUEST_TRANSPORTS = ['websocket', 'rest'] as const;
 
 export type MarketFeedState = typeof MARKET_FEED_STATES[number];
 export type MarketTransport = typeof MARKET_TRANSPORTS[number];
@@ -98,6 +99,7 @@ export type MarketFeedId = typeof MARKET_FEED_IDS[number];
 export type MarketVenue = typeof MARKET_VENUES[number];
 export type MarketRole = typeof MARKET_ROLES[number];
 export type MarketAssetIdentityStatus = typeof MARKET_ASSET_IDENTITY_STATUSES[number];
+export type MarketRequestTransport = typeof MARKET_REQUEST_TRANSPORTS[number];
 export type MarketQualityRejectionCode = typeof MARKET_QUALITY_REJECTION_CODES[number];
 
 export interface MarketAssetIdentityEvidence {
@@ -120,6 +122,7 @@ interface MarketSourceShape {
 	venue: MarketVenue;
 	pair: string;
 	upstreamSymbol: string;
+	requestSymbols: Record<MarketRequestTransport, string>;
 	officialEndpointHosts: {
 		websocket: readonly string[];
 		rest: readonly string[];
@@ -132,6 +135,7 @@ interface MarketSourceShape {
 export const MARKET_SOURCE_SPECS = [
 	{
 		key: 'hyperliquid-tbc-usdc', feedId: 'hyperliquid', venue: 'Hyperliquid', pair: 'TBC/USDC', upstreamSymbol: '@1059',
+		requestSymbols: { websocket: '@1059', rest: '@1059' },
 		officialEndpointHosts: { websocket: ['api.hyperliquid.xyz'], rest: ['api.hyperliquid.xyz'] }, role: 'tbc-market', weight: 0.5,
 		assetIdentity: {
 			schemaVersion: MARKET_ASSET_IDENTITY_SCHEMA_VERSION,
@@ -156,6 +160,7 @@ export const MARKET_SOURCE_SPECS = [
 	},
 	{
 		key: 'lbank-tbc-usdt', feedId: 'lbank', venue: 'LBank', pair: 'TBC/USDT', upstreamSymbol: 'tbc_usdt',
+		requestSymbols: { websocket: 'tbc_usdt', rest: 'tbc_usdt' },
 		officialEndpointHosts: { websocket: ['openapi.lbank.com', 'api.lbank.info'], rest: ['api.lbank.info'] }, role: 'tbc-market', weight: 0.4,
 		assetIdentity: {
 			schemaVersion: MARKET_ASSET_IDENTITY_SCHEMA_VERSION,
@@ -180,6 +185,7 @@ export const MARKET_SOURCE_SPECS = [
 	},
 	{
 		key: 'mexc-tbc-usdt', feedId: 'mexc', venue: 'MEXC', pair: 'TBC/USDT', upstreamSymbol: 'TBCUSDT',
+		requestSymbols: { websocket: 'TBCUSDT', rest: 'TBCUSDT' },
 		officialEndpointHosts: { websocket: ['wbs-api.mexc.com'], rest: ['api.mexc.com'] }, role: 'tbc-market', weight: 0.1,
 		assetIdentity: {
 			schemaVersion: MARKET_ASSET_IDENTITY_SCHEMA_VERSION,
@@ -204,6 +210,7 @@ export const MARKET_SOURCE_SPECS = [
 	},
 	{
 		key: 'kraken-usdc-usdt', feedId: 'kraken', venue: 'Kraken', pair: 'USDC/USDT', upstreamSymbol: 'USDC/USDT',
+		requestSymbols: { websocket: 'USDC/USDT', rest: 'USDCUSDT' },
 		officialEndpointHosts: { websocket: ['ws.kraken.com'], rest: ['api.kraken.com'] }, role: 'conversion', weight: null,
 		assetIdentity: {
 			schemaVersion: MARKET_ASSET_IDENTITY_SCHEMA_VERSION,
@@ -217,6 +224,7 @@ export const MARKET_SOURCE_SPECS = [
 	},
 	{
 		key: 'kraken-usdt-usd', feedId: 'kraken', venue: 'Kraken', pair: 'USDT/USD', upstreamSymbol: 'USDT/USD',
+		requestSymbols: { websocket: 'USDT/USD', rest: 'USDTUSD' },
 		officialEndpointHosts: { websocket: ['ws.kraken.com'], rest: ['api.kraken.com'] }, role: 'conversion', weight: null,
 		assetIdentity: {
 			schemaVersion: MARKET_ASSET_IDENTITY_SCHEMA_VERSION,
@@ -251,6 +259,13 @@ export function marketSourceSpec<K extends MarketSourceKey>(key: K): MarketSourc
 	const spec = MARKET_SOURCE_SPECS.find((candidate) => candidate.key === key);
 	if (!spec) throw new Error(`Unknown market source ${key}.`);
 	return spec as MarketSourceSpecFor<K>;
+}
+
+export function marketRequestSymbol<K extends MarketSourceKey, T extends MarketRequestTransport>(
+	key: K,
+	transport: T,
+): MarketSourceSpecFor<K>['requestSymbols'][T] {
+	return marketSourceSpec(key).requestSymbols[transport] as MarketSourceSpecFor<K>['requestSymbols'][T];
 }
 
 export function marketQuoteIdentity<K extends MarketSourceKey>(key: K) {
