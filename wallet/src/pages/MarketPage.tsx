@@ -20,6 +20,7 @@ import { deriveMarketConfidence } from '../utils/marketConfidence';
 import RecentLearningRounds from '../components/market/RecentLearningRounds';
 import OracleSigningReadiness from '../components/market/OracleSigningReadiness';
 import HistoricalThresholdEvidence from '../components/market/HistoricalThresholdEvidence';
+import MarketDeliveryDiagnostics from '../components/market/MarketDeliveryDiagnostics';
 
 const HYPERLIQUID_WEIGHT = marketCompositeWeight('hyperliquid-tbc-usdc');
 const LBANK_WEIGHT = marketCompositeWeight('lbank-tbc-usdt');
@@ -600,6 +601,7 @@ export default function MarketPage() {
 				{live && <p className="oracle-live-disclaimer">{live.disclaimer}</p>}
 			</section>
 
+			<MarketDeliveryDiagnostics />
 			<RecentLearningRounds />
 			<HistoricalThresholdEvidence />
 

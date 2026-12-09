@@ -98,6 +98,18 @@ and an explicit manual refresh. It is not the normal live update path. The backe
 may use REST to bootstrap a missing source or replace a stale one; subsequent
 browser updates arrive through `/api/market/tbc-usd/ws`.
 
+`GET /api/market/tbc-usd/delivery-metrics` exposes bounded, process-local delivery
+diagnostics for the shared browser stream. The Market page reads it only after a
+user explicitly opens and loads the diagnostics panel; there is no automatic
+polling. Counters cover connections, upstream subscription lifecycle, semantic
+deduplication, broadcast attempts, serialization, attempted UTF-8 payload bytes,
+slow-client closures and send failures. They reset on process restart, are not
+aggregated across replicas, store no client identity and perform no database
+writes. Attempted payload bytes exclude WebSocket, TCP and TLS overhead and are
+neither delivery acknowledgements nor cloud billing measurements. These transport
+diagnostics do not affect the reference-confidence label or prove source identity,
+price correctness or historical availability.
+
 The source keys, venues, pairs, roles, 50/40/10 weights and downstream stream
 version live in `shared/src/config/market.ts`. Backend feeds and the frontend
 validator both derive their identities from that catalog, so a source change must

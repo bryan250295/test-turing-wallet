@@ -530,6 +530,7 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 .threshold-evidence-window span { color: #8ea6c0; font-size: .68rem; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; }
 .threshold-evidence-window strong { color: #dce8f7; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
 .threshold-evidence-window small { color: #8197b1; font-size: .68rem; line-height: 1.45; }
+.market-delivery-diagnostics .threshold-evidence-window { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .threshold-evidence-range { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; padding: 12px 14px; border: 1px solid #2a4059; border-radius: 9px; background: #0b1727; }
 .threshold-evidence-range strong { color: #bcd0e6; font-size: .7rem; }
 .threshold-evidence-range span { min-width: 0; color: #9db2ca; font-size: .7rem; overflow-wrap: anywhere; }
@@ -664,6 +665,7 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 	.threshold-evidence-heading { align-items: flex-start; flex-direction: column; }
 	.threshold-evidence-actions { width: 100%; justify-content: flex-start; }
 	.threshold-evidence-window { grid-template-columns: 1fr; }
+	.market-delivery-diagnostics .threshold-evidence-window { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.oracle-market-grid { grid-template-columns: 1fr; }
 	.oracle-input-grid, .oracle-report-grid, .oracle-checks, .oracle-signing-boundaries, .oracle-runtime-summary { grid-template-columns: 1fr; }
 	.oracle-signer-statuses { grid-template-columns: 1fr; }
@@ -677,6 +679,7 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 	.threshold-evidence-actions button, .threshold-evidence-error button { width: 100%; }
 	.threshold-evidence-error { align-items: stretch; flex-direction: column; }
 	.threshold-evidence-range { grid-template-columns: 1fr; }
+	.market-delivery-diagnostics .threshold-evidence-window { grid-template-columns: 1fr; }
 }
 
 /* Read-only learning bridge reconciliation. */
