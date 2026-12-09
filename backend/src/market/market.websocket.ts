@@ -47,6 +47,7 @@ function semanticFingerprint(snapshot: TbcMarketSnapshot) {
 			transport: source.transport,
 			streamState: source.streamState,
 			error: source.error,
+			provenance: source.provenance,
 			quality: {
 				accepted: source.quality.accepted,
 				spreadBps: source.quality.spreadBps,

@@ -11,6 +11,7 @@ import {
 	type MarketQualityRejectionCode,
 	type MarketRole,
 	type MarketSourceKey,
+	type MarketSourceProvenance,
 	type MarketTransport,
 	type MarketVenue,
 } from '../../../shared/src/config/market';
@@ -21,6 +22,8 @@ import RecentLearningRounds from '../components/market/RecentLearningRounds';
 import OracleSigningReadiness from '../components/market/OracleSigningReadiness';
 import HistoricalThresholdEvidence from '../components/market/HistoricalThresholdEvidence';
 import MarketDeliveryDiagnostics from '../components/market/MarketDeliveryDiagnostics';
+import MarketSourceProvenancePanel from '../components/market/MarketSourceProvenance';
+import { parseMarketSourceProvenance } from '../services/marketSourceProvenance';
 
 const HYPERLIQUID_WEIGHT = marketCompositeWeight('hyperliquid-tbc-usdc');
 const LBANK_WEIGHT = marketCompositeWeight('lbank-tbc-usdt');
@@ -55,6 +58,7 @@ interface LiveMarketSource {
 	observedAt: string | null;
 	receivedAt: string | null;
 	error: string | null;
+	provenance: MarketSourceProvenance | null;
 	quality: {
 		accepted: boolean;
 		spreadBps: number | null;
@@ -183,6 +187,7 @@ function parseLiveMarketSnapshot(value: unknown): LiveMarketSnapshot {
 			stablecoinPegDeviationBps: marketMetric(quality.stablecoinPegDeviationBps, 'Invalid stablecoin peg deviation.'),
 			rejectionReasons,
 		};
+		const provenance = parseMarketSourceProvenance(source.provenance, expected.key, source.transport as MarketTransport, source.status);
 		const observedAtMs = observedAt == null ? null : Date.parse(observedAt);
 		const receivedAtMs = receivedAt == null ? null : Date.parse(receivedAt);
 		const expectedAgeMs = observedAtMs == null || receivedAtMs == null
@@ -215,7 +220,7 @@ function parseLiveMarketSnapshot(value: unknown): LiveMarketSnapshot {
 			key: expected.key, venue: expected.venue, pair,
 			role: expected.role, weight, status: source.status,
 			transport: source.transport as LiveMarketSource['transport'], streamState: source.streamState as LiveMarketSource['streamState'],
-			bid, ask, midpoint, observedAt, receivedAt, error, quality: parsedQuality,
+			bid, ask, midpoint, observedAt, receivedAt, error, provenance, quality: parsedQuality,
 		};
 	});
 	const strictTbcUsdt = marketPrice(strict.tbcUsdt, 'Invalid strict TBC/USDT estimate.');
@@ -593,11 +598,12 @@ export default function MarketPage() {
 										{source.quality.rejectionReasons.map((reason) => <li key={reason.code}>{reason.message}</li>)}
 									</ul>
 								)}
-								<small className="oracle-source-time">Received {displayTime(source.receivedAt)}{source.observedAt ? ` · Exchange time ${displayTime(source.observedAt)}` : ''}</small>
+								<small className="oracle-source-time">Received {displayTime(source.receivedAt)}{source.observedAt ? ` · ${source.provenance?.timestampBasis === 'exchange-event' ? 'Exchange event time' : 'Backend receipt fallback'} ${displayTime(source.observedAt)}` : ''}</small>
 							</article>
 						))}
 					</div>
 				)}
+				{live && <MarketSourceProvenancePanel sources={live.sources} />}
 				{live && <p className="oracle-live-disclaimer">{live.disclaimer}</p>}
 			</section>
 

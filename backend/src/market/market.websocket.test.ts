@@ -9,6 +9,7 @@ import {
 	MARKET_STREAM_VERSION,
 } from '../../../shared/src/config/market';
 import type { MarketService, TbcMarketSnapshot } from './market.service';
+import { quoteProvenance } from './feeds/market-feed.types';
 import { attachMarketWebSocket } from './market.websocket';
 import { MarketWebSocketDeliveryMetricsService } from './market-websocket-delivery-metrics.service';
 
@@ -48,6 +49,7 @@ function snapshot(price: number, generatedAt: string, timingOffsetMs = 0): TbcMa
 			transport: 'websocket' as const,
 			streamState: 'live' as const,
 			error: null,
+			provenance: quoteProvenance(spec.key, `wss://${spec.officialEndpointHosts.websocket[0]}`, 'exchange-event'),
 			quality: {
 				accepted: true,
 				spreadBps: 0,
@@ -84,6 +86,42 @@ function snapshot(price: number, generatedAt: string, timingOffsetMs = 0): TbcMa
 	};
 }
 
+test('a live source endpoint transition is a material stream-v3 update', async () => {
+	const server = createServer((_request, response) => response.writeHead(404).end());
+	const market = new FakeMarketService();
+	const deliveryMetrics = new MarketWebSocketDeliveryMetricsService();
+	attachMarketWebSocket(server, market as unknown as MarketService, ALLOWED_ORIGIN, deliveryMetrics, {
+		minBroadcastIntervalMs: 5,
+		applicationHeartbeatMs: 60_000,
+	});
+	server.listen(0, '127.0.0.1');
+	await once(server, 'listening');
+	const address = server.address();
+	assert.ok(address && typeof address === 'object');
+	const messages: Array<Record<string, unknown>> = [];
+	let client: WebSocket | undefined;
+
+	try {
+		client = await openClient(`ws://127.0.0.1:${address.port}/api/market/tbc-usd/ws`, messages);
+		market.emit(snapshot(2.8, '2026-12-08T08:00:00.000Z'));
+		await waitFor(() => messages.length === 1);
+		await delay(10);
+
+		const compatibility = snapshot(2.8, '2026-12-08T08:00:01.000Z');
+		const lbank = compatibility.sources.find((source) => source.key === 'lbank-tbc-usdt')!;
+		lbank.provenance = quoteProvenance('lbank-tbc-usdt', 'wss://api.lbank.info/ws/V2/', 'exchange-event');
+		market.emit(compatibility);
+		await waitFor(() => messages.length === 2);
+		const delivered = messages[1]?.data as TbcMarketSnapshot;
+		assert.equal(delivered.sources.find((source) => source.key === 'lbank-tbc-usdt')?.provenance?.endpoint.host, 'api.lbank.info');
+		assert.equal(messages[1]?.version, 3);
+	} finally {
+		if (client) await closeClient(client);
+		server.close();
+		await once(server, 'close');
+	}
+});
+
 function delay(milliseconds: number) {
 	return new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
 }
@@ -115,7 +153,9 @@ test('browser market delivery shares one lazy subscription and applies dedup, he
 	const market = new FakeMarketService();
 	const deliveryMetrics = new MarketWebSocketDeliveryMetricsService();
 	attachMarketWebSocket(server, market as unknown as MarketService, ALLOWED_ORIGIN, deliveryMetrics, {
-		minBroadcastIntervalMs: 80,
+		// Keep a wide deterministic window under the full parallel Market suite;
+		// an 80 ms wall-clock window can expire while another test blocks the runner.
+		minBroadcastIntervalMs: 1_000,
 		applicationHeartbeatMs: 2_000,
 	});
 	server.listen(0, '127.0.0.1');
@@ -146,7 +186,7 @@ test('browser market delivery shares one lazy subscription and applies dedup, he
 		const changed = firstMessages[1]?.data as TbcMarketSnapshot;
 		assert.equal(changed.strictEstimate.tbcUsd, 2.95, 'the trailing edge publishes only the latest coalesced quote');
 
-		await delay(90);
+		await delay(1_100);
 		market.emit(snapshot(3, '2026-12-08T08:00:03.000Z'));
 		await waitFor(() => firstMessages.length === 3, 60);
 		const leading = firstMessages[2]?.data as TbcMarketSnapshot;

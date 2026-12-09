@@ -115,10 +115,22 @@ version live in `shared/src/config/market.ts`. Backend feeds and the frontend
 validator both derive their identities from that catalog, so a source change must
 not be copied into separate client and server constants.
 
-### Market stream v2: Source Quality Gate v1
+### Market stream v3: live provenance and Source Quality Gate v1
 
-Stream version 2 adds a learning-only source quality gate between the cached
-top-of-book quotes and the composite calculation:
+Stream version 3 keeps the learning-only source quality gate and adds a bounded
+`market-source-provenance-v1` object to every accepted live quote. It identifies
+the canonical feed and upstream symbol, the active secure transport, whether the
+endpoint is an allowlisted official host, and whether `observedAt` came from an
+exchange event or had to fall back to the backend receipt time. Official hostnames
+are disclosed without a path or query; custom proxy hostnames are always redacted.
+The payload-authentication value is currently `none`, because TLS transport does
+not make an unsigned exchange payload a cryptographic price proof.
+
+This provenance is a live inspection aid only. It is deliberately stripped from
+the one-minute frozen learning-round snapshots before persistence, so adding it
+does not increase the database record shape or create a second history stream.
+The source quality gate remains between the cached top-of-book quotes and the
+composite calculation:
 
 ```text
 Exchange WebSocket / REST fallback
@@ -138,7 +150,7 @@ Exchange WebSocket / REST fallback
    Strict and indicative composites
                  |
                  v
-  Market stream v2 snapshot -> browser
+  Market stream v3 snapshot -> browser
 ```
 
 The gate evaluates only information already supplied by the current adapters:
@@ -168,7 +180,7 @@ calibrated from production distributions, stress replays or lending risk policy.
 In particular, the parity rule is a learning circuit breaker: a real stablecoin
 depeg can be valid market information rather than a faulty feed.
 
-Every source remains visible in the v2 snapshot even when the gate rejects it.
+Every source remains visible in the v3 snapshot even when the gate rejects it.
 Its quote, transport state, measured quality metrics and structured rejection
 reasons remain available for inspection. Rejected sources do not participate in
 the composite. The strict 50/40/10 estimate is suspended if any required source
@@ -188,7 +200,7 @@ unsuitable for borrowing, liquidation or any other value-moving decision.
 
 The repository also contains `learning-fixed-point-v2`, a parallel reference
 implementation for testing deterministic quality decisions. It does **not**
-replace `learning-v1`, change market stream v2, alter a composite, or change any
+replace `learning-v1`, change the live stream's pricing policy, alter a composite, or change any
 `market-report-v1` signature. Existing v1 reports and stored observations keep
 their original meaning.
 

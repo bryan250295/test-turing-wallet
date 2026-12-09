@@ -28,6 +28,11 @@ test('parses a Hyperliquid TBC/USDC BBO update', () => {
 	assert.equal(quote.ask, 3.12);
 	assert.equal(quote.observedAt, observedAt);
 	assertReceivedTimestamp(quote.receivedAt);
+	assert.deepEqual(quote.provenance, {
+		schemaVersion: 'market-source-provenance-v1', feedId: 'hyperliquid', upstreamSymbol: '@1059',
+		endpoint: { protocol: 'wss', host: 'api.hyperliquid.xyz', disclosure: 'official' },
+		timestampBasis: 'exchange-event', payloadAuthentication: 'none',
+	});
 });
 
 test('parses a Hyperliquid TBC/USDC L2 book snapshot', () => {
@@ -62,6 +67,9 @@ test('parses both supported Kraken conversion tickers', () => {
 	assert.equal(usdcUsdt.key, 'kraken-usdc-usdt');
 	assert.equal(usdcUsdt.bid, 0.9998);
 	assert.equal(usdcUsdt.ask, 1.0002);
+	assert.equal(usdcUsdt.provenance.upstreamSymbol, 'USDC/USDT');
+	assert.deepEqual(usdcUsdt.provenance.endpoint, { protocol: 'wss', host: 'ws.kraken.com', disclosure: 'official' });
+	assert.equal(usdcUsdt.provenance.timestampBasis, 'exchange-event');
 	assert.ok(usdtUsd);
 	assert.equal(usdtUsd.key, 'kraken-usdt-usd');
 	assert.equal(usdtUsd.bid, 0.9997);
@@ -84,6 +92,8 @@ test('parses an LBank V2 depth update', () => {
 	assert.equal(quote.bid, 3.08);
 	assert.equal(quote.ask, 3.11);
 	assert.equal(quote.observedAt, observedAt);
+	assert.equal(quote.provenance.upstreamSymbol, 'tbc_usdt');
+	assert.deepEqual(quote.provenance.endpoint, { protocol: 'wss', host: 'api.lbank.info', disclosure: 'official' });
 });
 
 test('interprets LBank V2 timezone-less server timestamps as UTC+8', () => {
@@ -114,6 +124,7 @@ test('parses an LBank V3 depth update', () => {
 	assert.equal(quote.bid, 3.09);
 	assert.equal(quote.ask, 3.13);
 	assert.equal(quote.observedAt, observedAt);
+	assert.deepEqual(quote.provenance.endpoint, { protocol: 'wss', host: 'openapi.lbank.com', disclosure: 'official' });
 });
 
 test('round-trips a MEXC protobuf book-ticker fixture', () => {
@@ -125,6 +136,21 @@ test('round-trips a MEXC protobuf book-ticker fixture', () => {
 	assert.equal(quote.bid, 3.105);
 	assert.equal(quote.ask, 3.115);
 	assert.equal(quote.observedAt, observedAt);
+	assert.equal(quote.provenance.upstreamSymbol, 'TBCUSDT');
+	assert.deepEqual(quote.provenance.endpoint, { protocol: 'wss', host: 'wbs-api.mexc.com', disclosure: 'official' });
+	assert.equal(quote.provenance.timestampBasis, 'exchange-event');
+});
+
+test('redacts a custom active endpoint and labels a missing exchange time honestly', () => {
+	const quote = parseLbankV3Depth({
+		op: 'push',
+		data: { s: 'tbc_usdt', l: 25, b: [['3.09', '7']], a: [['3.13', '4']] },
+	}, 'wss://market-proxy.internal.example/lbank');
+
+	assert.ok(quote);
+	assert.deepEqual(quote.provenance.endpoint, { protocol: 'wss', host: null, disclosure: 'custom-redacted' });
+	assert.equal(quote.provenance.timestampBasis, 'backend-receipt-fallback');
+	assert.ok(Date.parse(quote.observedAt) <= Date.parse(quote.receivedAt));
 });
 
 test('uses the MEXC wrapper event time instead of a stale resting-order time', () => {

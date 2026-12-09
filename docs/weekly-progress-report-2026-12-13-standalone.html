@@ -251,6 +251,31 @@
     #page-12 .card ul { margin-top: .8mm; font-size: 7.15pt !important; line-height: 1.18; }
     #page-12 .card li { margin-bottom: .7mm; }
 
+    #page-13 { padding-top: 10mm; padding-bottom: 12mm; }
+    #page-13 .eyebrow { margin-bottom: 1.8mm; }
+    #page-13 h2 { margin-bottom: 2.7mm; font-size: 18pt; }
+    #page-13 .callout { margin-bottom: 2.8mm; padding: 3mm 3.8mm; font-size: 8pt; line-height: 1.26; }
+    #page-13 .section-label { margin-bottom: 1.4mm; font-size: 7.8pt; }
+    #page-13 .flow-row { margin: 1.6mm 0 2.7mm; }
+    #page-13 .flow-step { padding: 2.4mm 1.6mm; }
+    #page-13 .flow-step strong { margin-bottom: .5mm; font-size: 8.25pt; }
+    #page-13 .flow-step span { font-size: 6.75pt; line-height: 1.18; }
+    #page-13 .metrics { gap: 2.2mm; margin-bottom: 2.7mm; }
+    #page-13 .metric { padding: 2.6mm; }
+    #page-13 .metric strong { margin-bottom: .7mm; font-size: 15.5pt; }
+    #page-13 .metric span { font-size: 6.9pt; line-height: 1.25; }
+    #page-13 table.compact { margin-bottom: 2.3mm; font-size: 6.9pt; line-height: 1.18; }
+    #page-13 table.compact th, #page-13 table.compact td { padding: 1.25mm 1.55mm; }
+    #page-13 .grid-2 { gap: 2.8mm; margin-bottom: 2mm; }
+    #page-13 .card { padding: 2.6mm 3mm; }
+    #page-13 .card .badge { margin-bottom: .7mm; padding: .75mm 1.8mm; font-size: 6.8pt; }
+    #page-13 .card h3 { margin-bottom: .7mm; font-size: 9.5pt; }
+    #page-13 .card p { font-size: 6.9pt; line-height: 1.18; }
+    #page-13 > .callout.amber { margin: 1.8mm 0; padding: 2.6mm 3.4mm; font-size: 7.15pt; line-height: 1.2; }
+    #page-13 .decision-box { margin-top: 1.8mm; padding: 2.6mm 3.5mm; font-size: 7.1pt; line-height: 1.2; }
+    #page-13 .decision-box h3 { margin-bottom: .6mm; font-size: 9.4pt; }
+    #page-13 > p.tiny { margin-top: .9mm; margin-bottom: 0; font-size: 5.95pt; line-height: 1.08; }
+
     #page-10 { padding-top: 10mm; padding-bottom: 12mm; }
     #page-10 .eyebrow { margin-bottom: 2mm; }
     #page-10 h2 { margin-bottom: 3mm; font-size: 18pt; }
@@ -481,7 +506,7 @@
     <p class="eyebrow" style="color:#72d6ef;">Living weekly project report</p>
     <h1>新一周项目进度、学习与验证报告</h1>
     <p class="cover-subtitle">
-      记录 7–13 Dec 2026 的学习、研究、开发与验证。本周期已完成 Turing/TBC 的 DEX、NFT、TuringUSD 获取路径调查，Wallet 3.2.2／Faucet 与 Transaction History 身份竞态修复、14 TUSD 实际转账及 StableCoin/TUSD 通用历史；Market 页现已把 coverage、quality、freshness 与 delivery evidence 统一解释为 High／Limited／Unavailable，显示最近 1,440 个 learning rounds 的只读历史阈值证据，并以共享订阅、语义去重、限频及零数据库写入的进程内交付指标降低并量测浏览器行情交付成本。新增的按需 diagnostics UI 只有用户点击才读取一次，不轮询，也不改变参考报价可信度。
+      记录 7–13 Dec 2026 的学习、研究、开发与验证。本周期已完成 Turing/TBC 的 DEX、NFT、TuringUSD 获取路径调查，Wallet 3.2.2／Faucet 与 Transaction History 身份竞态修复、14 TUSD 实际转账及 StableCoin/TUSD 通用历史；Market 页现已把 coverage、quality、freshness 与 delivery evidence 统一解释为 High／Limited／Unavailable，显示最近 1,440 个 learning rounds 的只读历史阈值证据，并以共享订阅、语义去重、限频及零数据库写入的进程内交付指标降低并量测浏览器行情交付成本。新增的按需 diagnostics UI 只有用户点击才读取一次；Market stream v3 进一步显示 5 条实时来源路径、原始 symbol、官方 endpoint 与时间语义，同时诚实标记全部 payload 均未签名。
     </p>
 
     <div class="cover-meta">
@@ -495,11 +520,11 @@
       </div>
       <div>
         <small>Document status</small>
-        <strong>Delivery diagnostics UI live-verified · zero idle requests</strong>
+        <strong>Source provenance live-verified · 5/5 paths · 0/5 signed</strong>
       </div>
       <div>
         <small>Current evidence</small>
-        <strong>14 completed tasks · 260 automated checks · 25 live/runtime observations</strong>
+        <strong>15 completed tasks · 269 automated checks · 26 live/runtime observations</strong>
       </div>
     </div>
 
@@ -512,7 +537,7 @@
     <h2>新周期已开始累计学习与研究证据</h2>
 
     <div class="callout green">
-      <strong>状态：</strong>7–9 Dec 已完成生态研究、Wallet／Faucet 兼容修复、Transaction History 身份与账户切换竞态保护、14 TUSD 实际转账、StableCoin/TUSD 通用历史，以及 Market 参考报价可信度层。只读 Historical Threshold Evidence 会重放最近最多 1,440 个 eligible rounds，显示 5 个来源、23 项指标，但不自动选择阈值或修改 active policy；Live API 返回 1,440/1,440 evaluated、0 unavailable。成本审查后完成浏览器行情交付优化，并于 9 Dec 加入进程内、零数据库写入的低基数交付指标与限流只读 endpoint。随后执行 1 次 bounded Live runtime acceptance：2 个客户端连接期间 gauge 为 0→2→0，只启动／停止 1 个共享 upstream，18 个 snapshots 中 17 个语义重复被抑制，最终仅 1 次 event broadcast＋1 次 heartbeat，0 slow closure／send failure。Market 页现已加入按需 diagnostics panel；Live browser inspection 确认初始 0 request、每次点击只增加 1 个 GET，17 个指标卡成功显示。完整 Market suite 208 pass／0 fail／1 skip，frontend metrics parser 8/8，backend／wallet typecheck 与 production build 通过。
+      <strong>状态：</strong>7–9 Dec 已完成生态研究、Wallet／Faucet 兼容修复、Transaction History 身份与账户切换竞态保护、14 TUSD 实际转账、StableCoin/TUSD 通用历史，以及 Market 参考报价可信度层。只读 Historical Threshold Evidence 会重放最近最多 1,440 个 eligible rounds，显示 5 个来源、23 项指标，但不自动选择阈值或修改 active policy；Live API 返回 1,440/1,440 evaluated、0 unavailable。成本审查后完成浏览器行情交付优化、进程内零数据库写入指标及按需 diagnostics UI。9 Dec 再完成 Market stream v3 来源追溯：5 个 live source 各自公开 canonical feed、原始 symbol、实际 transport（WSS／HTTPS）、经 allowlist／redaction 处理的 endpoint label（官方 hostname 或 custom-redacted）、时间依据及 <code>payloadAuthentication:none</code>；这些字段只随现有 snapshot 传输，写入 learning-round JSONB 前会被移除。浏览器实测显示 5/5 active paths、0/5 signed，且没有新增 provenance endpoint／poll／socket。完整 Market suite 212 pass／0 fail／1 skip，新增 provenance tests 9/9，backend／wallet production build 通过。
     </div>
 
     <div class="callout amber">
@@ -521,10 +546,10 @@
 
     <p class="section-label">Current reporting baseline</p>
     <div class="metrics">
-      <div class="metric"><strong>14</strong><span>新周期完成事项</span></div>
-      <div class="metric"><strong>260</strong><span>自动化检查（含 254 tests）</span></div>
-      <div class="metric"><strong>25</strong><span>新周期手动／Live 观察</span></div>
-      <div class="metric"><strong>36</strong><span>新周期研究／学习结论</span></div>
+      <div class="metric"><strong>15</strong><span>新周期完成事项</span></div>
+      <div class="metric"><strong>269</strong><span>263 个去重 tests + 6 项 build／type 检查</span></div>
+      <div class="metric"><strong>26</strong><span>新周期手动／Live 观察</span></div>
+      <div class="metric"><strong>37</strong><span>新周期研究／学习结论</span></div>
     </div>
 
     <p class="section-label">Confidence &amp; historical evidence status</p>
@@ -632,7 +657,7 @@
       <strong>Live observation：</strong>8 Dec 本地 Market 页收到 5/5 accepted、100% coverage 与 5 WebSocket／0 REST fallback 的 strict snapshot；浏览器 stream stopped 时正确显示 <strong>Limited</strong>。独立 API 观察返回 1,440 input／1,440 evaluated／0 unavailable、23 metrics；1440px 页面检查确认 10 列完整可见。其中 Hyperliquid spread 有 1 个样本高于 replay-v2 bound；这只是历史描述，不是新阈值建议。
     </div>
 
-    <p class="tiny muted">Verification: backend evidence/repository focused tests 20/20; strict frontend quote parser 17/17; delivery-metrics frontend parser 8/8; delivery-focused WebSocket tests 2/2; complete Market suite 208 pass／0 fail／1 PostgreSQL-only skip (209 total); backend/wallet typecheck and production build pass. Historical threshold evidence displayed; calibration remains unverified and unactivated. Percentiles describe retained samples only—not truth, independence, execution safety or a signed Oracle proof.</p>
+    <p class="tiny muted">Verification: backend evidence/repository focused tests 20/20; strict frontend quote parser 17/17; delivery-metrics frontend parser 8/8; delivery-focused WebSocket tests 2/2; complete Market suite 212 pass／0 fail／1 PostgreSQL-only skip (213 total); backend/wallet typecheck and production build pass. Historical threshold evidence displayed; calibration remains unverified and unactivated. Percentiles describe retained samples only—not truth, independence, execution safety or a signed Oracle proof.</p>
 
     <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Confidence + historical evidence</div>
     <div class="page-number">03</div>
@@ -675,10 +700,10 @@
         </tr>
       </thead>
       <tbody>
-        <tr><td>Completed work</td><td class="status-pass">14 项完成</td><td>除生态研究、Wallet／Faucet、TUSD history 与账户竞态工作外，现已完成 Market 可信度标签、freshness fail-closed、1,440 rounds 历史证据、低成本 public WebSocket delivery、零写入交付指标，以及按需 diagnostics UI。</td></tr>
-        <tr><td>Learning outcome</td><td class="status-pass">36 项可复述结论</td><td>内部 Oracle cadence 与浏览器交付频率应分离；多客户端应共享 upstream subscription／serialization；语义去重、限频与完整 heartbeat 可控制 egress。低成本观测应先采用进程内低基数 counters，并以显式点击、严格解析、零轮询方式显示；transport 指标不得改变 reference confidence。</td></tr>
-        <tr><td>Verification evidence</td><td class="status-pass">Research + code + 260 automated + 25 Live/runtime</td><td>frontend metrics parser 8/8、完整 Market suite 208 pass／0 fail／1 skip、wallet／backend typecheck 与 build 通过；Live browser inspection 确认 idle 0 request、每次点击 1 GET、17 cards、0 alert。</td></tr>
-        <tr><td>Current limitation</td><td class="status-pass">显示范围无阻断；校准仍开放</td><td>尚未执行 production load test，也没有实测 bandwidth、CPU 或账单下降；交付 counters 重启归零、每实例独立。公开 diagnostics 会暴露粗粒度进程时间与连接／流量计数；当前仅供 learning UI，记录的 attempts／bytes 不是 ACK、egress 或账单。</td></tr>
+        <tr><td>Completed work</td><td class="status-pass">15 项完成</td><td>除生态研究、Wallet／Faucet、TUSD history 与账户竞态工作外，现已完成 Market 可信度标签、freshness fail-closed、1,440 rounds 历史证据、低成本 public WebSocket delivery、零写入交付指标、按需 diagnostics UI，以及 live-only source provenance。</td></tr>
+        <tr><td>Learning outcome</td><td class="status-pass">37 项可复述结论</td><td>内部 Oracle cadence 与浏览器交付频率应分离；低成本观测应采用共享 subscription、语义去重、限频、低基数 counters 与按需读取。TLS endpoint、feed parser 与 canonical symbol 可提高可追溯性，但不是交易所 payload 签名、资产身份认证或 backend honesty proof。</td></tr>
+        <tr><td>Verification evidence</td><td class="status-pass">Research + code + 269 automated + 26 Live/runtime</td><td>新增 provenance tests 9/9、完整 Market suite 212 pass／0 fail／1 skip、wallet／backend build 通过；Live browser inspection 确认 5/5 active paths、0/5 signed、5 行来源资料及没有新增 provenance request。</td></tr>
+        <tr><td>Current limitation</td><td class="status-pass">显示范围无阻断；签名／校准仍开放</td><td>provenance 由同一 backend 声明，不能证明交易所签署单笔报价、symbol 对应特定链上资产、backend 未篡改或来源彼此独立。尚未执行 production load test，也没有实测 bandwidth、CPU 或账单下降；交付 counters 重启归零、每实例独立。</td></tr>
         <tr><td>Pre-period preparation</td><td class="status-pass">已记录 1 项审查</td><td>5 Dec Oracle 完成度审查；不计入 7–13 Dec 指标，详见下一页。</td></tr>
       </tbody>
     </table>
@@ -996,7 +1021,7 @@
         <tr><td>Code inspection</td><td>历史 hook 原本只依赖 address／network／hidden；message mismatch 会令 bounded socket 永久 stopped。</td><td>Reconnect 只刷新 backend session，原 effect 没有 session readiness／revision 依赖，故不会自行恢复。</td></tr>
         <tr><td>Session implementation</td><td><code>useBackendSession</code> 发布稳定 session key；历史 hook 只在 ready 时连接，并以 key 变化触发 cleanup + reconnect。</td><td>不放宽 Base58 地址比较；旧身份资料仍不会显示给当前钱包。</td></tr>
         <tr><td>Switch implementation</td><td>账户事件、latest-request gate、focus／2 秒可见页校正与 backend generation guard 共同保证“最新身份获胜”。</td><td>旧账户立即从页面撤下；较慢的旧钱包读取或 cookie 响应不能回写新状态。</td></tr>
-        <tr><td>Automated verification</td><td>wallet 聚焦测试 7/7 通过，覆盖旧 cookie refresh、最新钱包读取、cleanup invalidation、StableCoin 显示及 FT details 隔离；wallet typecheck／production build 通过，Vite 转换 552 modules。</td><td>证明竞态保护、类型与 bundle 可重复验证；不等同于真实 Chrome extension 端到端验收。</td></tr>
+        <tr><td>Automated verification</td><td>wallet 聚焦测试 7/7 通过，覆盖旧 cookie refresh、最新钱包读取、cleanup invalidation、StableCoin 显示及 FT details 隔离；8 Dec 当次 wallet typecheck／production build 通过，Vite 转换 552 modules。</td><td>证明竞态保护、类型与 bundle 可重复验证；不等同于真实 Chrome extension 端到端验收。</td></tr>
         <tr><td>Manual / live acceptance</td><td>8 Dec 截图先确认当前身份保持 <code>Live</code> 且无旧 identity error；用户随后完成 Wallet 1 → Wallet 2 → Wallet 1 往返并确认页面正常。</td><td>支持 session-gated 恢复与账户切换主路径已通过实机验收；切换结论来自用户确认，未附独立逐步截图／日志，完整地址已排除。</td></tr>
       </tbody>
     </table>
@@ -1118,7 +1143,7 @@
       <thead><tr><th style="width:24%;">机制</th><th style="width:43%;">已实现行为</th><th>成本／正确性意义</th></tr></thead>
       <tbody>
         <tr><td><strong>Shared subscription</strong></td><td>第一位 browser client 才启动一个 <code>MarketService.subscribe()</code>；其余连接复用相同 upstream。</td><td>客户端增加时，不重复建立内部订阅或重复处理同一 snapshot。</td></tr>
-        <tr><td><strong>Serialize once</strong></td><td>一次全局广播只构造一份 v2 <code>market-snapshot</code> payload，再 fan-out 给 active clients。</td><td>减少重复 JSON serialization；保持现有前端协议兼容。</td></tr>
+        <tr><td><strong>Serialize once</strong></td><td>一次全局广播只构造一份 v3 <code>market-snapshot</code> payload，再 fan-out 给 active clients。</td><td>减少重复 JSON serialization；stream version 明确绑定新增 provenance contract。</td></tr>
         <tr><td><strong>Semantic dedup</strong></td><td>仅 timestamp／age 推进不会触发 event broadcast；价格、可用性、quality／rejection、transport、stream 与 policy 变化仍保留。</td><td>过滤无用户意义的 churn；重要降级最多延迟一个 5 秒窗口。</td></tr>
         <tr><td><strong>Leading + trailing</strong></td><td>静默期后的首次变化立即发送；5 秒窗口内只保留最后一份变化，持续变化不会无限 debounce。</td><td>连续行情的 event-driven sends 上限由约 2/s 降至 0.2/s。</td></tr>
         <tr><td><strong>Freshness delivery</strong></td><td>30 秒发送最新完整 snapshot；late join client 立即取得最新 cache，不等待下一窗口。</td><td>在低活动时仍更新可见时间信息，又不新增不兼容 heartbeat 类型。</td></tr>
@@ -1131,7 +1156,7 @@
       <div class="card panel">
         <span class="badge green">Automated verification</span>
         <h3>交付与指标测试 2/2</h3>
-        <p class="small muted">WebSocket integration 覆盖共享订阅、dedup、heartbeat、leading/trailing、latest-only、late join、降级与离线清理；新增 metrics unit test 覆盖全部 counters、scope／privacy 声明，并确认 WebSocket 与 HTTP endpoint 读取同一 singleton。完整 Market suite：208 pass／0 fail／1 PostgreSQL-only skip（209 total）；backend typecheck／production build 通过。</p>
+        <p class="small muted">WebSocket integration 覆盖共享订阅、dedup、heartbeat、leading/trailing、latest-only、late join、降级与离线清理；新增 metrics unit test 覆盖全部 counters、scope／privacy 声明，并确认 WebSocket 与 HTTP endpoint 读取同一 singleton。当前完整 Market suite：212 pass／0 fail／1 PostgreSQL-only skip（213 total）；backend typecheck／production build 通过。</p>
       </div>
       <div class="card panel">
         <span class="badge green">Manual / live · bounded</span>
@@ -1194,8 +1219,8 @@
         <h3>Parser、类型与回归均通过</h3>
         <ul class="small">
           <li>delivery-metrics parser：8 pass／0 fail。</li>
-          <li>wallet typecheck／production build 通过；Vite 转换 557 modules。</li>
-          <li>完整 Market suite：208 pass／0 fail／1 PostgreSQL-only skip。</li>
+          <li>9 Dec 最新 wallet typecheck／production build 通过；Vite 转换 559 modules。</li>
+          <li>完整 Market suite：212 pass／0 fail／1 PostgreSQL-only skip。</li>
         </ul>
       </div>
       <div class="card panel">
@@ -1217,6 +1242,71 @@
     <p class="tiny muted">Evidence type: frontend implementation + 8 focused parser tests + wallet typecheck/build + complete Market regression + one headless Chrome Live browser inspection on 9 Dec 2026. The browser inspection proves request count and rendered state in this local runtime; it is not a production load test or cloud-cost measurement. No secret, session token, full wallet address or client identity is included.</p>
     <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Opt-in delivery diagnostics</div>
     <div class="page-number">12</div>
+  </section>
+
+  <section class="page" id="page-13">
+    <p class="eyebrow">Live source provenance · 9 Dec 2026</p>
+    <h2>五条行情路径可核对，同时明确保持 0/5 signed</h2>
+
+    <div class="callout green">
+      <strong>完成结果：</strong>Market stream 已升级为 v3；每个 accepted live quote 都携带 bounded <code>market-source-provenance-v1</code>，说明 canonical feed、交易所原始 symbol、实际 transport、经 allowlist／redaction 处理的 endpoint label、时间依据及 <code>payloadAuthentication:none</code>。官方 endpoint 只公开 hostname，自定义 proxy 只显示 custom-redacted。Market 页以默认折叠的 Source provenance panel 显示这些资料；没有新增 fetch、poll、WebSocket、storage 或 confidence state。
+    </div>
+
+    <p class="section-label">Traceable connection path — with an explicit proof boundary</p>
+    <div class="flow-row">
+      <div class="flow-step done"><strong>1 · Exchange path</strong><span>WSS／HTTPS + raw symbol</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step done"><strong>2 · Parser + catalog</strong><span>feed、pair、host allowlist</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step done"><strong>3 · Live stream v3</strong><span>bounded provenance in existing snapshot</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step partial"><strong>4 · Browser display</strong><span>connection trace ≠ signed price proof</span></div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><strong>5/5</strong><span>allowlisted official endpoint hosts observed</span></div>
+      <div class="metric"><strong>0/5</strong><span>payloads cryptographically signed</span></div>
+      <div class="metric"><strong>0</strong><span>new API／poll／socket</span></div>
+      <div class="metric"><strong>0</strong><span>new provenance DB fields</span></div>
+    </div>
+
+    <table class="compact">
+      <thead><tr><th style="width:23%;">证据层</th><th style="width:44%;">已实现行为</th><th>能证明什么／不能证明什么</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Canonical source</strong></td><td>共享 catalog 固定 5 个 source key、feed ID、display pair、raw upstream symbol 与官方 endpoint host allowlist。</td><td>可检测 backend／browser contract drift；不能独立证明 symbol 对应特定链上 TBC 资产。</td></tr>
+        <tr><td><strong>Endpoint disclosure</strong></td><td>只接受 <code>wss</code>／<code>https</code>；官方路径仅公开 hostname，不公开 path／query。自定义 proxy 只显示 <code>custom-redacted</code>。</td><td>说明 backend 配置连接到哪个 TLS host；TLS 不等于单笔报价由交易所签名。</td></tr>
+        <tr><td><strong>Timestamp semantics</strong></td><td>交易所事件时间与 backend receipt fallback 分开标示；source card 不再把 fallback 误写成 Exchange time。</td><td>可解释 freshness 的时间来源；不能证明交易所时钟绝对正确。</td></tr>
+        <tr><td><strong>Stream delivery</strong></td><td>provenance 纳入 semantic fingerprint；例如 LBank V3／V2 endpoint 切换会成为 material v3 update。</td><td>浏览器能看到实际 active path 变化；仍由同一个 backend 提供。</td></tr>
+        <tr><td><strong>Persistence cost</strong></td><td>live snapshot 在写入每分钟 learning-round JSONB 前移除 provenance；不会建立第二条历史、表或索引。</td><td>避免重复静态 metadata 放大数据库；历史 round 不保存当时 endpoint provenance。</td></tr>
+        <tr><td><strong>Confidence separation</strong></td><td>Accepted／High 继续只表示 quality、coverage、freshness 与 delivery 条件；provenance panel 独立显示。</td><td>不把 connection metadata 升格成价格真实性、独立节点或交易安全证明。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2">
+      <div class="card panel">
+        <span class="badge green">Automated verification</span>
+        <h3>新增 provenance tests 9/9</h3>
+        <p class="small muted">4 个 backend 新测试覆盖 contract、custom host redaction、REST timestamp fallback 与 endpoint transition；5 个 wallet 测试覆盖 strict parsing、transport mismatch、redaction、freshness 与 unsigned summary。完整 Market suite 212 pass／0 fail／1 PostgreSQL-only skip；backend／wallet build 通过。</p>
+      </div>
+      <div class="card panel">
+        <span class="badge green">Live browser inspection</span>
+        <h3>真实 5-source panel 通过</h3>
+        <p class="small muted">9 Dec 本地 API 与页面显示 Hyperliquid、LBank、MEXC、Kraken ×2 全部命中 allowlisted official endpoint host，并呈现 WSS／Live；raw symbols 与 exchange-event time 正确；summary 为 <code>5/5 active paths · 0/5 signed</code>。网络记录只有既有 Market API／WS，没有 provenance 专用 request。</p>
+      </div>
+    </div>
+
+    <div class="callout amber">
+      <strong>Current limitation：</strong>这是一条由同一 backend 声明并由前端严格核对的 connection trace，不是 cryptographic attestation。它没有交易所 payload signature、独立数据节点、链上 asset identity binding，也不能证明 backend 没有篡改。当前目标仅是让参考报价更透明、更容易复核显示；没有把它宣称为可用于交易、借贷或清算的 Oracle proof。
+    </div>
+
+    <div class="decision-box">
+      <h3>Manager takeaway</h3>
+      <p>本轮把“数据从哪里来”从口头说明变成可见、版本化、严格验证的 live contract，同时没有增加数据库与空闲请求成本。可信度因此更可解释，但安全边界没有被夸大。若继续下一阶段，优先研究 raw exchange symbol 与官方 TBC asset identity 的可复核绑定；在取得可靠依据前只作为未验证计划。</p>
+    </div>
+
+    <p class="tiny muted">Evidence type: implementation + 9 newly added provenance tests + complete Market regression + backend/wallet production builds + REST/API inspection + one headless Chrome Live browser inspection on 9 Dec 2026. The Live run proves the rendered source trace in this local runtime; zero persistence is supported by source inspection and repository projection testing, not by a production database audit. No secret, credential, session token, custom host or full wallet data is included.</p>
+    <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Live source provenance</div>
+    <div class="page-number">13</div>
   </section>
 
 </body>

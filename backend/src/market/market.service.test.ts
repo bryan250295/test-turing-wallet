@@ -7,7 +7,7 @@ import {
 	type MarketFeedId,
 	type MarketSourceKey,
 } from '../../../shared/src/config/market';
-import type { MarketFeedQuote, MarketFeedStatus, MarketTransport } from './feeds/market-feed.types';
+import { quoteProvenance, type MarketFeedQuote, type MarketFeedStatus, type MarketTransport } from './feeds/market-feed.types';
 import { MarketService } from './market.service';
 
 type StoredTestQuote = MarketFeedQuote & { transport: Exclude<MarketTransport, 'none'> };
@@ -20,6 +20,12 @@ interface MarketServiceHarness {
 	latest: Map<MarketSourceKey, StoredTestQuote>;
 	feedStatuses: Map<MarketFeedId, MarketFeedStatus>;
 	lastRestAttempt: Map<MarketSourceKey, number>;
+	mexcApiBaseUrl: string;
+	json(url: string): Promise<unknown>;
+	hyperliquidRest(): Promise<MarketFeedQuote>;
+	lbankRest(): Promise<MarketFeedQuote>;
+	mexcRest(): Promise<MarketFeedQuote>;
+	krakenRest(pair: 'USDCUSDT' | 'USDTUSD'): Promise<MarketFeedQuote>;
 	loadRestQuote(key: MarketSourceKey): Promise<MarketFeedQuote>;
 	storeQuote(quote: StoredTestQuote): void;
 }
@@ -60,13 +66,18 @@ function quote(
 	const observedAt = new Date(Date.now() - (options.observedAgeMs ?? options.ageMs ?? 0)).toISOString();
 	const receivedAt = new Date(Date.now() - (options.receivedAgeMs ?? options.ageMs ?? 0)).toISOString();
 	const price = options.price ?? PRICES[key];
+	const transport = options.transport ?? 'websocket';
+	const spec = MARKET_SOURCE_SPECS.find((source) => source.key === key)!;
+	const protocol = transport === 'websocket' ? 'wss' : 'https';
+	const host = transport === 'websocket' ? spec.officialEndpointHosts.websocket[0] : spec.officialEndpointHosts.rest[0];
 	return {
 		...marketQuoteIdentity(key),
 		bid: options.bid ?? price,
 		ask: options.ask ?? price,
 		observedAt,
 		receivedAt,
-		transport: options.transport ?? 'websocket',
+		transport,
+		provenance: quoteProvenance(key, `${protocol}://${host}`, transport === 'websocket' ? 'exchange-event' : 'backend-receipt-fallback'),
 	};
 }
 
@@ -100,8 +111,48 @@ test('publishes the complete weighted estimate and reports its active transports
 	assert.equal(snapshot.indicativeEstimate.tbcUsdt, 10);
 	assert.equal(snapshot.indicativeEstimate.tbcUsd, 10);
 	assert.equal(snapshot.indicativeEstimate.coverageWeight, 1);
-	assert.equal(snapshot.sources.find(({ key }) => key === 'mexc-tbc-usdt')?.transport, 'rest-fallback');
+	const mexc = snapshot.sources.find(({ key }) => key === 'mexc-tbc-usdt');
+	assert.equal(mexc?.transport, 'rest-fallback');
+	assert.deepEqual(mexc?.provenance?.endpoint, { protocol: 'https', host: 'api.mexc.com', disclosure: 'official' });
+	assert.equal(mexc?.provenance?.timestampBasis, 'backend-receipt-fallback');
 	assert.ok(snapshot.sources.every((source) => source.quality.accepted));
+});
+
+test('REST adapters disclose official origins, redact custom hosts and label synthesized timestamps', async (context) => {
+	const service = serviceHarness();
+	context.after(() => service.onModuleDestroy());
+	service.mexcApiBaseUrl = 'https://market-proxy.internal.example';
+	const exchangeTime = Date.now();
+	service.json = async (url) => {
+		const endpoint = new URL(url);
+		if (endpoint.hostname === 'api.hyperliquid.xyz') {
+			return { time: exchangeTime, levels: [[{ px: '3.1' }], [{ px: '3.2' }]] };
+		}
+		if (endpoint.hostname === 'api.lbank.info') {
+			return { data: { bids: [['3.1', '1']], asks: [['3.2', '1']] } };
+		}
+		if (endpoint.hostname === 'market-proxy.internal.example') {
+			return { bidPrice: '3.1', askPrice: '3.2' };
+		}
+		if (endpoint.hostname === 'api.kraken.com') {
+			return { error: [], result: { pair: { b: ['0.999'], a: ['1.001'] } } };
+		}
+		throw new Error(`Unexpected test endpoint ${endpoint.origin}.`);
+	};
+
+	const hyperliquid = await service.hyperliquidRest();
+	const lbank = await service.lbankRest();
+	const mexc = await service.mexcRest();
+	const kraken = await service.krakenRest('USDTUSD');
+
+	assert.deepEqual(hyperliquid.provenance.endpoint, { protocol: 'https', host: 'api.hyperliquid.xyz', disclosure: 'official' });
+	assert.equal(hyperliquid.provenance.timestampBasis, 'exchange-event');
+	assert.deepEqual(lbank.provenance.endpoint, { protocol: 'https', host: 'api.lbank.info', disclosure: 'official' });
+	assert.equal(lbank.provenance.timestampBasis, 'backend-receipt-fallback');
+	assert.deepEqual(mexc.provenance.endpoint, { protocol: 'https', host: null, disclosure: 'custom-redacted' });
+	assert.equal(mexc.provenance.timestampBasis, 'backend-receipt-fallback');
+	assert.deepEqual(kraken.provenance.endpoint, { protocol: 'https', host: 'api.kraken.com', disclosure: 'official' });
+	assert.equal(kraken.provenance.timestampBasis, 'backend-receipt-fallback');
 });
 
 test('suspends strict aggregation but renormalizes the indicative estimate when a market source is stale', async (context) => {

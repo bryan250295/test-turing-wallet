@@ -1,11 +1,13 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import {
 	MARKET_QUALITY_POLICY,
+	MARKET_SOURCE_PROVENANCE_SCHEMA_VERSION,
 	MARKET_SOURCE_SPECS,
 	marketCompositeWeight,
 	marketQuoteIdentity,
 	marketSourceSpec,
 	type MarketRole,
+	type MarketSourceProvenance,
 	type MarketVenue,
 } from '../../../shared/src/config/market';
 import { environment } from '../config/environment';
@@ -14,6 +16,7 @@ import { KrakenFeed } from './feeds/kraken.feed';
 import { LbankFeed } from './feeds/lbank.feed';
 import {
 	checkedQuote,
+	quoteProvenance,
 	type MarketFeed,
 	type MarketFeedId,
 	type MarketFeedQuote,
@@ -54,6 +57,8 @@ interface BaseMarketSourceQuote {
 	transport: MarketTransport;
 	streamState: MarketFeedState;
 	error: string | null;
+	/** Live-only source trace; intentionally omitted from stored learning rounds. */
+	provenance?: MarketSourceProvenance | null;
 }
 
 export interface MarketSourceQuote extends BaseMarketSourceQuote {
@@ -104,9 +109,25 @@ const HYPERLIQUID_WEIGHT = marketCompositeWeight('hyperliquid-tbc-usdc');
 const LBANK_WEIGHT = marketCompositeWeight('lbank-tbc-usdt');
 const MEXC_WEIGHT = marketCompositeWeight('mexc-tbc-usdt');
 
-function sameSource(quote: MarketFeedQuote) {
+function sameSource(quote: MarketFeedQuote, protocol: 'wss' | 'https') {
 	const spec = marketSourceSpec(quote.key);
-	return quote.venue === spec.venue && quote.pair === spec.pair && quote.role === spec.role && quote.weight === spec.weight;
+	const provenance = quote.provenance;
+	if (!provenance) return false;
+	const expectedHosts = protocol === 'wss' ? spec.officialEndpointHosts.websocket : spec.officialEndpointHosts.rest;
+	const endpointMatches = provenance.endpoint.protocol === protocol
+		&& (provenance.endpoint.disclosure === 'custom-redacted'
+			? provenance.endpoint.host === null
+			: provenance.endpoint.disclosure === 'official'
+				&& provenance.endpoint.host !== null && expectedHosts.some((host) => host === provenance.endpoint.host));
+	const timestampBasisMatches = provenance.timestampBasis === 'exchange-event'
+		|| provenance.timestampBasis === 'backend-receipt-fallback';
+	return quote.venue === spec.venue && quote.pair === spec.pair && quote.role === spec.role && quote.weight === spec.weight
+		&& provenance.schemaVersion === MARKET_SOURCE_PROVENANCE_SCHEMA_VERSION
+		&& provenance.feedId === spec.feedId
+		&& provenance.upstreamSymbol === spec.upstreamSymbol
+		&& provenance.payloadAuthentication === 'none'
+		&& timestampBasisMatches
+		&& endpointMatches;
 }
 
 @Injectable()
@@ -184,7 +205,7 @@ export class MarketService implements OnModuleDestroy {
 	}
 
 	private acceptWebSocketQuote(feed: MarketFeed, quote: MarketFeedQuote) {
-		if (!feed.sourceKeys.some((key) => key === quote.key) || !sameSource(quote)) {
+		if (!feed.sourceKeys.some((key) => key === quote.key) || !sameSource(quote, 'wss')) {
 			this.warnRejectedFeed(feed, `Discarded a quote that did not match feed ${feed.id}.`);
 			return false;
 		}
@@ -249,7 +270,7 @@ export class MarketService implements OnModuleDestroy {
 		this.restInFlight = Promise.all(targets.map(async (key) => {
 			try {
 				const quote = await this.loadRestQuote(key);
-				if (!sameSource(quote) || !this.isFresh(quote)) throw new Error('REST fallback returned stale or mismatched data.');
+				if (!sameSource(quote, 'https') || !this.isFresh(quote)) throw new Error('REST fallback returned stale or mismatched data.');
 				const existing = this.latest.get(key);
 				const feedState = this.feedStatuses.get(marketSourceSpec(key).feedId)?.state ?? 'idle';
 				if (!existing || !this.isFresh(existing) || existing.transport !== 'websocket' || feedState !== 'live') {
@@ -289,7 +310,8 @@ export class MarketService implements OnModuleDestroy {
 	}
 
 	private async hyperliquidRest(): Promise<MarketFeedQuote> {
-		const body = object(await this.json('https://api.hyperliquid.xyz/info', {
+		const endpoint = 'https://api.hyperliquid.xyz/info';
+		const body = object(await this.json(endpoint, {
 			method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'l2Book', coin: '@1059', nSigFigs: 5 }),
 		}));
 		const levels = body.levels;
@@ -297,23 +319,28 @@ export class MarketService implements OnModuleDestroy {
 		const bid = positive(object(levels[0][0]).px);
 		const ask = positive(object(levels[1][0]).px);
 		const observed = Number(body.time);
+		const hasExchangeTime = Number.isFinite(observed) && observed > 0;
 		return checkedQuote({
 			...marketQuoteIdentity('hyperliquid-tbc-usdc'),
-			bid, ask, observedAt: Number.isFinite(observed) ? new Date(observed).toISOString() : new Date().toISOString(),
+			bid, ask, observedAt: hasExchangeTime ? new Date(observed).toISOString() : new Date().toISOString(),
+			provenance: quoteProvenance('hyperliquid-tbc-usdc', endpoint, hasExchangeTime ? 'exchange-event' : 'backend-receipt-fallback'),
 		});
 	}
 
 	private async lbankRest(): Promise<MarketFeedQuote> {
-		const body = object(await this.json('https://api.lbank.info/v2/depth.do?symbol=tbc_usdt&size=1'));
+		const endpoint = 'https://api.lbank.info/v2/depth.do?symbol=tbc_usdt&size=1';
+		const body = object(await this.json(endpoint));
 		const data = object(body.data);
 		const bids = data.bids;
 		const asks = data.asks;
 		if (!Array.isArray(bids) || !Array.isArray(asks) || !Array.isArray(bids[0]) || !Array.isArray(asks[0])) throw new Error('Missing order book.');
 		const observed = Number(data.timestamp ?? body.ts);
+		const hasExchangeTime = Number.isFinite(observed) && observed > 0;
 		return checkedQuote({
 			...marketQuoteIdentity('lbank-tbc-usdt'),
 			bid: positive(bids[0][0]), ask: positive(asks[0][0]),
-			observedAt: Number.isFinite(observed) ? new Date(observed).toISOString() : new Date().toISOString(),
+			observedAt: hasExchangeTime ? new Date(observed).toISOString() : new Date().toISOString(),
+			provenance: quoteProvenance('lbank-tbc-usdt', endpoint, hasExchangeTime ? 'exchange-event' : 'backend-receipt-fallback'),
 		});
 	}
 
@@ -324,6 +351,7 @@ export class MarketService implements OnModuleDestroy {
 		return checkedQuote({
 			...marketQuoteIdentity('mexc-tbc-usdt'),
 			bid: positive(body.bidPrice), ask: positive(body.askPrice), observedAt: new Date().toISOString(),
+			provenance: quoteProvenance('mexc-tbc-usdt', endpoint.toString(), 'backend-receipt-fallback'),
 		});
 	}
 
@@ -339,6 +367,7 @@ export class MarketService implements OnModuleDestroy {
 		return checkedQuote({
 			...marketQuoteIdentity(key),
 			bid: positive(bidValues[0]), ask: positive(askValues[0]), observedAt: new Date().toISOString(),
+			provenance: quoteProvenance(key, `https://api.kraken.com/0/public/Ticker?pair=${pair}`, 'backend-receipt-fallback'),
 		});
 	}
 
@@ -373,6 +402,7 @@ export class MarketService implements OnModuleDestroy {
 			transport: quote?.transport ?? 'none',
 			streamState: stream?.state ?? 'idle',
 			error,
+			provenance: quote?.provenance ?? null,
 		};
 	}
 

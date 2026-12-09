@@ -1,10 +1,11 @@
 import type { RawData, WebSocket } from 'ws';
 import { ManagedMarketFeed } from './managed-market-feed';
-import { checkedQuote, marketQuoteIdentity, marketSourceSpec, positive, record, type MarketFeedQuote } from './market-feed.types';
+import { checkedQuote, marketQuoteIdentity, marketSourceSpec, positive, quoteProvenance, record, type MarketFeedQuote } from './market-feed.types';
 
 const SOURCE = marketSourceSpec('hyperliquid-tbc-usdc');
+const ENDPOINT = 'wss://api.hyperliquid.xyz/ws';
 
-export function parseHyperliquidBook(value: unknown): MarketFeedQuote | null {
+export function parseHyperliquidBook(value: unknown, endpointUrl = ENDPOINT): MarketFeedQuote | null {
 	const message = record(value);
 	if (message.channel !== 'bbo' && message.channel !== 'l2Book') return null;
 	const data = record(message.data);
@@ -23,16 +24,18 @@ export function parseHyperliquidBook(value: unknown): MarketFeedQuote | null {
 	}
 
 	const time = Number(data.time);
+	const hasExchangeTime = Number.isFinite(time) && time > 0;
 	return checkedQuote({
 		...marketQuoteIdentity(SOURCE.key),
-		bid: positive(bid.px), ask: positive(ask.px), observedAt: Number.isFinite(time) ? new Date(time).toISOString() : new Date().toISOString(),
+		bid: positive(bid.px), ask: positive(ask.px), observedAt: hasExchangeTime ? new Date(time).toISOString() : new Date().toISOString(),
+		provenance: quoteProvenance(SOURCE.key, endpointUrl, hasExchangeTime ? 'exchange-event' : 'backend-receipt-fallback'),
 	});
 }
 
 export class HyperliquidFeed extends ManagedMarketFeed {
 	readonly id = SOURCE.feedId;
 	readonly sourceKeys = [SOURCE.key] as const;
-	protected readonly url = 'wss://api.hyperliquid.xyz/ws';
+	protected readonly url = ENDPOINT;
 
 	protected onOpen(socket: WebSocket) {
 		// BBO is emitted only when the best prices change. This thin market can
@@ -43,7 +46,7 @@ export class HyperliquidFeed extends ManagedMarketFeed {
 
 	protected onMessage(data: RawData, isBinary: boolean) {
 		if (isBinary) throw new Error('Unexpected binary Hyperliquid message.');
-		return parseHyperliquidBook(JSON.parse(this.text(data)) as unknown);
+		return parseHyperliquidBook(JSON.parse(this.text(data)) as unknown, this.url);
 	}
 
 	protected sendApplicationHeartbeat(socket: WebSocket) {

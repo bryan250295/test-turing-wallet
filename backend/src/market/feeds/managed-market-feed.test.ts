@@ -6,7 +6,7 @@ import test from 'node:test';
 import type { RawData, WebSocket } from 'ws';
 import { WebSocketServer } from 'ws';
 import { ManagedMarketFeed, type ManagedMarketFeedTiming } from './managed-market-feed';
-import type { MarketFeedQuote, MarketFeedStatus, MarketSourceKey } from './market-feed.types';
+import { quoteProvenance, type MarketFeedQuote, type MarketFeedStatus, type MarketSourceKey } from './market-feed.types';
 
 const FIRST_KEY = 'kraken-usdc-usdt' as const;
 const SECOND_KEY = 'kraken-usdt-usd' as const;
@@ -23,6 +23,7 @@ function quote(key: typeof FIRST_KEY | typeof SECOND_KEY): MarketFeedQuote {
 		ask: 1.01,
 		observedAt: now,
 		receivedAt: now,
+		provenance: quoteProvenance(key, 'wss://ws.kraken.com/v2', 'exchange-event'),
 	};
 }
 

@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import type { RawData, WebSocket } from 'ws';
 import { ManagedMarketFeed } from './managed-market-feed';
-import { checkedQuote, marketQuoteIdentity, marketSourceSpec, positive, record, type MarketFeedQuote } from './market-feed.types';
+import { checkedQuote, marketQuoteIdentity, marketSourceSpec, positive, quoteProvenance, record, type MarketFeedQuote } from './market-feed.types';
 
 const SOURCE = marketSourceSpec('lbank-tbc-usdt');
+const V3_ENDPOINT = 'wss://openapi.lbank.com/wss/openapi/public';
+const V2_ENDPOINT = 'wss://api.lbank.info/ws/V2/';
 
-export function parseLbankV2Depth(value: unknown): MarketFeedQuote | null {
+export function parseLbankV2Depth(value: unknown, endpointUrl = V2_ENDPOINT): MarketFeedQuote | null {
 	const message = record(value);
 	if (message.type !== 'depth' || message.pair !== 'tbc_usdt') return null;
 	const depth = record(message.depth);
@@ -13,22 +15,26 @@ export function parseLbankV2Depth(value: unknown): MarketFeedQuote | null {
 	const rawTime = typeof message.TS === 'string' ? message.TS : '';
 	// LBank V2 sends wall-clock text without an offset; its documented server time is UTC+8.
 	const parsedTime = rawTime ? Date.parse(/[zZ]|[+-]\d\d:\d\d$/.test(rawTime) ? rawTime : `${rawTime}+08:00`) : Number.NaN;
+	const hasExchangeTime = Number.isFinite(parsedTime);
 	return checkedQuote({
 		...marketQuoteIdentity(SOURCE.key),
 		bid: positive(depth.bids[0][0]), ask: positive(depth.asks[0][0]),
-		observedAt: Number.isFinite(parsedTime) ? new Date(parsedTime).toISOString() : new Date().toISOString(),
+		observedAt: hasExchangeTime ? new Date(parsedTime).toISOString() : new Date().toISOString(),
+		provenance: quoteProvenance(SOURCE.key, endpointUrl, hasExchangeTime ? 'exchange-event' : 'backend-receipt-fallback'),
 	});
 }
 
-export function parseLbankV3Depth(value: unknown): MarketFeedQuote | null {
+export function parseLbankV3Depth(value: unknown, endpointUrl = V3_ENDPOINT): MarketFeedQuote | null {
 	const message = record(value);
 	const data = record(message.data);
 	if (data.s !== 'tbc_usdt' || !Array.isArray(data.b) || !Array.isArray(data.a) || !Array.isArray(data.b[0]) || !Array.isArray(data.a[0])) return null;
 	const observed = Number(data.t);
+	const hasExchangeTime = Number.isFinite(observed) && observed > 0;
 	return checkedQuote({
 		...marketQuoteIdentity(SOURCE.key),
 		bid: positive(data.b[0][0]), ask: positive(data.a[0][0]),
-		observedAt: Number.isFinite(observed) && observed > 0 ? new Date(observed).toISOString() : new Date().toISOString(),
+		observedAt: hasExchangeTime ? new Date(observed).toISOString() : new Date().toISOString(),
+		provenance: quoteProvenance(SOURCE.key, endpointUrl, hasExchangeTime ? 'exchange-event' : 'backend-receipt-fallback'),
 	});
 }
 
@@ -61,7 +67,7 @@ export class LbankFeed extends ManagedMarketFeed {
 			return null;
 		}
 		if (!this.useV2 && (message.op === 'pong' || message.op === 'sub')) return null;
-		return this.useV2 ? parseLbankV2Depth(value) : parseLbankV3Depth(value);
+		return this.useV2 ? parseLbankV2Depth(value, this.url) : parseLbankV3Depth(value, this.url);
 	}
 
 	protected sendApplicationHeartbeat(socket: WebSocket) {

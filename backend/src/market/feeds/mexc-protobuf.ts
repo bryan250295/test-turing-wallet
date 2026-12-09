@@ -1,5 +1,7 @@
 import { Root } from 'protobufjs';
-import { checkedQuote, marketQuoteIdentity, positive, record, type MarketFeedQuote } from './market-feed.types';
+import { checkedQuote, marketQuoteIdentity, positive, quoteProvenance, record, type MarketFeedQuote } from './market-feed.types';
+
+const ENDPOINT = 'wss://wbs-api.mexc.com/ws';
 
 const root = Root.fromJSON({
 	nested: {
@@ -21,7 +23,7 @@ const root = Root.fromJSON({
 });
 const wrapper = root.lookupType('PushDataV3ApiWrapper');
 
-export function parseMexcBookTicker(bytes: Uint8Array): MarketFeedQuote | null {
+export function parseMexcBookTicker(bytes: Uint8Array, endpointUrl = ENDPOINT): MarketFeedQuote | null {
 	const decoded = record(wrapper.toObject(wrapper.decode(bytes), { longs: Number, defaults: false }));
 	if (decoded.symbol !== 'TBCUSDT' || !String(decoded.channel ?? '').includes('bookTicker')) return null;
 	const ticker = record(decoded.publicAggreBookTicker);
@@ -29,10 +31,12 @@ export function parseMexcBookTicker(bytes: Uint8Array): MarketFeedQuote | null {
 	// old even while MEXC is sending a fresh book update. Prefer the wrapper event
 	// time so unchanged orders do not make a healthy stream look stale.
 	const observed = Number(decoded.sendTime ?? decoded.createTime ?? ticker.lastOrderCreateTime);
+	const hasExchangeTime = Number.isFinite(observed) && observed > 0;
 	return checkedQuote({
 		...marketQuoteIdentity('mexc-tbc-usdt'),
 		bid: positive(ticker.bidPrice), ask: positive(ticker.askPrice),
-		observedAt: Number.isFinite(observed) && observed > 0 ? new Date(observed).toISOString() : new Date().toISOString(),
+		observedAt: hasExchangeTime ? new Date(observed).toISOString() : new Date().toISOString(),
+		provenance: quoteProvenance('mexc-tbc-usdt', endpointUrl, hasExchangeTime ? 'exchange-event' : 'backend-receipt-fallback'),
 	});
 }
 

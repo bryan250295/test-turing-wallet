@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { MARKET_QUALITY_POLICY, MARKET_SOURCE_SPECS } from '../../../shared/src/config/market';
+import { MARKET_QUALITY_POLICY, MARKET_SOURCE_PROVENANCE_SCHEMA_VERSION, MARKET_SOURCE_SPECS } from '../../../shared/src/config/market';
 import { Prisma, type MarketLearningRound } from '../../generated/prisma/client';
 import type { PrismaService } from '../database/prisma.service';
 import type { TbcMarketSnapshot } from './market.service';
@@ -85,6 +85,14 @@ test('inserts a detached serialized snapshot through the fixed append function',
 		},
 	};
 	const value = snapshot();
+	value.sources[0]!.provenance = {
+		schemaVersion: MARKET_SOURCE_PROVENANCE_SCHEMA_VERSION,
+		feedId: 'hyperliquid',
+		upstreamSymbol: '@1059',
+		endpoint: { protocol: 'wss', host: 'api.hyperliquid.xyz', disclosure: 'official' },
+		timestampBasis: 'exchange-event',
+		payloadAuthentication: 'none',
+	};
 	const inserted = await repository(db).insertSnapshot(new Date('2026-12-01T12:00:00.000Z'), value);
 	assert.equal(inserted, true);
 	assert.equal(queryValues[2], 'available');
@@ -92,6 +100,9 @@ test('inserts a detached serialized snapshot through the fixed append function',
 	assert.equal(queryValues[9], 5);
 	const storedSnapshot = JSON.parse(queryValues[10] as string) as Record<string, unknown>;
 	assert.notEqual(storedSnapshot, value);
+	const storedSources = storedSnapshot.sources as Array<Record<string, unknown>>;
+	assert.equal('provenance' in storedSources[0]!, false, 'live-only provenance must not be repeated in learning-round JSONB');
+	assert.ok(value.sources[0]!.provenance, 'persistence projection must not mutate the live snapshot');
 	value.strictEstimate.tbcUsd = 99;
 	assert.equal((storedSnapshot.strictEstimate as Record<string, unknown>).tbcUsd, 2.74725);
 });

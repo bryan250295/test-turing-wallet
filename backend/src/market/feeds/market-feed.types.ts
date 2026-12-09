@@ -1,10 +1,13 @@
 import {
+	MARKET_SOURCE_PROVENANCE_SCHEMA_VERSION,
 	marketQuoteIdentity,
 	marketSourceSpec,
 	type MarketFeedId,
 	type MarketFeedState,
 	type MarketRole,
 	type MarketSourceKey,
+	type MarketSourceProvenance,
+	type MarketSourceTimestampBasis,
 	type MarketTransport,
 	type MarketVenue,
 } from '../../../../shared/src/config/market';
@@ -22,6 +25,7 @@ export interface MarketFeedQuote {
 	ask: number;
 	observedAt: string;
 	receivedAt: string;
+	provenance: MarketSourceProvenance;
 }
 
 export interface MarketFeedStatus {
@@ -49,6 +53,41 @@ export function checkedQuote<T extends Omit<MarketFeedQuote, 'receivedAt'>>(quot
 	}
 	if (!Number.isFinite(Date.parse(quote.observedAt))) throw new Error('Market feed returned an invalid timestamp.');
 	return { ...quote, receivedAt: new Date().toISOString() };
+}
+
+/**
+ * Project an upstream URL into a deliberately bounded public identity. Official
+ * exchange hosts are shown; custom proxies remain usable but their hostnames are
+ * redacted so an internal deployment name cannot leak through the public feed.
+ */
+export function quoteProvenance(
+	key: MarketSourceKey,
+	endpointUrl: string,
+	timestampBasis: MarketSourceTimestampBasis,
+): MarketSourceProvenance {
+	const spec = marketSourceSpec(key);
+	const endpoint = new URL(endpointUrl);
+	const protocol = endpoint.protocol === 'wss:' ? 'wss'
+		: endpoint.protocol === 'https:' ? 'https'
+			: null;
+	if (!protocol) throw new Error('Market source provenance requires a secure public endpoint protocol.');
+	const officialHosts = protocol === 'wss'
+		? spec.officialEndpointHosts.websocket
+		: spec.officialEndpointHosts.rest;
+	const hostname = endpoint.hostname.toLowerCase();
+	const official = officialHosts.some((host) => host === hostname);
+	return {
+		schemaVersion: MARKET_SOURCE_PROVENANCE_SCHEMA_VERSION,
+		feedId: spec.feedId,
+		upstreamSymbol: spec.upstreamSymbol,
+		endpoint: {
+			protocol,
+			host: official ? hostname : null,
+			disclosure: official ? 'official' : 'custom-redacted',
+		},
+		timestampBasis,
+		payloadAuthentication: 'none',
+	};
 }
 
 export function record(value: unknown): Record<string, unknown> {

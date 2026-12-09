@@ -1,5 +1,6 @@
-export const MARKET_STREAM_VERSION = 2 as const;
+export const MARKET_STREAM_VERSION = 3 as const;
 export const MARKET_ORACLE_RUNTIME_STREAM_VERSION = 'market-oracle-runtime-stream-v1' as const;
+export const MARKET_SOURCE_PROVENANCE_SCHEMA_VERSION = 'market-source-provenance-v1' as const;
 
 /**
  * Canonical signed-report contract for the next Oracle learning stage.
@@ -79,12 +80,18 @@ export const MARKET_QUALITY_REJECTION_CODES = [
 
 export const MARKET_FEED_STATES = ['idle', 'connecting', 'live', 'retrying', 'fallback', 'stopped'] as const;
 export const MARKET_TRANSPORTS = ['websocket', 'rest-fallback', 'none'] as const;
+export const MARKET_ENDPOINT_PROTOCOLS = ['wss', 'https'] as const;
+export const MARKET_ENDPOINT_DISCLOSURES = ['official', 'custom-redacted'] as const;
+export const MARKET_SOURCE_TIMESTAMP_BASES = ['exchange-event', 'backend-receipt-fallback'] as const;
 export const MARKET_FEED_IDS = ['hyperliquid', 'lbank', 'mexc', 'kraken'] as const;
 export const MARKET_VENUES = ['Hyperliquid', 'LBank', 'MEXC', 'Kraken'] as const;
 export const MARKET_ROLES = ['tbc-market', 'conversion'] as const;
 
 export type MarketFeedState = typeof MARKET_FEED_STATES[number];
 export type MarketTransport = typeof MARKET_TRANSPORTS[number];
+export type MarketEndpointProtocol = typeof MARKET_ENDPOINT_PROTOCOLS[number];
+export type MarketEndpointDisclosure = typeof MARKET_ENDPOINT_DISCLOSURES[number];
+export type MarketSourceTimestampBasis = typeof MARKET_SOURCE_TIMESTAMP_BASES[number];
 export type MarketFeedId = typeof MARKET_FEED_IDS[number];
 export type MarketVenue = typeof MARKET_VENUES[number];
 export type MarketRole = typeof MARKET_ROLES[number];
@@ -95,21 +102,54 @@ interface MarketSourceShape {
 	feedId: MarketFeedId;
 	venue: MarketVenue;
 	pair: string;
+	upstreamSymbol: string;
+	officialEndpointHosts: {
+		websocket: readonly string[];
+		rest: readonly string[];
+	};
 	role: MarketRole;
 	weight: number | null;
 }
 
 export const MARKET_SOURCE_SPECS = [
-	{ key: 'hyperliquid-tbc-usdc', feedId: 'hyperliquid', venue: 'Hyperliquid', pair: 'TBC/USDC', role: 'tbc-market', weight: 0.5 },
-	{ key: 'lbank-tbc-usdt', feedId: 'lbank', venue: 'LBank', pair: 'TBC/USDT', role: 'tbc-market', weight: 0.4 },
-	{ key: 'mexc-tbc-usdt', feedId: 'mexc', venue: 'MEXC', pair: 'TBC/USDT', role: 'tbc-market', weight: 0.1 },
-	{ key: 'kraken-usdc-usdt', feedId: 'kraken', venue: 'Kraken', pair: 'USDC/USDT', role: 'conversion', weight: null },
-	{ key: 'kraken-usdt-usd', feedId: 'kraken', venue: 'Kraken', pair: 'USDT/USD', role: 'conversion', weight: null },
+	{
+		key: 'hyperliquid-tbc-usdc', feedId: 'hyperliquid', venue: 'Hyperliquid', pair: 'TBC/USDC', upstreamSymbol: '@1059',
+		officialEndpointHosts: { websocket: ['api.hyperliquid.xyz'], rest: ['api.hyperliquid.xyz'] }, role: 'tbc-market', weight: 0.5,
+	},
+	{
+		key: 'lbank-tbc-usdt', feedId: 'lbank', venue: 'LBank', pair: 'TBC/USDT', upstreamSymbol: 'tbc_usdt',
+		officialEndpointHosts: { websocket: ['openapi.lbank.com', 'api.lbank.info'], rest: ['api.lbank.info'] }, role: 'tbc-market', weight: 0.4,
+	},
+	{
+		key: 'mexc-tbc-usdt', feedId: 'mexc', venue: 'MEXC', pair: 'TBC/USDT', upstreamSymbol: 'TBCUSDT',
+		officialEndpointHosts: { websocket: ['wbs-api.mexc.com'], rest: ['api.mexc.com'] }, role: 'tbc-market', weight: 0.1,
+	},
+	{
+		key: 'kraken-usdc-usdt', feedId: 'kraken', venue: 'Kraken', pair: 'USDC/USDT', upstreamSymbol: 'USDC/USDT',
+		officialEndpointHosts: { websocket: ['ws.kraken.com'], rest: ['api.kraken.com'] }, role: 'conversion', weight: null,
+	},
+	{
+		key: 'kraken-usdt-usd', feedId: 'kraken', venue: 'Kraken', pair: 'USDT/USD', upstreamSymbol: 'USDT/USD',
+		officialEndpointHosts: { websocket: ['ws.kraken.com'], rest: ['api.kraken.com'] }, role: 'conversion', weight: null,
+	},
 ] as const satisfies readonly MarketSourceShape[];
 
 type MarketSourceSpec = typeof MARKET_SOURCE_SPECS[number];
 export type MarketSourceKey = MarketSourceSpec['key'];
 type MarketSourceSpecFor<K extends MarketSourceKey> = Extract<MarketSourceSpec, { key: K }>;
+
+export interface MarketSourceProvenance {
+	schemaVersion: typeof MARKET_SOURCE_PROVENANCE_SCHEMA_VERSION;
+	feedId: MarketFeedId;
+	upstreamSymbol: string;
+	endpoint: {
+		protocol: MarketEndpointProtocol;
+		host: string | null;
+		disclosure: MarketEndpointDisclosure;
+	};
+	timestampBasis: MarketSourceTimestampBasis;
+	payloadAuthentication: 'none';
+}
 
 export function marketSourceSpec<K extends MarketSourceKey>(key: K): MarketSourceSpecFor<K> {
 	const spec = MARKET_SOURCE_SPECS.find((candidate) => candidate.key === key);

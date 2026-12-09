@@ -117,7 +117,14 @@ function deepFreeze(value: unknown): void {
 }
 
 function frozenSnapshot(snapshot: TbcMarketSnapshot): Prisma.InputJsonValue {
-	const copy = JSON.parse(JSON.stringify(snapshot)) as Prisma.InputJsonValue;
+	const copy = JSON.parse(JSON.stringify(snapshot)) as Prisma.InputJsonObject;
+	// Source provenance is useful for inspecting the current live adapter, but it
+	// is static/repetitive metadata and must not increase every one-minute JSONB
+	// learning round. Historical timing and quality evidence remains unchanged.
+	const sources = Array.isArray(copy.sources) ? copy.sources : [];
+	for (const source of sources) {
+		if (source && typeof source === 'object' && !Array.isArray(source)) delete source.provenance;
+	}
 	deepFreeze(copy);
 	return copy;
 }

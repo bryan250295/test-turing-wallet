@@ -27,7 +27,7 @@ export class MexcFeed extends ManagedMarketFeed {
 		const bytes = data instanceof ArrayBuffer
 			? new Uint8Array(data)
 			: new Uint8Array(Array.isArray(data) ? Buffer.concat(data) : Buffer.from(data));
-		return parseMexcBookTicker(bytes);
+		return parseMexcBookTicker(bytes, this.url);
 	}
 
 	protected sendApplicationHeartbeat(socket: WebSocket) {
