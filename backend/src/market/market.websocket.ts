@@ -4,6 +4,7 @@ import { Logger } from '@nestjs/common';
 import { WebSocket, WebSocketServer } from 'ws';
 import { MARKET_STREAM_VERSION } from '../../../shared/src/config/market';
 import { MarketService, type TbcMarketSnapshot } from './market.service';
+import { MarketWebSocketDeliveryMetricsService } from './market-websocket-delivery-metrics.service';
 
 const PATH = '/api/market/tbc-usd/ws';
 const MAX_CLIENTS = 100;
@@ -67,6 +68,7 @@ export function attachMarketWebSocket(
 	server: HttpServer,
 	market: MarketService,
 	allowedOrigin: string,
+	deliveryMetrics: MarketWebSocketDeliveryMetricsService,
 	timing: MarketWebSocketDeliveryTiming = {},
 ) {
 	const logger = new Logger('MarketWebSocket');
@@ -87,24 +89,39 @@ export function attachMarketWebSocket(
 	let lastPublishedAt = 0;
 	let pendingSnapshot: TbcMarketSnapshot | undefined;
 	let pendingFingerprint: string | undefined;
+	let serializedSnapshot: TbcMarketSnapshot | undefined;
+	let serializedPayload: { value: string; bytes: number } | undefined;
 	let broadcastTimer: NodeJS.Timeout | undefined;
 	let applicationHeartbeatTimer: NodeJS.Timeout | undefined;
 
-	const payload = (snapshot: TbcMarketSnapshot) => JSON.stringify({
-		type: 'market-snapshot',
-		version: MARKET_STREAM_VERSION,
-		data: snapshot,
-	});
-
-	const send = (client: WebSocket, value: string) => {
-		if (client.readyState !== WebSocket.OPEN) return;
-		if (client.bufferedAmount > MAX_BUFFERED_BYTES) {
-			client.close(1013, 'Market stream client is too slow');
-			return;
-		}
-		client.send(value, (error) => {
-			if (error) client.terminate();
+	const payload = (snapshot: TbcMarketSnapshot) => {
+		if (serializedSnapshot === snapshot && serializedPayload) return serializedPayload;
+		serializedSnapshot = snapshot;
+		const value = JSON.stringify({
+			type: 'market-snapshot',
+			version: MARKET_STREAM_VERSION,
+			data: snapshot,
 		});
+		serializedPayload = { value, bytes: Buffer.byteLength(value, 'utf8') };
+		deliveryMetrics.recordPayloadSerialization();
+		return serializedPayload;
+	};
+
+	const send = (client: WebSocket, packet: { value: string; bytes: number }) => {
+		if (client.readyState !== WebSocket.OPEN) return false;
+		if (client.bufferedAmount > MAX_BUFFERED_BYTES) {
+			deliveryMetrics.recordSlowClientClosure();
+			client.close(1013, 'Market stream client is too slow');
+			return false;
+		}
+		deliveryMetrics.recordClientMessageAttempt(packet.bytes);
+		client.send(packet.value, (error) => {
+			if (error) {
+				deliveryMetrics.recordSendFailure();
+				client.terminate();
+			}
+		});
+		return true;
 	};
 
 	const clearApplicationHeartbeat = () => {
@@ -128,14 +145,16 @@ export function attachMarketWebSocket(
 				armApplicationHeartbeat();
 				return;
 			}
-			broadcast(snapshot, semanticFingerprint(snapshot));
+			broadcast(snapshot, semanticFingerprint(snapshot), 'heartbeat');
 		}, applicationHeartbeatMs);
 		applicationHeartbeatTimer.unref();
 	};
 
-	const broadcast = (snapshot: TbcMarketSnapshot, fingerprint: string) => {
-		const value = payload(snapshot);
-		for (const client of activeClients) send(client, value);
+	const broadcast = (snapshot: TbcMarketSnapshot, fingerprint: string, reason: 'event' | 'heartbeat') => {
+		const packet = payload(snapshot);
+		for (const client of activeClients) send(client, packet);
+		if (reason === 'event') deliveryMetrics.recordEventBroadcast();
+		else deliveryMetrics.recordHeartbeatBroadcast();
 		publishedFingerprint = fingerprint;
 		lastPublishedAt = Date.now();
 		armApplicationHeartbeat();
@@ -149,22 +168,26 @@ export function attachMarketWebSocket(
 	};
 
 	const acceptSnapshot = (snapshot: TbcMarketSnapshot) => {
+		deliveryMetrics.recordSnapshotReceived();
 		latestSnapshot = snapshot;
 		const fingerprint = semanticFingerprint(snapshot);
 		if (publishedFingerprint === undefined) {
-			broadcast(snapshot, fingerprint);
+			broadcast(snapshot, fingerprint, 'event');
 			return;
 		}
 		if (fingerprint === publishedFingerprint) {
+			deliveryMetrics.recordSemanticDuplicateSuppressed();
 			clearPendingBroadcast();
 			return;
 		}
 		const remainingInterval = Math.max(0, minBroadcastIntervalMs - (Date.now() - lastPublishedAt));
 		if (remainingInterval === 0) {
 			clearPendingBroadcast();
-			broadcast(snapshot, fingerprint);
+			broadcast(snapshot, fingerprint, 'event');
 			return;
 		}
+		if (!broadcastTimer) deliveryMetrics.recordThrottleDeferral();
+		else if (pendingFingerprint !== fingerprint) deliveryMetrics.recordCoalescedSnapshotReplacement();
 		pendingSnapshot = snapshot;
 		pendingFingerprint = fingerprint;
 		if (broadcastTimer) return;
@@ -175,7 +198,7 @@ export function attachMarketWebSocket(
 			pendingSnapshot = undefined;
 			pendingFingerprint = undefined;
 			if (!nextSnapshot || !nextFingerprint || nextFingerprint === publishedFingerprint) return;
-			broadcast(nextSnapshot, nextFingerprint);
+			broadcast(nextSnapshot, nextFingerprint, 'event');
 		}, remainingInterval);
 		broadcastTimer.unref();
 	};
@@ -183,30 +206,39 @@ export function attachMarketWebSocket(
 	const stopMarketDelivery = () => {
 		const unsubscribe = unsubscribeMarket;
 		unsubscribeMarket = undefined;
-		unsubscribe?.();
+		if (unsubscribe) {
+			try { unsubscribe(); }
+			finally { deliveryMetrics.recordUpstreamSubscriptionStopped(); }
+		}
 		clearPendingBroadcast();
 		clearApplicationHeartbeat();
 		latestSnapshot = undefined;
 		publishedFingerprint = undefined;
+		serializedSnapshot = undefined;
+		serializedPayload = undefined;
 		lastPublishedAt = 0;
 	};
 
 	const ensureMarketDelivery = () => {
-		if (!unsubscribeMarket) unsubscribeMarket = market.subscribe(acceptSnapshot);
+		if (unsubscribeMarket) return;
+		unsubscribeMarket = market.subscribe(acceptSnapshot);
+		deliveryMetrics.recordUpstreamSubscriptionStarted();
 	};
 
 	webSockets.on('connection', (client, request) => {
 		activeClients.add(client);
+		deliveryMetrics.recordConnection(activeClients.size);
 		alive.set(client, true);
 		client.on('pong', () => alive.set(client, true));
 		client.on('message', () => client.close(1008, 'Read-only market stream'));
-		if (latestSnapshot) send(client, payload(latestSnapshot));
+		if (latestSnapshot && send(client, payload(latestSnapshot))) deliveryMetrics.recordLateJoinMessageAttempt();
 		ensureMarketDelivery();
 		let cleaned = false;
 		const cleanup = () => {
 			if (cleaned) return;
 			cleaned = true;
 			activeClients.delete(client);
+			deliveryMetrics.recordDisconnection(activeClients.size);
 			if (!activeClients.size) stopMarketDelivery();
 		};
 		client.once('close', cleanup);
@@ -248,6 +280,7 @@ export function attachMarketWebSocket(
 		stopMarketDelivery();
 		for (const client of activeClients) client.terminate();
 		activeClients.clear();
+		deliveryMetrics.setActiveClients(0);
 		webSockets.close();
 		logger.log('Market WebSocket closed');
 	});

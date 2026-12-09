@@ -10,6 +10,7 @@ import {
 } from '../../../shared/src/config/market';
 import type { MarketService, TbcMarketSnapshot } from './market.service';
 import { attachMarketWebSocket } from './market.websocket';
+import { MarketWebSocketDeliveryMetricsService } from './market-websocket-delivery-metrics.service';
 
 const ALLOWED_ORIGIN = 'http://localhost:5173';
 
@@ -112,7 +113,8 @@ async function closeClient(client: WebSocket) {
 test('browser market delivery shares one lazy subscription and applies dedup, heartbeat and leading/trailing throttle', async () => {
 	const server = createServer((_request, response) => response.writeHead(404).end());
 	const market = new FakeMarketService();
-	attachMarketWebSocket(server, market as unknown as MarketService, ALLOWED_ORIGIN, {
+	const deliveryMetrics = new MarketWebSocketDeliveryMetricsService();
+	attachMarketWebSocket(server, market as unknown as MarketService, ALLOWED_ORIGIN, deliveryMetrics, {
 		minBroadcastIntervalMs: 80,
 		applicationHeartbeatMs: 2_000,
 	});
@@ -204,6 +206,34 @@ test('browser market delivery shares one lazy subscription and applies dedup, he
 		await closeClient(third);
 		third = undefined;
 		await waitFor(() => market.unsubscribeCount === 2);
+
+		const metrics = deliveryMetrics.snapshot();
+		assert.deepEqual(metrics.scope, {
+			lifetime: 'process',
+			persistence: 'none',
+			databaseWrites: 0,
+			metricsStoreClientIdentity: false,
+		});
+		assert.deepEqual(metrics.gauges, { activeClients: 0, peakActiveClients: 2 });
+		const { clientBytesAttempted, ...fixedCounters } = metrics.counters;
+		assert.deepEqual(fixedCounters, {
+			connectionsAccepted: 3,
+			disconnections: 3,
+			upstreamSubscriptionsStarted: 2,
+			upstreamSubscriptionsStopped: 2,
+			snapshotsReceived: 7,
+			semanticDuplicatesSuppressed: 1,
+			throttleDeferrals: 2,
+			coalescedSnapshotReplacements: 1,
+			eventBroadcasts: 5,
+			heartbeatBroadcasts: 1,
+			lateJoinMessageAttempts: 1,
+			payloadSerializations: 6,
+			clientMessageAttempts: 8,
+			slowClientClosures: 0,
+			sendFailures: 0,
+		});
+		assert.ok(clientBytesAttempted > metrics.counters.clientMessageAttempts);
 	} finally {
 		if (first) await closeClient(first);
 		if (second) await closeClient(second);

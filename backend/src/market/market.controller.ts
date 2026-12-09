@@ -5,6 +5,7 @@ import { MarketCalibrationEvidenceService } from './market-calibration-evidence.
 import { MarketLearningRoundsRepository } from './market-rounds.repository';
 import { MarketService } from './market.service';
 import { MarketOracleRuntimeService } from './market-oracle-runtime.service';
+import { MarketWebSocketDeliveryMetricsService } from './market-websocket-delivery-metrics.service';
 
 @Controller('api/market')
 export class MarketController {
@@ -13,6 +14,7 @@ export class MarketController {
 		@Inject(MarketLearningRoundsRepository) private readonly rounds: MarketLearningRoundsRepository,
 		@Inject(MarketOracleRuntimeService) private readonly oracleRuntime: MarketOracleRuntimeService,
 		@Inject(MarketCalibrationEvidenceService) private readonly calibrationEvidence: MarketCalibrationEvidenceService,
+		@Inject(MarketWebSocketDeliveryMetricsService) private readonly deliveryMetrics: MarketWebSocketDeliveryMetricsService,
 	) {}
 
 	@Get('tbc-usd')
@@ -21,6 +23,10 @@ export class MarketController {
 	@Get('tbc-usd/reports/latest')
 	@Throttle({ default: { limit: 60, ttl: 60_000 } })
 	latestOracleReport() { return { data: this.oracleRuntime.getStatus() }; }
+
+	@Get('tbc-usd/delivery-metrics')
+	@Throttle({ default: { limit: 12, ttl: 60_000 } })
+	marketWebSocketDeliveryMetrics() { return { data: this.deliveryMetrics.snapshot() }; }
 
 	@Get('tbc-usd/rounds')
 	@Throttle({ default: { limit: 30, ttl: 60_000 } })
