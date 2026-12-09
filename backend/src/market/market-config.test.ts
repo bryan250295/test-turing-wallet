@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+	MARKET_ASSET_IDENTITY_SCHEMA_VERSION,
+	MARKET_ASSET_IDENTITY_STATUSES,
 	MARKET_ENDPOINT_DISCLOSURES,
 	MARKET_ENDPOINT_PROTOCOLS,
 	MARKET_FEED_IDS,
@@ -33,6 +35,41 @@ test('live source provenance uses a bounded public contract', () => {
 	assert.deepEqual(MARKET_ENDPOINT_PROTOCOLS, ['wss', 'https']);
 	assert.deepEqual(MARKET_ENDPOINT_DISCLOSURES, ['official', 'custom-redacted']);
 	assert.deepEqual(MARKET_SOURCE_TIMESTAMP_BASES, ['exchange-event', 'backend-receipt-fallback']);
+});
+
+test('asset identity evidence is static, bounded and honest about its strength', () => {
+	assert.equal(MARKET_ASSET_IDENTITY_SCHEMA_VERSION, 'market-asset-identity-v1');
+	assert.deepEqual(MARKET_ASSET_IDENTITY_STATUSES, ['official-route-linked', 'official-listing-match', 'not-applicable']);
+	const allowedReferenceHosts = new Set(['docs.turingbitchain.io', 'hyperliquid.gitbook.io', 'www.lbank.com', 'www.mexc.com']);
+	for (const source of MARKET_SOURCE_SPECS) {
+		const [base, quote] = source.pair.toLowerCase().split('/');
+		const identity = source.assetIdentity;
+		assert.equal(identity.schemaVersion, MARKET_ASSET_IDENTITY_SCHEMA_VERSION);
+		assert.ok(identity.baseAssetId.endsWith(`:${base}`));
+		assert.ok(identity.quoteAssetId.endsWith(`:${quote}`));
+		assert.equal(identity.reviewedAt, '2026-12-09');
+		assert.ok(identity.detail.length > 20);
+		if (source.role === 'tbc-market') {
+			assert.equal(identity.baseAssetId, 'turingbitchain:tbc');
+			assert.notEqual(identity.status, 'not-applicable');
+			assert.ok(identity.references.length > 0);
+			for (const reference of identity.references) {
+				assert.equal(new URL(reference.url).protocol, 'https:');
+				assert.ok(allowedReferenceHosts.has(new URL(reference.url).hostname));
+			}
+		} else {
+			assert.equal(identity.status, 'not-applicable');
+			assert.deepEqual(identity.references, []);
+		}
+	}
+	const hyperliquid = MARKET_SOURCE_SPECS.find((source) => source.key === 'hyperliquid-tbc-usdc')!;
+	assert.equal(hyperliquid.assetIdentity.status, 'official-route-linked');
+	assert.match(hyperliquid.assetIdentity.detail, /isCanonical=false/);
+	assert.match(hyperliquid.assetIdentity.detail, /0x43091E1dE65b7347dC0a0c248008836e17814830/);
+	assert.deepEqual(
+		MARKET_SOURCE_SPECS.filter((source) => source.role === 'tbc-market').map((source) => source.assetIdentity.status),
+		['official-route-linked', 'official-listing-match', 'official-listing-match'],
+	);
 });
 
 test('learning rounds have an explicit bounded cadence and retention policy', () => {

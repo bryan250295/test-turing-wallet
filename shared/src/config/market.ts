@@ -1,6 +1,7 @@
 export const MARKET_STREAM_VERSION = 3 as const;
 export const MARKET_ORACLE_RUNTIME_STREAM_VERSION = 'market-oracle-runtime-stream-v1' as const;
 export const MARKET_SOURCE_PROVENANCE_SCHEMA_VERSION = 'market-source-provenance-v1' as const;
+export const MARKET_ASSET_IDENTITY_SCHEMA_VERSION = 'market-asset-identity-v1' as const;
 
 /**
  * Canonical signed-report contract for the next Oracle learning stage.
@@ -86,6 +87,7 @@ export const MARKET_SOURCE_TIMESTAMP_BASES = ['exchange-event', 'backend-receipt
 export const MARKET_FEED_IDS = ['hyperliquid', 'lbank', 'mexc', 'kraken'] as const;
 export const MARKET_VENUES = ['Hyperliquid', 'LBank', 'MEXC', 'Kraken'] as const;
 export const MARKET_ROLES = ['tbc-market', 'conversion'] as const;
+export const MARKET_ASSET_IDENTITY_STATUSES = ['official-route-linked', 'official-listing-match', 'not-applicable'] as const;
 
 export type MarketFeedState = typeof MARKET_FEED_STATES[number];
 export type MarketTransport = typeof MARKET_TRANSPORTS[number];
@@ -95,7 +97,22 @@ export type MarketSourceTimestampBasis = typeof MARKET_SOURCE_TIMESTAMP_BASES[nu
 export type MarketFeedId = typeof MARKET_FEED_IDS[number];
 export type MarketVenue = typeof MARKET_VENUES[number];
 export type MarketRole = typeof MARKET_ROLES[number];
+export type MarketAssetIdentityStatus = typeof MARKET_ASSET_IDENTITY_STATUSES[number];
 export type MarketQualityRejectionCode = typeof MARKET_QUALITY_REJECTION_CODES[number];
+
+export interface MarketAssetIdentityEvidence {
+	schemaVersion: typeof MARKET_ASSET_IDENTITY_SCHEMA_VERSION;
+	status: MarketAssetIdentityStatus;
+	baseAssetId: string;
+	quoteAssetId: string;
+	reviewedAt: '2026-12-09';
+	detail: string;
+	references: readonly {
+		publisher: 'TuringBitChain' | 'Hyperliquid' | 'LBank' | 'MEXC';
+		label: string;
+		url: `https://${string}`;
+	}[];
+}
 
 interface MarketSourceShape {
 	key: string;
@@ -109,28 +126,107 @@ interface MarketSourceShape {
 	};
 	role: MarketRole;
 	weight: number | null;
+	assetIdentity: MarketAssetIdentityEvidence;
 }
 
 export const MARKET_SOURCE_SPECS = [
 	{
 		key: 'hyperliquid-tbc-usdc', feedId: 'hyperliquid', venue: 'Hyperliquid', pair: 'TBC/USDC', upstreamSymbol: '@1059',
 		officialEndpointHosts: { websocket: ['api.hyperliquid.xyz'], rest: ['api.hyperliquid.xyz'] }, role: 'tbc-market', weight: 0.5,
+		assetIdentity: {
+			schemaVersion: MARKET_ASSET_IDENTITY_SCHEMA_VERSION,
+			status: 'official-route-linked',
+			baseAssetId: 'turingbitchain:tbc',
+			quoteAssetId: 'economic-asset:usdc',
+			reviewedAt: '2026-12-09',
+			detail: '@1059 spotMeta maps to TBC / TuringBitChain token 0xbd000fe4fd5cc113a1d50fb130b659cc and HyperEVM 999 contract 0x43091E1dE65b7347dC0a0c248008836e17814830 (6 decimals), matching the official route guide. Hyperliquid marks this spot market isCanonical=false.',
+			references: [
+				{
+					publisher: 'TuringBitChain',
+					label: 'Official TBC → HyperCore route guide',
+					url: 'https://docs.turingbitchain.io/en/guides/TBC-to-HyperCore',
+				},
+				{
+					publisher: 'Hyperliquid',
+					label: 'Official spotMeta API contract',
+					url: 'https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint/spot',
+				},
+			],
+		},
 	},
 	{
 		key: 'lbank-tbc-usdt', feedId: 'lbank', venue: 'LBank', pair: 'TBC/USDT', upstreamSymbol: 'tbc_usdt',
 		officialEndpointHosts: { websocket: ['openapi.lbank.com', 'api.lbank.info'], rest: ['api.lbank.info'] }, role: 'tbc-market', weight: 0.4,
+		assetIdentity: {
+			schemaVersion: MARKET_ASSET_IDENTITY_SCHEMA_VERSION,
+			status: 'official-listing-match',
+			baseAssetId: 'turingbitchain:tbc',
+			quoteAssetId: 'economic-asset:usdt',
+			reviewedAt: '2026-12-09',
+			detail: 'The official listing identifies TURINGBITCHAIN/USDT, but the cited evidence does not expose a chain-specific asset ID.',
+			references: [
+				{
+					publisher: 'LBank',
+					label: 'Official TURINGBITCHAIN listing notice',
+					url: 'https://www.lbank.com/fil/support/articles/36322570427289',
+				},
+				{
+					publisher: 'LBank',
+					label: 'Official TURINGBITCHAIN → TBC rename notice',
+					url: 'https://www.lbank.com/support/articles/42283653567513',
+				},
+			],
+		},
 	},
 	{
 		key: 'mexc-tbc-usdt', feedId: 'mexc', venue: 'MEXC', pair: 'TBC/USDT', upstreamSymbol: 'TBCUSDT',
 		officialEndpointHosts: { websocket: ['wbs-api.mexc.com'], rest: ['api.mexc.com'] }, role: 'tbc-market', weight: 0.1,
+		assetIdentity: {
+			schemaVersion: MARKET_ASSET_IDENTITY_SCHEMA_VERSION,
+			status: 'official-listing-match',
+			baseAssetId: 'turingbitchain:tbc',
+			quoteAssetId: 'economic-asset:usdt',
+			reviewedAt: '2026-12-09',
+			detail: 'The official listing identifies TuringBitChain (TBC)/USDT, but the cited evidence does not expose a chain-specific asset ID.',
+			references: [
+				{
+					publisher: 'MEXC',
+					label: 'Official TuringBitChain market page',
+					url: 'https://www.mexc.com/exchange/TBC_USDT',
+				},
+				{
+					publisher: 'MEXC',
+					label: 'Official TuringBitChain listing notice',
+					url: 'https://www.mexc.com/announcements/article/voting-result-and-listing-arrangement-for-kickstarter-turingbitchain-tbc-17827791518909',
+				},
+			],
+		},
 	},
 	{
 		key: 'kraken-usdc-usdt', feedId: 'kraken', venue: 'Kraken', pair: 'USDC/USDT', upstreamSymbol: 'USDC/USDT',
 		officialEndpointHosts: { websocket: ['ws.kraken.com'], rest: ['api.kraken.com'] }, role: 'conversion', weight: null,
+		assetIdentity: {
+			schemaVersion: MARKET_ASSET_IDENTITY_SCHEMA_VERSION,
+			status: 'not-applicable',
+			baseAssetId: 'economic-asset:usdc',
+			quoteAssetId: 'economic-asset:usdt',
+			reviewedAt: '2026-12-09',
+			detail: 'Conversion input only; it does not claim to identify TBC.',
+			references: [],
+		},
 	},
 	{
 		key: 'kraken-usdt-usd', feedId: 'kraken', venue: 'Kraken', pair: 'USDT/USD', upstreamSymbol: 'USDT/USD',
 		officialEndpointHosts: { websocket: ['ws.kraken.com'], rest: ['api.kraken.com'] }, role: 'conversion', weight: null,
+		assetIdentity: {
+			schemaVersion: MARKET_ASSET_IDENTITY_SCHEMA_VERSION,
+			status: 'not-applicable',
+			baseAssetId: 'economic-asset:usdt',
+			quoteAssetId: 'iso4217:usd',
+			reviewedAt: '2026-12-09',
+			detail: 'Conversion input only; it does not claim to identify TBC.',
+			references: [],
+		},
 	},
 ] as const satisfies readonly MarketSourceShape[];
 

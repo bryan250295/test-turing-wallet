@@ -129,6 +129,30 @@ not make an unsigned exchange payload a cryptographic price proof.
 This provenance is a live inspection aid only. It is deliberately stripped from
 the one-minute frozen learning-round snapshots before persistence, so adding it
 does not increase the database record shape or create a second history stream.
+
+The same shared catalog also carries `market-asset-identity-v1`, a static,
+review-dated identity evidence layer for the Market page. It is deliberately not
+copied into each quote or learning round, performs no recurring API request and
+adds no database writes:
+
+- Hyperliquid `@1059` is graded **official route linked**. A 9 Dec 2026
+  `spotMeta` inspection mapped it to TBC / TuringBitChain, token ID
+  `0xbd000fe4fd5cc113a1d50fb130b659cc`, six decimals and HyperEVM contract
+  `0x43091E1dE65b7347dC0a0c248008836e17814830`, matching the official TBC to
+  HyperCore guide. Hyperliquid reports `isCanonical=false`, so the UI does not
+  call it a canonical Hyperliquid market.
+- LBank and MEXC are graded **official listing match**. Their official notices
+  identify the listed project as TuringBitChain, but the cited evidence does not
+  expose an immutable chain-specific asset ID. A ticker match alone remains
+  insufficient.
+- Kraken rows are conversion inputs and make no TBC identity claim.
+
+These grades are project-curated descriptive evidence, not exchange signatures,
+deposit-route guarantees or proof that the public exchange asset is redeemable
+for the wallet's Devnet TBC. They do not change quality acceptance, the composite
+price or reference confidence. Updating a grade requires a new explicit review
+of the cited official material.
+
 The source quality gate remains between the cached top-of-book quotes and the
 composite calculation:
 

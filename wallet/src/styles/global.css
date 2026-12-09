@@ -496,13 +496,18 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 .market-source-provenance-boundary { margin: 13px 0; padding: 11px 12px; border-left: 3px solid #f3c96c; color: #efdcae; background: #2a2418; font-size: .68rem; line-height: 1.55; }
 .market-source-provenance-table-region { overflow-x: auto; border: 1px solid #263c53; border-radius: 9px; }
 .market-source-provenance-table-region:focus-visible { outline: 2px solid #78d3fa; outline-offset: 2px; }
-.market-source-provenance-table { width: 100%; min-width: 920px; border-collapse: collapse; font-size: .64rem; }
+.market-source-provenance-table { width: 100%; min-width: 1180px; border-collapse: collapse; font-size: .64rem; }
 .market-source-provenance-table th, .market-source-provenance-table td { padding: 10px; border-bottom: 1px solid #24384d; color: #a9bfd5; line-height: 1.45; text-align: left; vertical-align: top; }
 .market-source-provenance-table thead th { color: #8299b4; background: #132238; font-size: .57rem; letter-spacing: .06em; text-transform: uppercase; }
 .market-source-provenance-table tbody th { color: #dce8f7; font-size: .67rem; }
 .market-source-provenance-table tbody tr:last-child th, .market-source-provenance-table tbody tr:last-child td { border-bottom: 0; }
 .market-source-provenance-table small { display: block; margin-top: 3px; color: #7189a4; font-size: .57rem; font-weight: 500; }
 .market-source-provenance-table code { color: #bdd7ec; font-size: .62rem; overflow-wrap: anywhere; }
+.market-source-provenance-table td > strong { display: block; font-size: .64rem; }
+.market-source-provenance-table td > a { display: block; margin-top: 5px; color: #8edcff; font-size: .58rem; }
+.market-source-provenance-table .asset-identity-official-route-linked > strong { color: #83e8bf; }
+.market-source-provenance-table .asset-identity-official-listing-match > strong { color: #f2cf82; }
+.market-source-provenance-table .asset-identity-not-applicable > strong { color: #91a6bd; }
 .market-source-provenance-table .active { color: #83e8bf; }
 .market-source-provenance-table .inactive, .market-source-provenance-table .unsigned { color: #f2cf82; }
 .market-source-provenance-note { margin: 11px 0 0; color: #8299b4; font-size: .63rem; line-height: 1.5; }

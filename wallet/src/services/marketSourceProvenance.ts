@@ -6,6 +6,7 @@ import {
 	MARKET_SOURCE_TIMESTAMP_BASES,
 	marketSourceSpec,
 	type MarketFeedState,
+	type MarketAssetIdentityStatus,
 	type MarketSourceKey,
 	type MarketSourceProvenance,
 	type MarketTransport,
@@ -35,6 +36,11 @@ export interface MarketSourceProvenanceRow {
 	timestampLabel: string;
 	freshnessLabel: string;
 	payloadProofLabel: 'Unsigned';
+	assetIdentityStatus: MarketAssetIdentityStatus;
+	assetIdentityLabel: string;
+	assetIdentityDetail: string;
+	assetIdentityReferences: readonly { label: string; url: string }[];
+	assetIdentityReviewedAt: string;
 }
 
 function object(value: unknown, message: string) {
@@ -111,6 +117,7 @@ export function provenanceDuration(value: number | null) {
 
 export function deriveMarketSourceProvenanceRow(source: MarketProvenanceSource): MarketSourceProvenanceRow {
 	const spec = marketSourceSpec(source.key);
+	const identity = spec.assetIdentity;
 	const pathActive = source.status === 'available' && source.transport !== 'none';
 	const stateLabel = `${source.streamState.slice(0, 1).toUpperCase()}${source.streamState.slice(1)}`;
 	const pathLabel = source.transport === 'websocket'
@@ -126,6 +133,11 @@ export function deriveMarketSourceProvenanceRow(source: MarketProvenanceSource):
 	const timestampLabel = source.provenance?.timestampBasis === 'exchange-event'
 		? 'Exchange event time'
 		: source.provenance == null ? 'No timestamp provenance' : 'Backend receipt fallback';
+	const assetIdentityLabel = identity.status === 'official-route-linked'
+		? 'Official route linked'
+		: identity.status === 'official-listing-match'
+			? 'Official listing match'
+			: 'TBC identity not applicable';
 
 	return {
 		key: source.key,
@@ -138,6 +150,11 @@ export function deriveMarketSourceProvenanceRow(source: MarketProvenanceSource):
 		timestampLabel,
 		freshnessLabel: provenanceDuration(source.quality.sourceAgeMs),
 		payloadProofLabel: 'Unsigned',
+		assetIdentityStatus: identity.status,
+		assetIdentityLabel,
+		assetIdentityDetail: identity.detail,
+		assetIdentityReferences: identity.references.map((reference) => ({ label: reference.label, url: reference.url })),
+		assetIdentityReviewedAt: identity.reviewedAt,
 	};
 }
 
@@ -149,6 +166,9 @@ export function summarizeMarketSourceProvenance(sources: readonly MarketProvenan
 	return {
 		rows,
 		activePathCount: rows.filter((row) => row.pathActive).length,
+		tbcIdentityCount: rows.filter((row) => row.assetIdentityStatus !== 'not-applicable').length,
+		routeLinkedIdentityCount: rows.filter((row) => row.assetIdentityStatus === 'official-route-linked').length,
+		listingMatchedIdentityCount: rows.filter((row) => row.assetIdentityStatus === 'official-listing-match').length,
 		// The v1 schema deliberately permits only unauthenticated exchange payloads.
 		signedPayloadCount: 0,
 	};
