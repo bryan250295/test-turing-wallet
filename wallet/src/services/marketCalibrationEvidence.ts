@@ -6,7 +6,7 @@ import {
 } from '../../../shared/src/config/market';
 import { backendData } from './backendClient';
 
-export const MARKET_CALIBRATION_EVIDENCE_SCHEMA_VERSION = 'market-calibration-evidence-v1' as const;
+export const MARKET_CALIBRATION_EVIDENCE_SCHEMA_VERSION = 'market-calibration-evidence-v2' as const;
 export const MARKET_CALIBRATION_EVIDENCE_MAX_ROUNDS = 1_440 as const;
 export const MARKET_CALIBRATION_REPLAY_POLICY_VERSION = 'learning-fixed-point-v2' as const;
 
@@ -43,6 +43,37 @@ export interface MarketCalibrationEvidenceMetric {
 	max: string | null;
 }
 
+export interface MarketCalibrationEvidenceReliabilitySource {
+	key: MarketSourceKey;
+	venue: MarketVenue;
+	pair: string;
+	availableRounds: number;
+	unavailableRounds: number;
+	acceptedRounds: number;
+	rejectedRounds: number;
+}
+
+export interface MarketCalibrationEvidenceReliability {
+	basis: 'recomputed-active-v1-decisions';
+	evaluatedRounds: number;
+	replayUnavailableRounds: number;
+	capture: {
+		recordedRounds: number;
+		expectedRounds: number;
+		missingRounds: number;
+	};
+	strict: {
+		availableRounds: number;
+		suspendedRounds: number;
+	};
+	coverage: {
+		fullRounds: number;
+		partialRounds: number;
+		zeroRounds: number;
+	};
+	sources: MarketCalibrationEvidenceReliabilitySource[];
+}
+
 export interface MarketCalibrationEvidence {
 	schemaVersion: typeof MARKET_CALIBRATION_EVIDENCE_SCHEMA_VERSION;
 	purpose: 'descriptive-historical-threshold-evidence';
@@ -62,6 +93,7 @@ export interface MarketCalibrationEvidence {
 		evaluatedRounds: number;
 		unavailableRounds: number;
 	};
+	reliability: MarketCalibrationEvidenceReliability;
 	metrics: MarketCalibrationEvidenceMetric[];
 	limitations: string[];
 }
@@ -174,7 +206,7 @@ function text(value: unknown, message: string, maxLength = 512) {
 	return value;
 }
 
-function count(value: unknown, message: string, maximum = MARKET_CALIBRATION_EVIDENCE_MAX_ROUNDS) {
+function count(value: unknown, message: string, maximum: number = MARKET_CALIBRATION_EVIDENCE_MAX_ROUNDS) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0 || value > maximum) throw new Error(message);
 	return value;
 }
@@ -304,11 +336,139 @@ function parseMetric(
 	};
 }
 
+function parseReliability(
+	value: unknown,
+	inputRounds: number,
+	evaluatedRounds: number,
+	unavailableRounds: number,
+): MarketCalibrationEvidenceReliability {
+	const candidate = object(value, 'Invalid calibration evidence reliability summary.');
+	exactKeys(candidate, [
+		'basis', 'evaluatedRounds', 'replayUnavailableRounds', 'capture', 'strict', 'coverage', 'sources',
+	], 'Invalid calibration evidence reliability fields.');
+	if (candidate.basis !== 'recomputed-active-v1-decisions') {
+		throw new Error('Unsupported calibration evidence reliability basis.');
+	}
+	const reliabilityEvaluatedRounds = count(
+		candidate.evaluatedRounds,
+		'Invalid calibration evidence reliability evaluated count.',
+	);
+	const replayUnavailableRounds = count(
+		candidate.replayUnavailableRounds,
+		'Invalid calibration evidence replay-unavailable count.',
+	);
+	if (reliabilityEvaluatedRounds !== evaluatedRounds || replayUnavailableRounds !== unavailableRounds) {
+		throw new Error('Inconsistent calibration evidence reliability window counts.');
+	}
+
+	const capture = object(candidate.capture, 'Invalid calibration evidence capture summary.');
+	exactKeys(capture, ['recordedRounds', 'expectedRounds', 'missingRounds'], 'Invalid calibration evidence capture fields.');
+	const recordedRounds = count(capture.recordedRounds, 'Invalid calibration evidence recorded count.');
+	const expectedRounds = count(
+		capture.expectedRounds,
+		'Invalid calibration evidence expected count.',
+		Number.MAX_SAFE_INTEGER,
+	);
+	const missingRounds = count(
+		capture.missingRounds,
+		'Invalid calibration evidence missing capture count.',
+		Number.MAX_SAFE_INTEGER,
+	);
+	if (recordedRounds !== inputRounds || expectedRounds < recordedRounds
+		|| expectedRounds - recordedRounds !== missingRounds) {
+		throw new Error('Inconsistent calibration evidence capture counts.');
+	}
+
+	const strict = object(candidate.strict, 'Invalid calibration evidence strict reliability summary.');
+	exactKeys(strict, ['availableRounds', 'suspendedRounds'], 'Invalid calibration evidence strict reliability fields.');
+	const availableRounds = count(
+		strict.availableRounds,
+		'Invalid calibration evidence strict available count.',
+		evaluatedRounds,
+	);
+	const suspendedRounds = count(
+		strict.suspendedRounds,
+		'Invalid calibration evidence strict suspended count.',
+		evaluatedRounds,
+	);
+	if (availableRounds + suspendedRounds !== evaluatedRounds) {
+		throw new Error('Inconsistent calibration evidence strict reliability counts.');
+	}
+
+	const coverage = object(candidate.coverage, 'Invalid calibration evidence coverage summary.');
+	exactKeys(coverage, ['fullRounds', 'partialRounds', 'zeroRounds'], 'Invalid calibration evidence coverage fields.');
+	const fullRounds = count(coverage.fullRounds, 'Invalid calibration evidence full-coverage count.', evaluatedRounds);
+	const partialRounds = count(coverage.partialRounds, 'Invalid calibration evidence partial-coverage count.', evaluatedRounds);
+	const zeroRounds = count(coverage.zeroRounds, 'Invalid calibration evidence zero-coverage count.', evaluatedRounds);
+	if (fullRounds + partialRounds + zeroRounds !== evaluatedRounds || availableRounds > fullRounds) {
+		throw new Error('Inconsistent calibration evidence coverage counts.');
+	}
+
+	if (!Array.isArray(candidate.sources) || candidate.sources.length !== MARKET_SOURCE_SPECS.length) {
+		throw new Error('Invalid calibration evidence reliability source catalog size.');
+	}
+	const sources = candidate.sources.map((value, index): MarketCalibrationEvidenceReliabilitySource => {
+		const source = object(value, 'Invalid calibration evidence reliability source.');
+		exactKeys(source, [
+			'key', 'venue', 'pair', 'availableRounds', 'unavailableRounds', 'acceptedRounds', 'rejectedRounds',
+		], 'Invalid calibration evidence reliability source fields.');
+		const contract = MARKET_SOURCE_SPECS[index]!;
+		if (source.key !== contract.key || source.venue !== contract.venue || source.pair !== contract.pair) {
+			throw new Error('Calibration evidence reliability source catalog is not canonical.');
+		}
+		const sourceAvailableRounds = count(
+			source.availableRounds,
+			'Invalid calibration evidence source available count.',
+			evaluatedRounds,
+		);
+		const sourceUnavailableRounds = count(
+			source.unavailableRounds,
+			'Invalid calibration evidence source unavailable count.',
+			evaluatedRounds,
+		);
+		const acceptedRounds = count(
+			source.acceptedRounds,
+			'Invalid calibration evidence source accepted count.',
+			evaluatedRounds,
+		);
+		const rejectedRounds = count(
+			source.rejectedRounds,
+			'Invalid calibration evidence source rejected count.',
+			evaluatedRounds,
+		);
+		if (sourceAvailableRounds + sourceUnavailableRounds !== evaluatedRounds
+			|| acceptedRounds + rejectedRounds !== evaluatedRounds
+			|| acceptedRounds > sourceAvailableRounds
+			|| sourceUnavailableRounds > rejectedRounds
+			|| availableRounds > acceptedRounds) {
+			throw new Error('Inconsistent calibration evidence reliability source counts.');
+		}
+		return {
+			key: contract.key,
+			venue: contract.venue,
+			pair: contract.pair,
+			availableRounds: sourceAvailableRounds,
+			unavailableRounds: sourceUnavailableRounds,
+			acceptedRounds,
+			rejectedRounds,
+		};
+	});
+	return {
+		basis: 'recomputed-active-v1-decisions',
+		evaluatedRounds: reliabilityEvaluatedRounds,
+		replayUnavailableRounds,
+		capture: { recordedRounds, expectedRounds, missingRounds },
+		strict: { availableRounds, suspendedRounds },
+		coverage: { fullRounds, partialRounds, zeroRounds },
+		sources,
+	};
+}
+
 export function parseMarketCalibrationEvidence(value: unknown): MarketCalibrationEvidence {
 	const candidate = object(value, 'Invalid historical threshold evidence response.');
 	exactKeys(candidate, [
 		'schemaVersion', 'purpose', 'status', 'thresholdSelection', 'automaticThresholdSelection',
-		'activePolicyChanged', 'activePolicyVersion', 'replayPolicyVersion', 'window', 'metrics', 'limitations',
+		'activePolicyChanged', 'activePolicyVersion', 'replayPolicyVersion', 'window', 'reliability', 'metrics', 'limitations',
 	], 'Invalid historical threshold evidence response fields.');
 	if (candidate.schemaVersion !== MARKET_CALIBRATION_EVIDENCE_SCHEMA_VERSION
 		|| candidate.purpose !== 'descriptive-historical-threshold-evidence'
@@ -345,6 +505,12 @@ export function parseMarketCalibrationEvidence(value: unknown): MarketCalibratio
 			throw new Error('Calibration evidence timestamp boundaries are reversed.');
 		}
 	}
+	const reliability = parseReliability(
+		candidate.reliability,
+		inputRounds,
+		evaluatedRounds,
+		unavailableRounds,
+	);
 
 	if (!Array.isArray(candidate.metrics) || candidate.metrics.length !== MARKET_CALIBRATION_METRIC_CATALOG.length) {
 		throw new Error('Invalid calibration evidence metric catalog size.');
@@ -384,6 +550,7 @@ export function parseMarketCalibrationEvidence(value: unknown): MarketCalibratio
 			evaluatedRounds,
 			unavailableRounds,
 		},
+		reliability,
 		metrics,
 		limitations,
 	};

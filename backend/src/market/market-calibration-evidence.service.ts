@@ -1,6 +1,9 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import {
+	MARKET_LEARNING_ROUND_POLICY,
 	MARKET_QUALITY_POLICY,
+	MARKET_SOURCE_SPECS,
+	marketCompositeWeight,
 	marketSourceSpec,
 	type MarketSourceKey,
 } from '../../../shared/src/config/market';
@@ -8,6 +11,7 @@ import {
 	MARKET_QUALITY_REPLAY_V2_SCHEMA_VERSION,
 	replayMarketQualityV2,
 	type MarketQualityReplayMetricNameV2,
+	type MarketQualityReplayResultV2,
 } from './market-quality-replay-v2';
 import { MARKET_QUALITY_POLICY_V2 } from './market-quality-v2';
 import {
@@ -16,7 +20,7 @@ import {
 	type MarketLearningRoundReplayRecord,
 } from './market-rounds.repository';
 
-export const MARKET_CALIBRATION_EVIDENCE_SCHEMA_VERSION = 'market-calibration-evidence-v1' as const;
+export const MARKET_CALIBRATION_EVIDENCE_SCHEMA_VERSION = 'market-calibration-evidence-v2' as const;
 export const MARKET_CALIBRATION_EVIDENCE_CACHE_MS = 60_000;
 export const MARKET_CALIBRATION_EVIDENCE_RUNTIME = Symbol('MARKET_CALIBRATION_EVIDENCE_RUNTIME');
 
@@ -32,8 +36,43 @@ const CALIBRATION_LIMITATIONS = [
 	'Derived metrics are conditionally observed and may have fewer samples than the evaluated-round count.',
 	'One-minute learning rounds are temporally correlated and are not independent market-regime observations.',
 	'Future timestamp lead is checked by the quality gate but is not summarized as a percentile distribution.',
+	'Reliability rates describe only replay-evaluable retained one-minute rounds; replay-unavailable rounds stay separate and are never counted as accepted or rejected.',
+	'Capture completeness covers only the bounded interval between the first and last retained round; it is not a service uptime SLA.',
+	'Full weighted coverage describes the TBC/USDT market paths only; the separate USDT/USD conversion can still suspend the strict TBC/USD quote.',
+	'Source acceptance does not prove price truth, source independence, backend integrity, asset redeemability or execution safety.',
 	'This evidence is unsigned and is not a production price proof for trading, borrowing or liquidation.',
 ] as const;
+
+export interface MarketHistoricalReliabilitySource {
+	key: MarketSourceKey;
+	venue: ReturnType<typeof marketSourceSpec>['venue'];
+	pair: string;
+	availableRounds: number;
+	unavailableRounds: number;
+	acceptedRounds: number;
+	rejectedRounds: number;
+}
+
+export interface MarketHistoricalReliability {
+	basis: 'recomputed-active-v1-decisions';
+	evaluatedRounds: number;
+	replayUnavailableRounds: number;
+	capture: {
+		recordedRounds: number;
+		expectedRounds: number;
+		missingRounds: number;
+	};
+	strict: {
+		availableRounds: number;
+		suspendedRounds: number;
+	};
+	coverage: {
+		fullRounds: number;
+		partialRounds: number;
+		zeroRounds: number;
+	};
+	sources: MarketHistoricalReliabilitySource[];
+}
 
 export interface MarketCalibrationEvidenceMetric {
 	key: MarketSourceKey;
@@ -75,6 +114,7 @@ export interface MarketCalibrationEvidence {
 		evaluatedRounds: number;
 		unavailableRounds: number;
 	};
+	reliability: MarketHistoricalReliability;
 	metrics: MarketCalibrationEvidenceMetric[];
 	limitations: string[];
 }
@@ -82,6 +122,7 @@ export interface MarketCalibrationEvidence {
 interface ValidatedStoredRecordOrder {
 	roundId: bigint;
 	generatedAtMs: number;
+	bucketStartMs: number;
 }
 
 function assertStoredRecord(
@@ -106,7 +147,101 @@ function assertStoredRecord(
 	if (previous !== null && generatedAt <= previous.generatedAtMs) {
 		throw new Error('Calibration evidence generation times are not strictly increasing.');
 	}
-	return { roundId, generatedAtMs: generatedAt };
+	const bucketStart = Date.parse(record.bucketStart);
+	if (!Number.isSafeInteger(bucketStart) || new Date(bucketStart).toISOString() !== record.bucketStart
+		|| bucketStart % MARKET_LEARNING_ROUND_POLICY.cadenceMs !== 0) {
+		throw new Error('Calibration evidence contains an invalid minute bucket.');
+	}
+	if (generatedAt < bucketStart || generatedAt >= bucketStart + MARKET_LEARNING_ROUND_POLICY.cadenceMs) {
+		throw new Error('Calibration evidence generation time is outside its minute bucket.');
+	}
+	if (previous !== null && bucketStart <= previous.bucketStartMs) {
+		throw new Error('Calibration evidence minute buckets are not strictly increasing.');
+	}
+	return { roundId, generatedAtMs: generatedAt, bucketStartMs: bucketStart };
+}
+
+function historicalReliability(
+	records: readonly MarketLearningRoundReplayRecord[],
+	replay: MarketQualityReplayResultV2,
+): MarketHistoricalReliability {
+	if (replay.rounds.length !== records.length || replay.totals.inputRounds !== records.length) {
+		throw new Error('Reliability replay did not return one result for every retained round.');
+	}
+	const evaluatedRounds = replay.totals.evaluatedRounds;
+	const replayUnavailableRounds = replay.totals.inputRounds - evaluatedRounds;
+	const firstBucket = records.length === 0 ? null : Date.parse(records[0]!.bucketStart);
+	const lastBucket = records.length === 0 ? null : Date.parse(records.at(-1)!.bucketStart);
+	const expectedRounds = firstBucket === null || lastBucket === null
+		? 0
+		: ((lastBucket - firstBucket) / MARKET_LEARNING_ROUND_POLICY.cadenceMs) + 1;
+	if (!Number.isSafeInteger(expectedRounds) || expectedRounds < records.length) {
+		throw new Error('Reliability capture window is inconsistent with retained minute buckets.');
+	}
+
+	const sourceCounts = new Map<MarketSourceKey, MarketHistoricalReliabilitySource>(
+		MARKET_SOURCE_SPECS.map((source) => [source.key, {
+			key: source.key,
+			venue: source.venue,
+			pair: source.pair,
+			availableRounds: 0,
+			unavailableRounds: 0,
+			acceptedRounds: 0,
+			rejectedRounds: 0,
+		}] as [MarketSourceKey, MarketHistoricalReliabilitySource]),
+	);
+	let strictAvailableRounds = 0;
+	let fullCoverageRounds = 0;
+	let partialCoverageRounds = 0;
+	let zeroCoverageRounds = 0;
+
+	for (const round of replay.rounds) {
+		if (round.status === 'unavailable') continue;
+		if (round.sources.length !== MARKET_SOURCE_SPECS.length
+			|| round.sources.some((decision, index) => decision.key !== MARKET_SOURCE_SPECS[index]!.key)) {
+			throw new Error('Reliability replay source catalog is not canonical.');
+		}
+		const accepted = new Map(round.sources.map((source) => [source.key, source.v1Accepted] as const));
+		const hyperliquidAccepted = accepted.get('hyperliquid-tbc-usdc') === true
+			&& accepted.get('kraken-usdc-usdt') === true;
+		const coverageWeight = (hyperliquidAccepted ? marketCompositeWeight('hyperliquid-tbc-usdc') : 0)
+			+ (accepted.get('lbank-tbc-usdt') === true ? marketCompositeWeight('lbank-tbc-usdt') : 0)
+			+ (accepted.get('mexc-tbc-usdt') === true ? marketCompositeWeight('mexc-tbc-usdt') : 0);
+		if (Math.abs(coverageWeight - 1) < 1e-12) fullCoverageRounds += 1;
+		else if (coverageWeight === 0) zeroCoverageRounds += 1;
+		else partialCoverageRounds += 1;
+		if (round.sources.every((source) => source.v1Accepted)) strictAvailableRounds += 1;
+
+		for (const decision of round.sources) {
+			const counts = sourceCounts.get(decision.key)!;
+			const unavailable = decision.v1RejectionCodes.includes('unavailable');
+			if (unavailable) counts.unavailableRounds += 1;
+			else counts.availableRounds += 1;
+			if (decision.v1Accepted) counts.acceptedRounds += 1;
+			else counts.rejectedRounds += 1;
+		}
+	}
+
+	return {
+		basis: 'recomputed-active-v1-decisions',
+		evaluatedRounds,
+		replayUnavailableRounds,
+		capture: {
+			recordedRounds: records.length,
+			expectedRounds,
+			missingRounds: expectedRounds - records.length,
+		},
+		strict: {
+			availableRounds: strictAvailableRounds,
+			suspendedRounds: evaluatedRounds - strictAvailableRounds,
+		},
+		coverage: {
+			fullRounds: fullCoverageRounds,
+			partialRounds: partialCoverageRounds,
+			zeroRounds: zeroCoverageRounds,
+		},
+		sources: MARKET_SOURCE_SPECS.map((source) => sourceCounts.get(source.key)!),
+	};
 }
 
 @Injectable()
@@ -150,7 +285,7 @@ export class MarketCalibrationEvidenceService {
 		const replay = replayMarketQualityV2(records.map((record) => ({
 			roundId: record.roundId,
 			snapshot: record.snapshot,
-		})));
+		})), { includeRoundDetails: true });
 		if (replay.schemaVersion !== MARKET_QUALITY_REPLAY_V2_SCHEMA_VERSION
 			|| replay.thresholdSelection !== 'none'
 			|| replay.activePolicyVersion !== MARKET_QUALITY_POLICY.version
@@ -179,6 +314,7 @@ export class MarketCalibrationEvidenceService {
 				evaluatedRounds: replay.totals.evaluatedRounds,
 				unavailableRounds: replay.totals.inputRounds - replay.totals.evaluatedRounds,
 			},
+			reliability: historicalReliability(records, replay),
 			metrics: replay.metrics.map((metric) => {
 				const source = marketSourceSpec(metric.key);
 				return {

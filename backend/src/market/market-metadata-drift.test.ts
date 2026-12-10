@@ -25,7 +25,20 @@ const HYPERLIQUID_MATCH = {
 	universe: [{ name: '@1059', tokens: [1213, 0], index: 1059, isCanonical: false }],
 };
 
-const LBANK_MATCH = { result: 'true', data: ['btc_usdt', 'tbc_usdt'] };
+const LBANK_MATCH = {
+	code: 200,
+	message: 'Success',
+	data: {
+		list: [{
+			symbol: 'tbc_usdt',
+			category: 'spot',
+			baseCoin: 'tbc',
+			quoteCoin: 'usdt',
+			status: 'online',
+			state: 1,
+		}],
+	},
+};
 const MEXC_MATCH = {
 	symbols: [{
 		symbol: 'TBCUSDT',
@@ -78,6 +91,7 @@ test('manual review matches all five catalog sources with four bounded official 
 	const result = await reviewMarketMetadata({
 		fetchImpl,
 		now: () => new Date('2026-12-10T04:00:00.000Z'),
+		lbankTimestampNs: () => '1796875200000000000',
 	});
 
 	assert.equal(result.schemaVersion, 'market-metadata-review-v1');
@@ -96,6 +110,19 @@ test('manual review matches all five catalog sources with four bounded official 
 	assert.equal(requests[0]!.url, MARKET_METADATA_ENDPOINTS.hyperliquid);
 	assert.equal(requests[0]!.init?.method, 'POST');
 	assert.equal(requests[0]!.init?.body, JSON.stringify({ type: 'spotMeta' }));
+	assert.equal(requests[1]!.url, MARKET_METADATA_ENDPOINTS.lbank);
+	assert.equal(requests[1]!.init?.method, 'POST');
+	const lbankHeaders = new Headers(requests[1]!.init?.headers);
+	assert.equal(lbankHeaders.get('accept'), 'application/json');
+	assert.equal(lbankHeaders.get('content-type'), 'application/json');
+	assert.equal(lbankHeaders.get('ex-timestamp'), '1796875200000000000');
+	assert.equal(lbankHeaders.get('ex-api-key'), null);
+	assert.equal(lbankHeaders.get('ex-signature'), null);
+	assert.equal(
+		requests[1]!.init?.body,
+		JSON.stringify({ category: 'spot', symbol: 'tbc_usdt' }),
+	);
+	assert.equal(result.sources[1]!.endpointHost, 'openapi.lbank.com');
 	assert.ok(requests.every((request) => request.init?.signal instanceof AbortSignal));
 	assert.ok(requests.every((request) => request.init?.redirect === 'error'));
 	assert.ok(requests.every((request) => request.init?.credentials === 'omit'));
@@ -115,7 +142,7 @@ test('valid exchange metadata disagreements are reported as drift', async () => 
 			...HYPERLIQUID_MATCH,
 			tokens: HYPERLIQUID_MATCH.tokens.map((token) => token.name === 'TBC' ? { ...token, weiDecimals: 8 } : token),
 		},
-		lbank: { result: true, data: ['btc_usdt'] },
+		lbank: { ...LBANK_MATCH, data: { list: [] } },
 		mexc: { symbols: [{ ...MEXC_MATCH.symbols[0], isSpotTradingAllowed: false }] },
 		kraken: {
 			error: [],
@@ -151,6 +178,94 @@ test('Kraken asset or market-status drift is rejected per route', async () => {
 	assert.equal(result.sources[3]!.status, 'drift');
 	assert.match(result.sources[3]!.detail, /status=cancel_only/);
 	assert.equal(result.sources[4]!.status, 'match');
+});
+
+test('LBank V3 asset, category and trading-status drift is rejected', async () => {
+	const { fetchImpl } = fixtureFetch({
+		lbank: {
+			...LBANK_MATCH,
+			data: {
+				list: [{
+					...LBANK_MATCH.data.list[0],
+					category: 'linear',
+					baseCoin: 'OTHER',
+					quoteCoin: 'OTHER',
+					status: 'offline',
+					state: 0,
+				}],
+			},
+		},
+	});
+	const result = await reviewMarketMetadata({ fetchImpl });
+
+	assert.deepEqual(result.summary, { total: 5, match: 4, drift: 1, unavailable: 0, allMatch: false });
+	assert.equal(result.sources[1]!.status, 'drift');
+	assert.match(result.sources[1]!.detail, /category=linear/);
+	assert.match(result.sources[1]!.detail, /baseCoin=OTHER/);
+	assert.match(result.sources[1]!.detail, /quoteCoin=OTHER/);
+	assert.match(result.sources[1]!.detail, /status=offline/);
+	assert.match(result.sources[1]!.detail, /state=0/);
+});
+
+test('LBank V3 success rows with missing typed fields fail closed as unavailable', async () => {
+	const { fetchImpl } = fixtureFetch({
+		lbank: {
+			...LBANK_MATCH,
+			data: { list: [{ symbol: 'tbc_usdt', category: 'spot' }] },
+		},
+	});
+	const result = await reviewMarketMetadata({ fetchImpl });
+
+	assert.deepEqual(result.summary, { total: 5, match: 4, drift: 0, unavailable: 1, allMatch: false });
+	assert.equal(result.sources[1]!.status, 'unavailable');
+	assert.match(result.sources[1]!.detail, /^malformed-payload:/);
+});
+
+test('LBank V3 success rows with invalid symbols fail closed as unavailable', async () => {
+	const { fetchImpl } = fixtureFetch({
+		lbank: {
+			...LBANK_MATCH,
+			data: { list: [{ ...LBANK_MATCH.data.list[0], symbol: null }] },
+		},
+	});
+	const result = await reviewMarketMetadata({ fetchImpl });
+
+	assert.deepEqual(result.summary, { total: 5, match: 4, drift: 0, unavailable: 1, allMatch: false });
+	assert.equal(result.sources[1]!.status, 'unavailable');
+	assert.match(result.sources[1]!.detail, /^malformed-payload:/);
+});
+
+test('MEXC asset and market-status drift is rejected', async () => {
+	const { fetchImpl } = fixtureFetch({
+		mexc: {
+			symbols: [{
+				...MEXC_MATCH.symbols[0],
+				baseAsset: 'OTHER',
+				quoteAsset: 'OTHER',
+				status: '0',
+				isSpotTradingAllowed: false,
+			}],
+		},
+	});
+	const result = await reviewMarketMetadata({ fetchImpl });
+
+	assert.deepEqual(result.summary, { total: 5, match: 4, drift: 1, unavailable: 0, allMatch: false });
+	assert.equal(result.sources[2]!.status, 'drift');
+	assert.match(result.sources[2]!.detail, /baseAsset=OTHER/);
+	assert.match(result.sources[2]!.detail, /quoteAsset=OTHER/);
+	assert.match(result.sources[2]!.detail, /status=0/);
+	assert.match(result.sources[2]!.detail, /isSpotTradingAllowed=false/);
+});
+
+test('MEXC success rows with missing typed fields fail closed as unavailable', async () => {
+	const { fetchImpl } = fixtureFetch({
+		mexc: { symbols: [{ symbol: 'TBCUSDT', baseAsset: 'TBC' }] },
+	});
+	const result = await reviewMarketMetadata({ fetchImpl });
+
+	assert.deepEqual(result.summary, { total: 5, match: 4, drift: 0, unavailable: 1, allMatch: false });
+	assert.equal(result.sources[2]!.status, 'unavailable');
+	assert.match(result.sources[2]!.detail, /^malformed-payload:/);
 });
 
 test('malformed payloads fail closed as unavailable without affecting other sources', async () => {
@@ -238,7 +353,7 @@ test('streamed oversize and invalid JSON responses fail closed', async () => {
 
 test('provider-declared API errors are distinguished from malformed payloads', async () => {
 	const { fetchImpl } = fixtureFetch({
-		lbank: { result: false, error_code: 10_001 },
+		lbank: { code: 10_001, message: 'request rejected', data: null },
 		mexc: { code: 70_000_2, msg: 'symbol not found' },
 		kraken: { error: ['EGeneral:Invalid arguments'], result: {} },
 	});
@@ -252,6 +367,7 @@ test('invalid local safety limits are rejected before any network request', asyn
 	const { fetchImpl, requests } = fixtureFetch();
 	await assert.rejects(() => reviewMarketMetadata({ fetchImpl, timeoutMs: 0 }), /positive safe integer/);
 	await assert.rejects(() => reviewMarketMetadata({ fetchImpl, maxResponseBytes: Number.NaN }), /positive safe integer/);
+	await assert.rejects(() => reviewMarketMetadata({ fetchImpl, lbankTimestampNs: () => '123' }), /19-digit/);
 	assert.equal(requests.length, 0);
 });
 
@@ -262,6 +378,10 @@ test('ambiguous duplicate metadata fails closed as unavailable', async () => {
 			universe: [HYPERLIQUID_MATCH.universe[0], HYPERLIQUID_MATCH.universe[0]],
 		},
 		mexc: { symbols: [MEXC_MATCH.symbols[0], MEXC_MATCH.symbols[0]] },
+		lbank: {
+			...LBANK_MATCH,
+			data: { list: [LBANK_MATCH.data.list[0], LBANK_MATCH.data.list[0]] },
+		},
 		kraken: {
 			error: [],
 			result: {
@@ -273,8 +393,9 @@ test('ambiguous duplicate metadata fails closed as unavailable', async () => {
 	});
 	const result = await reviewMarketMetadata({ fetchImpl });
 
-	assert.deepEqual(result.summary, { total: 5, match: 2, drift: 0, unavailable: 3, allMatch: false });
+	assert.deepEqual(result.summary, { total: 5, match: 1, drift: 0, unavailable: 4, allMatch: false });
 	assert.equal(result.sources[0]!.status, 'unavailable');
+	assert.equal(result.sources[1]!.status, 'unavailable');
 	assert.equal(result.sources[2]!.status, 'unavailable');
 	assert.equal(result.sources[3]!.status, 'unavailable');
 	assert.equal(result.sources[4]!.status, 'match');

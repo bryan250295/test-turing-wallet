@@ -115,9 +115,9 @@ test('publishes a small descriptive-only empty evidence contract without selecti
 	assert.deepEqual(Object.keys(result), [
 		'schemaVersion', 'purpose', 'status', 'thresholdSelection',
 		'automaticThresholdSelection', 'activePolicyChanged', 'activePolicyVersion',
-		'replayPolicyVersion', 'window', 'metrics', 'limitations',
+		'replayPolicyVersion', 'window', 'reliability', 'metrics', 'limitations',
 	]);
-	assert.equal(result.schemaVersion, 'market-calibration-evidence-v1');
+	assert.equal(result.schemaVersion, 'market-calibration-evidence-v2');
 	assert.equal(result.purpose, 'descriptive-historical-threshold-evidence');
 	assert.equal(result.status, 'not-calibrated');
 	assert.equal(result.thresholdSelection, 'none');
@@ -134,6 +134,23 @@ test('publishes a small descriptive-only empty evidence contract without selecti
 		inputRounds: 0,
 		evaluatedRounds: 0,
 		unavailableRounds: 0,
+	});
+	assert.deepEqual(result.reliability, {
+		basis: 'recomputed-active-v1-decisions',
+		evaluatedRounds: 0,
+		replayUnavailableRounds: 0,
+		capture: { recordedRounds: 0, expectedRounds: 0, missingRounds: 0 },
+		strict: { availableRounds: 0, suspendedRounds: 0 },
+		coverage: { fullRounds: 0, partialRounds: 0, zeroRounds: 0 },
+		sources: MARKET_SOURCE_SPECS.map((source) => ({
+			key: source.key,
+			venue: source.venue,
+			pair: source.pair,
+			availableRounds: 0,
+			unavailableRounds: 0,
+			acceptedRounds: 0,
+			rejectedRounds: 0,
+		})),
 	});
 	assert.ok(result.metrics.length > 0, 'the empty window still describes every supported metric');
 	assert.ok(result.metrics.every((entry) => entry.sampleCount === 0 && entry.p99 === null));
@@ -180,7 +197,104 @@ test('projects deterministic nearest-rank evidence and preserves the active poli
 	assert.equal(result.activePolicyChanged, false);
 	assert.ok(!('transitions' in result));
 	assert.ok(!('rounds' in result));
+	assert.deepEqual(result.reliability.capture, { recordedRounds: 2, expectedRounds: 2, missingRounds: 0 });
+	assert.deepEqual(result.reliability.strict, { availableRounds: 2, suspendedRounds: 0 });
+	assert.deepEqual(result.reliability.coverage, { fullRounds: 2, partialRounds: 0, zeroRounds: 0 });
+	assert.ok(result.reliability.sources.every((source) => (
+		source.availableRounds === 2
+		&& source.unavailableRounds === 0
+		&& source.acceptedRounds === 2
+		&& source.rejectedRounds === 0
+	)));
 	assert.doesNotThrow(() => JSON.stringify(result));
+});
+
+test('summarizes strict availability, coverage, source acceptance and missing minute buckets', async () => {
+	const unavailable = (candidate: MarketQualityCandidate) => {
+		candidate.status = 'unavailable';
+		candidate.bid = null;
+		candidate.ask = null;
+		candidate.midpoint = null;
+		candidate.observedAt = null;
+		candidate.receivedAt = null;
+	};
+	const records = [
+		record('71', '2026-12-08T07:00:15.000Z', 1_000),
+		record('72', '2026-12-08T07:02:15.000Z', 1_000, (candidates) => {
+			const generatedAt = Date.parse('2026-12-08T07:02:15.000Z');
+			const lbank = candidates.find((candidate) => candidate.key === 'lbank-tbc-usdt')!;
+			lbank.observedAt = new Date(generatedAt - 91_000).toISOString();
+			lbank.receivedAt = new Date(generatedAt - 91_000).toISOString();
+			unavailable(candidates.find((candidate) => candidate.key === 'kraken-usdc-usdt')!);
+		}),
+		record('73', '2026-12-08T07:03:15.000Z', 1_000, (candidates) => {
+			for (const key of ['hyperliquid-tbc-usdc', 'lbank-tbc-usdt', 'mexc-tbc-usdt'] as const) {
+				unavailable(candidates.find((candidate) => candidate.key === key)!);
+			}
+		}),
+	];
+	const result = await service(records).value.getEvidence();
+	assert.equal(result.reliability.evaluatedRounds, 3);
+	assert.equal(result.reliability.replayUnavailableRounds, 0);
+	assert.deepEqual(result.reliability.capture, { recordedRounds: 3, expectedRounds: 4, missingRounds: 1 });
+	assert.deepEqual(result.reliability.strict, { availableRounds: 1, suspendedRounds: 2 });
+	assert.deepEqual(result.reliability.coverage, { fullRounds: 1, partialRounds: 1, zeroRounds: 1 });
+
+	const lbank = result.reliability.sources.find((source) => source.key === 'lbank-tbc-usdt')!;
+	assert.deepEqual(lbank, {
+		key: 'lbank-tbc-usdt',
+		venue: 'LBank',
+		pair: 'TBC/USDT',
+		availableRounds: 2,
+		unavailableRounds: 1,
+		acceptedRounds: 1,
+		rejectedRounds: 2,
+	});
+	const usdcUsdt = result.reliability.sources.find((source) => source.key === 'kraken-usdc-usdt')!;
+	assert.equal(usdcUsdt.availableRounds, 2);
+	assert.equal(usdcUsdt.unavailableRounds, 1);
+	assert.equal(usdcUsdt.acceptedRounds, 2);
+	assert.equal(usdcUsdt.rejectedRounds, 1);
+});
+
+test('keeps full TBC market coverage distinct from strict TBC/USD availability', async () => {
+	const result = await service([
+		record('74', '2026-12-08T07:04:15.000Z', 1_000, (candidates) => {
+			const usdtUsd = candidates.find((candidate) => candidate.key === 'kraken-usdt-usd')!;
+			usdtUsd.status = 'unavailable';
+			usdtUsd.bid = null;
+			usdtUsd.ask = null;
+			usdtUsd.midpoint = null;
+			usdtUsd.observedAt = null;
+			usdtUsd.receivedAt = null;
+		}),
+	]).value.getEvidence();
+
+	assert.deepEqual(result.reliability.coverage, { fullRounds: 1, partialRounds: 0, zeroRounds: 0 });
+	assert.deepEqual(result.reliability.strict, { availableRounds: 0, suspendedRounds: 1 });
+	const usdtUsd = result.reliability.sources.find((source) => source.key === 'kraken-usdt-usd')!;
+	assert.equal(usdtUsd.unavailableRounds, 1);
+	assert.equal(usdtUsd.rejectedRounds, 1);
+});
+
+test('keeps replay-unavailable rounds separate from reliability success and failure counts', async () => {
+	const corrupted = record('81', '2026-12-08T08:00:15.000Z', 1_000);
+	corrupted.snapshot.sources[0]!.quality.accepted = false;
+	const result = await service([corrupted]).value.getEvidence();
+	assert.equal(result.window.inputRounds, 1);
+	assert.equal(result.window.evaluatedRounds, 0);
+	assert.equal(result.window.unavailableRounds, 1);
+	assert.equal(result.reliability.evaluatedRounds, 0);
+	assert.equal(result.reliability.replayUnavailableRounds, 1);
+	assert.deepEqual(result.reliability.capture, { recordedRounds: 1, expectedRounds: 1, missingRounds: 0 });
+	assert.deepEqual(result.reliability.strict, { availableRounds: 0, suspendedRounds: 0 });
+	assert.deepEqual(result.reliability.coverage, { fullRounds: 0, partialRounds: 0, zeroRounds: 0 });
+	assert.ok(result.reliability.sources.every((source) => (
+		source.availableRounds === 0
+		&& source.unavailableRounds === 0
+		&& source.acceptedRounds === 0
+		&& source.rejectedRounds === 0
+	)));
 });
 
 test('reports below-limit and above-limit breaches independently', async () => {
@@ -218,6 +332,10 @@ test('fails closed on unordered or row/snapshot-mismatched evidence', async () =
 	const mismatched = record('43', '2026-12-08T04:03:15.000Z', 1_000);
 	mismatched.generatedAt = '2026-12-08T04:03:16.000Z';
 	await assert.rejects(service([mismatched]).value.getEvidence(), /generation times differ/);
+
+	const invalidBucket = record('46', '2026-12-08T04:06:15.000Z', 1_000);
+	invalidBucket.bucketStart = '2026-12-08T04:06:01.000Z';
+	await assert.rejects(service([invalidBucket]).value.getEvidence(), /invalid minute bucket/);
 });
 
 test('coalesces concurrent reads and caches one replay for exactly one cadence', async () => {

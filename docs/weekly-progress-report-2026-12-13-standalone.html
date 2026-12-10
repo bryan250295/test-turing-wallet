@@ -358,9 +358,35 @@
     #page-16 .card h3 { margin-bottom: 1.2mm; font-size: 10.5pt; }
     #page-16 .section-label { margin-bottom: 1.5mm; }
     #page-16 table.compact { margin-bottom: 2mm !important; font-size: 7pt !important; line-height: 1.18 !important; }
-    #page-16 table.compact td { padding: 1.45mm 1.8mm; }
-    #page-16 .decision-box { margin-top: 2mm; padding: 3mm 4mm; font-size: 7.8pt; line-height: 1.3; }
+    #page-16 table.compact th, #page-16 table.compact td { padding: 1.15mm 1.8mm; }
+    #page-16 .decision-box { margin-top: 1.6mm; padding: 2.6mm 4mm; font-size: 7.6pt; line-height: 1.25; }
     #page-16 .decision-box h3 { margin-bottom: 1mm; font-size: 10.5pt; }
+    #page-16 > p.tiny { margin-top: 1.2mm; font-size: 6.2pt; line-height: 1.16; }
+
+    #page-17 { padding-top: 9.5mm; padding-bottom: 12mm; }
+    #page-17 .eyebrow { margin-bottom: 1.7mm; }
+    #page-17 h2 { margin-bottom: 2.5mm; font-size: 17.5pt; }
+    #page-17 .callout { margin-bottom: 2.7mm; padding: 2.8mm 3.6mm; font-size: 7.6pt; line-height: 1.24; }
+    #page-17 .section-label { margin-bottom: 1.2mm; font-size: 7.6pt; }
+    #page-17 .flow-row { margin: 1.5mm 0 2.5mm; }
+    #page-17 .flow-step { padding: 2.3mm 1.5mm; }
+    #page-17 .flow-step strong { margin-bottom: .45mm; font-size: 8.1pt; }
+    #page-17 .flow-step span { font-size: 6.65pt; line-height: 1.17; }
+    #page-17 .metrics { gap: 2mm; margin-bottom: 2.5mm; }
+    #page-17 .metric { padding: 2.4mm; }
+    #page-17 .metric strong { margin-bottom: .55mm; font-size: 15.5pt; }
+    #page-17 .metric span { font-size: 6.75pt; line-height: 1.2; }
+    #page-17 table.compact { margin-bottom: 2mm; font-size: 6.7pt; line-height: 1.15; }
+    #page-17 table.compact th, #page-17 table.compact td { padding: 1.2mm 1.45mm; }
+    #page-17 .grid-2 { gap: 2.5mm; margin-bottom: 1.7mm; }
+    #page-17 .card { padding: 2.4mm 2.7mm; }
+    #page-17 .card .badge { margin-bottom: .55mm; padding: .65mm 1.55mm; font-size: 6.45pt; }
+    #page-17 .card h3 { margin-bottom: .55mm; font-size: 9.1pt; }
+    #page-17 .card p { font-size: 6.65pt; line-height: 1.16; }
+    #page-17 > .callout.amber { margin: 1.5mm 0; padding: 2.2mm 3mm; font-size: 6.75pt; line-height: 1.18; }
+    #page-17 .decision-box { margin-top: 1.5mm; padding: 2.2mm 3.2mm; font-size: 6.75pt; line-height: 1.18; }
+    #page-17 .decision-box h3 { margin-bottom: .5mm; font-size: 9pt; }
+    #page-17 > p.tiny { margin-top: .8mm; margin-bottom: 0; font-size: 5.65pt; line-height: 1.07; }
 
     #page-18 { padding-top: 10mm; padding-bottom: 12mm; }
     #page-18 .eyebrow { margin-bottom: 2mm; }
@@ -447,10 +473,10 @@
     #page-4 .section-label { margin-bottom: 1.4mm; }
     #page-4 table.compact { margin-bottom: 2.5mm; font-size: 6.9pt; line-height: 1.16; }
     #page-4 table.compact th, #page-4 table.compact td { padding: 1.3mm 1.6mm; }
-    #page-4 .next-list li { gap: 2mm; margin-bottom: 1.2mm; padding: 1.8mm 2.5mm; }
+    #page-4 .next-list li { gap: 2mm; margin-bottom: .7mm; padding: 1.4mm 2.5mm; }
     #page-4 .next-list li::before { width: 6mm; height: 6mm; }
     #page-4 .next-list .small { font-size: 7.1pt; line-height: 1.18; }
-    #page-4 .decision-box { margin-top: 2mm; padding: 2.7mm 3.5mm; font-size: 7.2pt; line-height: 1.2; }
+    #page-4 .decision-box { margin-top: 1.5mm; padding: 2.2mm 3.5mm; font-size: 7pt; line-height: 1.18; }
     #page-4 .decision-box h3 { margin-bottom: .6mm; font-size: 9.5pt; }
     #page-5 { padding-top: 9mm; padding-bottom: 12mm; }
     #page-5 .eyebrow { margin-bottom: 1.7mm; }
@@ -530,7 +556,7 @@
     <p class="eyebrow" style="color:#72d6ef;">Living weekly project report</p>
     <h1>新一周项目进度、学习与验证报告</h1>
     <p class="cover-subtitle">
-      记录 7–13 Dec 2026 的学习、研究、开发与验证。本周期已完成 Turing/TBC 的 DEX、NFT、TuringUSD 获取路径调查，Wallet 3.2.2／Faucet 与 Transaction History 身份竞态修复、14 TUSD 实际转账及 StableCoin/TUSD 通用历史；Market 页现已把 coverage、quality、freshness 与 delivery evidence 统一解释为 High／Limited／Unavailable，显示最近 1,440 个 learning rounds 的只读历史阈值证据，并以共享订阅、语义去重、限频及零数据库写入的进程内交付指标降低并量测浏览器行情交付成本。新增的按需 diagnostics UI 只有用户点击才读取一次；Market stream v3 显示 5 条实时来源路径且诚实标记全部 payload 均未签名。9 Dec 完成静态资产身份分级，并把 5 个来源的 WebSocket／REST request symbol 收敛到同一个 typed catalog；10 Dec 再加入手动、零持久化 metadata drift verifier，以 4 个官方 HTTPS 请求复核 5 条配置，并严格区分 match、drift 与 unavailable。
+      记录 7–13 Dec 2026 的学习、研究、开发与验证。本周期已完成 Turing/TBC 的 DEX、NFT、TuringUSD 获取路径调查，Wallet 3.2.2／Faucet 与 Transaction History 身份竞态修复、14 TUSD 实际转账及 StableCoin/TUSD 通用历史；Market 页现已把 coverage、quality、freshness 与 delivery evidence 统一解释为 High／Limited／Unavailable，显示最近 1,440 个 learning rounds 的只读历史阈值证据，并以共享订阅、语义去重、限频及零数据库写入的进程内交付指标降低并量测浏览器行情交付成本。新增的按需 diagnostics UI 只有用户点击才读取一次；Market stream v3 显示 5 条实时来源路径且诚实标记全部 payload 均未签名。9 Dec 完成静态资产身份分级，并把 5 个来源的 WebSocket／REST request symbol 收敛到同一个 typed catalog；10 Dec 再完成手动、零持久化 metadata drift verifier、LBank V3 catalog 迁移及只读 historical reliability summary。新摘要把 capture gaps、replay unavailable、strict TBC/USD availability、weighted TBC/USDT market coverage 与每来源 acceptance 分开显示，复用既有查询与 60 秒缓存，不新增 timer 或 database write。
     </p>
 
     <div class="cover-meta">
@@ -544,11 +570,11 @@
       </div>
       <div>
         <small>Document status</small>
-        <strong>Metadata drift verifier · Market 231 pass</strong>
+        <strong>Reliability v2 live · Market 239 pass</strong>
       </div>
       <div>
         <small>Current evidence</small>
-        <strong>18 completed tasks · 289 automated checks · 33 live/runtime observations</strong>
+        <strong>20 completed tasks · 303 automated checks · 35 live/runtime observations</strong>
       </div>
     </div>
 
@@ -561,7 +587,7 @@
     <h2>新周期已开始累计学习与研究证据</h2>
 
     <div class="callout green">
-      <strong>状态：</strong>7–10 Dec 已完成生态研究、Wallet／Faucet 兼容修复、Transaction History 身份与账户切换竞态保护、14 TUSD 实际转账、StableCoin/TUSD 通用历史，以及 Market 参考报价可信度层。只读 Historical Threshold Evidence 会重放最近最多 1,440 个 eligible rounds，显示 5 个来源、23 项指标，但不自动选择阈值或修改 active policy；Live API 返回 1,440/1,440 evaluated、0 unavailable。成本审查后完成浏览器行情交付优化、进程内零数据库写入指标及按需 diagnostics UI。9 Dec 完成 Market stream v3 来源追溯、静态 <code>market-asset-identity-v1</code>，以及 transport-aware request symbol catalog。10 Dec 新增 opt-in metadata drift verifier：手动执行时以 4 个 bounded official HTTPS requests 覆盖 5 个 source，输出版本化 JSON，且不读取／写入 database、不启动 timer、不改变 runtime policy。最新 Live 验收为 4 match／0 drift／1 unavailable；MEXC REST 从当前网络请求失败，因此未被误报为 match。完整 Market suite 231 pass／0 fail／1 PostgreSQL-only skip，backend typecheck 通过。
+      <strong>状态：</strong>7–10 Dec 已完成生态研究、Wallet／Faucet 兼容修复、Transaction History 身份与账户切换竞态保护、14 TUSD 实际转账、StableCoin/TUSD 通用历史，以及 Market 参考报价可信度层。Historical evidence 现在同时提供 23 项阈值分布和版本化 reliability summary，但不自动选择阈值或修改 active policy。成本审查后完成浏览器行情交付优化、进程内零数据库写入指标及按需 diagnostics UI。9 Dec 完成 Market stream v3 来源追溯、静态 <code>market-asset-identity-v1</code> 与 transport-aware request symbol catalog。10 Dec 完成 opt-in metadata drift verifier、LBank V3 trading-product catalog 迁移，以及复用既有 1,440-row read／60 秒 cache 的只读 reliability v2。最新 Live reliability API 为 1,440/1,440 evaluated、0 replay unavailable、1,368 strict available；完整 Market suite 239 pass／0 fail／1 PostgreSQL-only skip，backend／wallet typecheck 与 wallet production build 均通过。
     </div>
 
     <div class="callout amber">
@@ -570,10 +596,10 @@
 
     <p class="section-label">Current reporting baseline</p>
     <div class="metrics">
-      <div class="metric"><strong>18</strong><span>新周期完成事项</span></div>
-      <div class="metric"><strong>289</strong><span>283 个去重 tests + 6 项 build／type 检查</span></div>
-      <div class="metric"><strong>33</strong><span>新周期手动／Live 观察</span></div>
-      <div class="metric"><strong>50</strong><span>新周期研究／学习结论</span></div>
+      <div class="metric"><strong>20</strong><span>新周期完成事项</span></div>
+      <div class="metric"><strong>303</strong><span>297 个去重 tests + 6 项 build／type 检查</span></div>
+      <div class="metric"><strong>35</strong><span>新周期手动／Live 观察</span></div>
+      <div class="metric"><strong>56</strong><span>新周期研究／学习结论</span></div>
     </div>
 
     <p class="section-label">Confidence &amp; historical evidence status</p>
@@ -590,8 +616,8 @@
       </div>
       <div class="card panel">
         <span class="badge green">Implemented · descriptive</span>
-        <h3>Historical threshold evidence</h3>
-        <p class="muted">只读重放最近最多 1,440 rounds，并显示 23 项分布／越界指标；不选择新阈值，也不激活 policy。</p>
+        <h3>Historical threshold + reliability evidence</h3>
+        <p class="muted">同一只读 replay 显示 23 项分布，并把 capture、strict、market coverage、source acceptance 与 replay unavailable 分开；不激活 policy。</p>
       </div>
       <div class="card panel">
         <span class="badge green">Implemented + verified</span>
@@ -724,10 +750,10 @@
         </tr>
       </thead>
       <tbody>
-        <tr><td>Completed work</td><td class="status-pass">18 项完成</td><td>除生态研究、Wallet／Faucet、TUSD history 与账户竞态工作外，现已完成 Market 可信度标签、freshness fail-closed、1,440 rounds 历史证据、低成本 public WebSocket delivery、零写入交付指标、按需 diagnostics、live source provenance、静态交易所资产身份分级、统一 request-symbol catalog，以及手动零持久化 metadata drift verifier。</td></tr>
-        <tr><td>Learning outcome</td><td class="status-pass">50 项可复述结论</td><td>内部 Oracle cadence 与浏览器交付频率应分离；parser、subscription 与 REST fallback 应共享 typed catalog。metadata verifier 必须把有效资料不一致列为 drift，把网络／HTTP／schema／歧义问题列为 unavailable；API 字段包装格式变化不应未经核对就解释成资产变化。身份复核仍不能提升为 immutable asset proof。</td></tr>
-        <tr><td>Verification evidence</td><td class="status-pass">Research + code + 289 automated + 33 Live/runtime</td><td>metadata verifier focused tests 12/12、完整 Market suite 231 pass／0 fail／1 PostgreSQL-only skip、backend typecheck 通过。10 Dec 最终 Live CLI 为 Hyperliquid、LBank、Kraken ×2 match，MEXC unavailable；CLI 正确以 exit code 1 拒绝把 4/5 当成全通过。</td></tr>
-        <tr><td>Current limitation</td><td class="status-pass">显示范围无阻断；1 个 metadata endpoint 未验收</td><td>MEXC <code>api.mexc.com</code> 从当前网络请求失败，因此本轮不能证明其 metadata match 或 drift；静态 MEXC identity grade 未升级。LBank V2 pair catalog 官方计划于 January 2027 退役，迁移到 V3 metadata 是明确 next step。全部 quote payload 仍 unsigned。</td></tr>
+        <tr><td>Completed work</td><td class="status-pass">20 项完成</td><td>除生态研究、Wallet／Faucet、TUSD history 与账户竞态工作外，现已完成 Market 可信度标签、freshness fail-closed、1,440 rounds 历史证据、低成本 public WebSocket delivery、零写入交付指标、按需 diagnostics、live source provenance、静态交易所资产身份分级、统一 request-symbol catalog、手动零持久化 metadata drift verifier、LBank V3 metadata 迁移，以及 historical reliability v2。</td></tr>
+        <tr><td>Learning outcome</td><td class="status-pass">56 项可复述结论</td><td>实时行情适合 WebSocket，按需 catalog 审核适合 REST；历史 reliability 必须把 retained capture、replay eligibility、strict TBC/USD、weighted TBC/USDT market coverage 与 source acceptance 分开。Full market coverage 不等于 strict USD output，缺失 minute bucket 也不能被成功率分母掩盖。</td></tr>
+        <tr><td>Verification evidence</td><td class="status-pass">Research + code + 303 automated + 35 Live/runtime</td><td>reliability backend focused 9/9、wallet strict parser 23/23、完整 Market suite 239 pass／0 fail／1 PostgreSQL-only skip、backend／wallet typecheck 与 wallet production build 通过。10 Dec Live API 与 headless browser 均显示 v2 reliability。</td></tr>
+        <tr><td>Current limitation</td><td class="status-pass">显示范围无阻断；全部 evidence 仍 unsigned</td><td>5/5 metadata 与历史接受率都不证明单笔价格真实、backend 未篡改、资产可兑付、独立节点或 immutable identity。Reliability 仅描述 bounded retained learning rounds，不是 uptime SLA 或生产 Oracle proof。</td></tr>
         <tr><td>Pre-period preparation</td><td class="status-pass">已记录 1 项审查</td><td>5 Dec Oracle 完成度审查；不计入 7–13 Dec 指标，详见下一页。</td></tr>
       </tbody>
     </table>
@@ -1364,7 +1390,7 @@
       <tbody>
         <tr><td><strong>Hyperliquid</strong><br><code>@1059</code></td><td>Live official spotMeta mapped token 1213 to TBC／TuringBitChain, token ID <code>0xbd000fe4fd5cc113a1d50fb130b659cc</code>, 6 decimals and HyperEVM contract <code>0x43091E1dE65b7347dC0a0c248008836e17814830</code>; the contract matches the official TBC → HyperCore guide.</td><td class="status-pass"><strong>official-route-linked</strong></td><td>Hyperliquid reports <code>isCanonical=false</code>. This is a reviewed route／contract cross-link, not a signed quote or deposit guarantee.</td></tr>
         <tr><td><strong>LBank</strong><br><code>tbc_usdt</code></td><td>Official listing and rename notices identify TURINGBITCHAIN／TBC; live official pair metadata also exposed <code>tbc_usdt</code>.</td><td class="status-partial"><strong>official-listing-match</strong></td><td>The cited evidence does not expose an immutable chain-specific asset ID. A ticker match alone remains insufficient.</td></tr>
-        <tr><td><strong>MEXC</strong><br><code>TBCUSDT</code></td><td>Official market and listing pages identify TuringBitChain (TBC)／USDT.</td><td class="status-partial"><strong>official-listing-match</strong></td><td>No immutable chain ID／contract was available in the cited evidence. Local <code>api.mexc.com</code> inspection timed out, so no successful local MEXC API check is claimed.</td></tr>
+        <tr><td><strong>MEXC</strong><br><code>TBCUSDT</code></td><td>Official market and listing pages identify TuringBitChain (TBC)／USDT.</td><td class="status-partial"><strong>official-listing-match</strong></td><td>No immutable chain ID／contract was available. The 9 Dec inspection timed out; a separate 10 Dec metadata review later matched the configured spot fields, without upgrading this identity grade.</td></tr>
         <tr><td><strong>Kraken ×2</strong></td><td>USDC／USDT and USDT／USD are conversion inputs only.</td><td><strong>not-applicable</strong></td><td>These rows make no TBC identity claim.</td></tr>
       </tbody>
     </table>
@@ -1484,13 +1510,13 @@
       <div class="arrow">→</div>
       <div class="flow-step done"><strong>3 · Strict parser</strong><span>missing／duplicate／disabled fail closed</span></div>
       <div class="arrow">→</div>
-      <div class="flow-step partial"><strong>4 · JSON + exit code</strong><span>5 rows；不改变 runtime</span></div>
+      <div class="flow-step done"><strong>4 · JSON + exit code</strong><span>5 rows；不改变 runtime</span></div>
     </div>
 
     <div class="metrics">
       <div class="metric"><strong>4</strong><span>official HTTPS requests per run</span></div>
       <div class="metric"><strong>5</strong><span>catalog source results</span></div>
-      <div class="metric"><strong>4 / 0 / 1</strong><span>Live match／drift／unavailable</span></div>
+      <div class="metric"><strong>5 / 0 / 0</strong><span>Live match／drift／unavailable</span></div>
       <div class="metric"><strong>0</strong><span>timer／DB read／DB write</span></div>
     </div>
 
@@ -1498,8 +1524,8 @@
       <thead><tr><th style="width:20%;">Source</th><th style="width:17%;">10 Dec Live</th><th style="width:38%;">实际核对内容</th><th>边界／解释</th></tr></thead>
       <tbody>
         <tr><td><strong>Hyperliquid</strong><br><code>@1059</code></td><td class="status-pass"><strong>match</strong></td><td>TBC／USDC token-index mapping、token ID、HyperEVM contract、6 decimals、market index 1059 与 <code>isCanonical=false</code>。</td><td>Live API 的 <code>evmContract</code> 已是带 <code>address</code> 的 object；parser 在复核后兼容新包装，未把 schema 包装变化误判为资产变化。</td></tr>
-        <tr><td><strong>LBank</strong><br><code>tbc_usdt</code></td><td class="status-pass"><strong>match</strong></td><td>官方 V2 currency-pair catalog 返回成功并包含精确 lower-case pair。</td><td>只证明 symbol 存在；V2 官方计划于 January 2027 退役，V3 迁移仍待完成。</td></tr>
-        <tr><td><strong>MEXC</strong><br><code>TBCUSDT</code></td><td class="status-partial"><strong>unavailable</strong></td><td>预期核对 base／quote、status 与 <code>isSpotTradingAllowed</code>；最终 CLI 从当前网络请求官方 REST endpoint 失败。</td><td>没有 metadata disagreement 证据，因此不写成 drift；CLI 保持 non-zero。</td></tr>
+        <tr><td><strong>LBank</strong><br><code>tbc_usdt</code></td><td class="status-pass"><strong>match</strong></td><td>官方 V3 trading-product catalog 精确匹配 symbol、<code>category=spot</code>、base／quote、<code>status=online</code> 与 <code>state=1</code>。</td><td>Public request 使用 19-digit <code>ex-timestamp</code>，不含 API key／signature；实时报价仍由 WebSocket 提供。</td></tr>
+        <tr><td><strong>MEXC</strong><br><code>TBCUSDT</code></td><td class="status-pass"><strong>match</strong></td><td>官方 V3 exchangeInfo 匹配 base／quote、<code>status=1</code> 与 <code>isSpotTradingAllowed=true</code>。</td><td>只证明当前 catalog 一致；不是交易所签名的价格或 immutable asset proof。</td></tr>
         <tr><td><strong>Kraken ×2</strong></td><td class="status-pass"><strong>match ×2</strong></td><td>一次 AssetPairs request 分别匹配 REST alias、WebSocket symbol、base／quote 与 <code>status=online</code>。</td><td>仅为 conversion pair metadata，不是 TBC identity evidence。</td></tr>
       </tbody>
     </table>
@@ -1507,28 +1533,97 @@
     <div class="grid-2">
       <div class="card panel">
         <span class="badge green">Automated verification</span>
-        <h3>Focused 12/12 · Market 231 pass</h3>
-        <p class="small muted">12 个 deterministic tests 覆盖 5/5 match、catalog coverage、全来源 drift、Kraken asset/status、malformed payload、共享 Kraken failure、真实 abort timeout、header 与 streaming oversize、invalid JSON、provider-declared error、invalid safety limits 与 duplicate ambiguity。完整 Market suite 为 231 pass／0 fail／1 PostgreSQL-only skip（232 total）；backend typecheck 通过。</p>
+        <h3>Focused 17/17 · Market 236 pass</h3>
+        <p class="small muted">17 个 deterministic tests 覆盖 5/5 match、catalog coverage、各来源 drift、LBank V3 与 MEXC required-field fail-closed、Kraken route checks、timeout／response bounds、invalid JSON、upstream error、invalid safety limits 与 duplicate ambiguity。完整 Market suite 为 236 pass／0 fail／1 PostgreSQL-only skip（237 total）；backend 与 wallet typecheck 通过。</p>
       </div>
       <div class="card panel">
-        <span class="badge amber">Manual / Live observation</span>
-        <h3>4 match · 1 unavailable · exit 1</h3>
-        <p class="small muted">10 Dec 13:19 MYT 最终 CLI 成功核对 Hyperliquid、LBank 与 Kraken ×2。MEXC 官方 REST 从当前网络返回 request-failed；先前独立 20-second header probe 也发生 timeout。结果没有落盘，也没有更新静态 identity review date。</p>
+        <span class="badge green">Manual / Live observation</span>
+        <h3>5 match · 0 unavailable · exit 0</h3>
+        <p class="small muted">10 Dec 13:57 MYT 最终 CLI 成功核对 Hyperliquid、LBank V3、MEXC 与 Kraken ×2。4 个 bounded official HTTPS requests 产生 5 条结果；运行没有落盘、没有读写 database，也没有更新静态 identity grade。</p>
       </div>
     </div>
 
     <div class="callout amber">
-      <strong>Current limitation：</strong>此工具验证官方 metadata 与本地 catalog 的一致性，不验证单笔价格真实性、独立节点、backend 未篡改或 Devnet TBC 可兑换性。MEXC 当前只能保持 unavailable；不能为了 5/5 外观而绕过 official-host allowlist、允许 redirect 或降低 parser 条件。LBank V2 retirement 也代表 endpoint lifecycle 仍需管理。
+      <strong>Current limitation：</strong>5/5 代表官方 metadata 与本地 catalog 当前一致，不验证单笔价格真实性、独立节点、backend 未篡改或 Devnet TBC 可兑换性。工具仍固定 official-host allowlist、拒绝 redirect，并对 missing／wrong-type／duplicate／disabled 数据 fail closed；它不是持续 gate，也不会自动提升静态 identity grade。
     </div>
 
     <div class="decision-box">
       <h3>Next step</h3>
-      <p>先把 LBank metadata review 迁移至官方 V3 trading-product catalog，并在可连通 MEXC 的网络重跑同一 CLI；在 5/5 match 前不推进静态 review date。完成后再评估只读 historical reliability summary（coverage、strict availability、source acceptance rate），继续保持手动／按需、无新增持续 backend 或 database 成本。</p>
+      <p>只读 historical reliability summary 已完成，详见第 17 页。Metadata verifier 继续保持 release 前或 catalog 变更后的手动检查，不增加 cron／polling；历史统计仍与 live price、identity grade 和 signed proof 分开。</p>
     </div>
 
-    <p class="tiny muted">Evidence type: implementation + 12 focused deterministic tests + complete Market regression + backend typecheck + one final Live CLI run + bounded endpoint diagnosis on 10 Dec 2026. Official references: <a href="https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint/spot">Hyperliquid spotMeta</a> · <a href="https://www.lbank.com/docs/">LBank API V2 retirement notice</a> · <a href="https://www.mexc.com/zh-hans/api-docs/spot-v3/market-data-endpoints/exchange-information">MEXC exchangeInfo</a> · <a href="https://docs.kraken.com/api-reference/market-data/get-tradable-asset-pairs">Kraken AssetPairs</a>. No secret, credential, session token, response body dump or full wallet data is included.</p>
-    <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Metadata drift verifier</div>
+    <p class="tiny muted">Evidence type: implementation + 17 focused deterministic tests + complete Market regression + backend/wallet typecheck + one final Live CLI run on 10 Dec 2026. Official references: <a href="https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint/spot">Hyperliquid spotMeta</a> · <a href="https://www.lbank.com/apidocs/api-reference/market-data/get-instruments/">LBank V3 trading products</a> · <a href="https://www.lbank.com/apidocs/guides/integration/">LBank REST／WebSocket integration</a> · <a href="https://www.mexc.com/zh-hans/api-docs/spot-v3/market-data-endpoints/exchange-information">MEXC exchangeInfo</a> · <a href="https://docs.kraken.com/api-reference/market-data/get-tradable-asset-pairs">Kraken AssetPairs</a>. No secret, credential, session token, response body dump or full wallet data is included.</p>
+    <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Metadata drift verifier · 5/5</div>
     <div class="page-number">16</div>
+  </section>
+
+  <section class="page" id="page-17">
+    <p class="eyebrow">Historical reliability summary · 10 Dec 2026</p>
+    <h2>同一份历史 replay 现在能解释“过去有多稳定”，且不增加持续费用</h2>
+
+    <div class="callout green">
+      <strong>完成结果：</strong><code>market-calibration-evidence-v2</code> 在既有 Historical Threshold Evidence response 中加入严格验证的 reliability summary。它把 retained capture、replay eligibility、strict TBC/USD availability、weighted TBC/USDT market coverage 与每来源 availability／acceptance 分开；前端只用可评估轮次作成功率分母，缺失 minute bucket 和 replay-unavailable 永远单独显示。
+    </div>
+
+    <p class="section-label">Zero-additional-cost evidence path</p>
+    <div class="flow-row">
+      <div class="flow-step done"><strong>1 · Existing read</strong><span>latest ≤1,440 rows</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step done"><strong>2 · Integrity + replay</strong><span>stored-v1 + fixed-point checks</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step done"><strong>3 · Count separately</strong><span>capture／strict／coverage／source</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step done"><strong>4 · Strict UI parser</strong><span>read-only learning evidence</span></div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><strong>1,440 / 1,440</strong><span>Live evaluated／retained rounds</span></div>
+      <div class="metric"><strong>1,368 / 72</strong><span>strict available／suspended</span></div>
+      <div class="metric"><strong>1,369 / 61 / 10</strong><span>full／partial／zero market coverage</span></div>
+      <div class="metric"><strong>0</strong><span>new endpoint／query／timer／DB write</span></div>
+    </div>
+
+    <table class="compact">
+      <thead><tr><th style="width:24%;">指标</th><th style="width:24%;">10 Dec Live</th><th style="width:52%;">正确解释</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Capture completeness</strong></td><td>1,440 recorded／3,902 expected<br><strong>2,462 gaps</strong></td><td>只比较本次 bounded evidence 的首尾 minute buckets。它暴露记录缺口，但不是 backend uptime SLA，也不把缺失分钟计入成功率。</td></tr>
+        <tr><td><strong>Replay eligibility</strong></td><td>1,440 evaluated<br><strong>0 unavailable</strong></td><td>轮次先通过 stored-v1 integrity 与 fixed-point replay；无法 replay 的轮次独立列出，不伪装成 accepted 或 rejected。</td></tr>
+        <tr><td><strong>Strict TBC/USD</strong></td><td>1,368 available／72 suspended<br><strong>95.0%</strong></td><td>全部 5 个来源都通过 active-v1 decision 才算 available；这是当前最接近“历史上可显示完整 USD 参考价”的指标。</td></tr>
+        <tr><td><strong>TBC/USDT market coverage</strong></td><td>1,369 full／61 partial／10 zero<br><strong>95.1% full</strong></td><td>只衡量 50/40/10 weighted TBC market paths。它比 strict 多 1 次，说明当时 TBC markets 完整，但独立 USDT/USD conversion 未通过；两者不矛盾。</td></tr>
+      </tbody>
+    </table>
+
+    <p class="section-label">Per-source replay evidence · accepted / evaluable</p>
+    <table class="compact">
+      <thead><tr><th>Hyperliquid TBC/USDC</th><th>LBank TBC/USDT</th><th>MEXC TBC/USDT</th><th>Kraken USDC/USDT</th><th>Kraken USDT/USD</th></tr></thead>
+      <tbody><tr><td><strong>1,411 / 1,440</strong><br>98.0%</td><td><strong>1,385 / 1,440</strong><br>96.2%</td><td><strong>1,427 / 1,440</strong><br>99.1%</td><td><strong>1,430 / 1,440</strong><br>99.3%</td><td><strong>1,428 / 1,440</strong><br>99.2%</td></tr></tbody>
+    </table>
+
+    <div class="grid-2">
+      <div class="card panel">
+        <span class="badge green">Automated verification</span>
+        <h3>Backend 9/9 · Wallet 23/23</h3>
+        <p class="small muted">Backend focused tests 覆盖空窗、完整／部分／零 coverage、missing buckets、replay unavailable、strict-vs-market semantics、bucket integrity 与 60 秒 cache。Wallet strict parser 覆盖 v2、计数守恒、canonical source order、旧 v1 schema 拒绝及 activation fail-closed。完整 Market suite 239 pass／0 fail／1 PostgreSQL-only skip；backend／wallet typecheck 与 559-module production build 通过。</p>
+      </div>
+      <div class="card panel">
+        <span class="badge green">Manual / Live observation</span>
+        <h3>API v2 + browser panel rendered</h3>
+        <p class="small muted">10 Dec 16:15–16:18 MYT，本地 API 返回上述 1,440-round reliability 数据；fresh-profile headless browser 随后完整显示 summary、5 个 source cards 与原有 23-metric threshold tables。按需 delivery diagnostics 仍保持未加载，证明 reliability 没有顺带触发该 endpoint。</p>
+      </div>
+    </div>
+
+    <div class="callout amber">
+      <strong>Current limitation：</strong>这些比例只描述最多 1,440 条 retained learning observations，不证明价格真实、交易所独立、资产可兑付、backend 未篡改、生产 uptime 或签名 Oracle 安全。Full TBC/USDT market coverage 不等于 strict TBC/USD；页面因此刻意保留两个指标，而不生成模糊的总 trust score。
+    </div>
+
+    <div class="decision-box">
+      <h3>Next step</h3>
+      <p>先累积更连续的 observation window，并人工分析 2,462 个 missing minute buckets 的运行原因；在样本覆盖更稳定前，不自动选择 threshold、不把历史比率接入借贷／清算，也不新增 cron、第二条数据库查询或新的持久化系统。</p>
+    </div>
+
+    <p class="tiny muted">Evidence type: implementation + 9 backend focused tests + 23 wallet parser tests + complete Market regression + backend/wallet typecheck + wallet production build + one Live API inspection + one fresh-profile headless browser inspection on 10 Dec 2026. The 1,440-row response is bounded and cached for 60 seconds. No secret, credential, session token, response-body dump or full wallet data is included.</p>
+    <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Historical reliability v2</div>
+    <div class="page-number">17</div>
   </section>
 
 </body>

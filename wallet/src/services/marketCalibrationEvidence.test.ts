@@ -5,6 +5,7 @@ import {
 	MARKET_CALIBRATION_METRIC_CATALOG,
 	parseMarketCalibrationEvidence,
 } from './marketCalibrationEvidence';
+import { MARKET_SOURCE_SPECS } from '../../../shared/src/config/market';
 
 function currentLimit(metric: string, pair: string) {
 	if (metric === 'sourceAgeMs') return { minimumInclusive: '0', maximumInclusive: '90000' };
@@ -23,7 +24,7 @@ function currentLimit(metric: string, pair: string) {
 
 function evidence(): Record<string, unknown> {
 	return {
-		schemaVersion: 'market-calibration-evidence-v1',
+		schemaVersion: 'market-calibration-evidence-v2',
 		purpose: 'descriptive-historical-threshold-evidence',
 		status: 'not-calibrated',
 		thresholdSelection: 'none',
@@ -40,6 +41,27 @@ function evidence(): Record<string, unknown> {
 			inputRounds: 8,
 			evaluatedRounds: 6,
 			unavailableRounds: 2,
+		},
+		reliability: {
+			basis: 'recomputed-active-v1-decisions',
+			evaluatedRounds: 6,
+			replayUnavailableRounds: 2,
+			capture: { recordedRounds: 8, expectedRounds: 10, missingRounds: 2 },
+			strict: { availableRounds: 2, suspendedRounds: 4 },
+			coverage: { fullRounds: 3, partialRounds: 2, zeroRounds: 1 },
+			sources: MARKET_SOURCE_SPECS.map((source, index) => {
+				const availableRounds = [5, 5, 4, 5, 4][index]!;
+				const acceptedRounds = [4, 3, 3, 5, 4][index]!;
+				return {
+					key: source.key,
+					venue: source.venue,
+					pair: source.pair,
+					availableRounds,
+					unavailableRounds: 6 - availableRounds,
+					acceptedRounds,
+					rejectedRounds: 6 - acceptedRounds,
+				};
+			}),
 		},
 		metrics: MARKET_CALIBRATION_METRIC_CATALOG.map((contract) => {
 			const fixed = contract.scaleDecimals === 12;
@@ -76,6 +98,14 @@ function metricsOf(value: Record<string, unknown>) {
 	return value.metrics as Array<Record<string, unknown>>;
 }
 
+function reliabilityOf(value: Record<string, unknown>) {
+	return value.reliability as Record<string, unknown>;
+}
+
+function reliabilitySourcesOf(value: Record<string, unknown>) {
+	return reliabilityOf(value).sources as Array<Record<string, unknown>>;
+}
+
 test('parser accepts and sanitizes the complete fixed non-activation contract', () => {
 	const parsed = parseMarketCalibrationEvidence(evidence());
 
@@ -97,6 +127,7 @@ test('parser accepts and sanitizes the complete fixed non-activation contract', 
 		evaluatedRounds: 6,
 		unavailableRounds: 2,
 	});
+	assert.deepEqual(parsed.reliability, reliabilityOf(evidence()));
 });
 
 test('parser accepts an empty bounded window with null timestamps and percentiles', () => {
@@ -109,6 +140,22 @@ test('parser accepts an empty bounded window with null timestamps and percentile
 		inputRounds: 0,
 		evaluatedRounds: 0,
 		unavailableRounds: 0,
+	});
+	Object.assign(reliabilityOf(candidate), {
+		evaluatedRounds: 0,
+		replayUnavailableRounds: 0,
+		capture: { recordedRounds: 0, expectedRounds: 0, missingRounds: 0 },
+		strict: { availableRounds: 0, suspendedRounds: 0 },
+		coverage: { fullRounds: 0, partialRounds: 0, zeroRounds: 0 },
+		sources: MARKET_SOURCE_SPECS.map((source) => ({
+			key: source.key,
+			venue: source.venue,
+			pair: source.pair,
+			availableRounds: 0,
+			unavailableRounds: 0,
+			acceptedRounds: 0,
+			rejectedRounds: 0,
+		})),
 	});
 	for (const metric of metricsOf(candidate)) {
 		Object.assign(metric, {
@@ -125,6 +172,7 @@ test('parser accepts an empty bounded window with null timestamps and percentile
 
 	const parsed = parseMarketCalibrationEvidence(candidate);
 	assert.equal(parsed.window.inputRounds, 0);
+	assert.equal(parsed.reliability.capture.expectedRounds, 0);
 	assert.equal(parsed.metrics.every((metric) => metric.max === null), true);
 });
 
@@ -136,6 +184,16 @@ test('parser rejects unknown top-level and nested fields', () => {
 	const nested = evidence();
 	(metricsOf(nested)[0]!.currentLimit as Record<string, unknown>).suggestedMaximum = '120000';
 	assert.throws(() => parseMarketCalibrationEvidence(nested), /current limit fields/);
+
+	const reliability = evidence();
+	(reliabilityOf(reliability).strict as Record<string, unknown>).uptimeSla = true;
+	assert.throws(() => parseMarketCalibrationEvidence(reliability), /strict reliability fields/);
+});
+
+test('parser rejects the superseded v1 schema', () => {
+	const candidate = evidence();
+	candidate.schemaVersion = 'market-calibration-evidence-v1';
+	assert.throws(() => parseMarketCalibrationEvidence(candidate), /Unsupported or activating/);
 });
 
 test('parser rejects every attempted policy activation signal', () => {
@@ -159,6 +217,84 @@ test('parser rejects inconsistent input, evaluated and unavailable counts', () =
 	const candidate = evidence();
 	windowOf(candidate).unavailableRounds = 1;
 	assert.throws(() => parseMarketCalibrationEvidence(candidate), /window counts/);
+});
+
+test('parser rejects an unsupported reliability basis or mismatched replay totals', () => {
+	const badBasis = evidence();
+	reliabilityOf(badBasis).basis = 'stored-status-labels';
+	assert.throws(() => parseMarketCalibrationEvidence(badBasis), /reliability basis/);
+
+	const badEvaluated = evidence();
+	reliabilityOf(badEvaluated).evaluatedRounds = 5;
+	assert.throws(() => parseMarketCalibrationEvidence(badEvaluated), /reliability window counts/);
+
+	const badUnavailable = evidence();
+	reliabilityOf(badUnavailable).replayUnavailableRounds = 1;
+	assert.throws(() => parseMarketCalibrationEvidence(badUnavailable), /reliability window counts/);
+});
+
+test('parser rejects capture counts that do not reconcile with the retained input', () => {
+	const badRecorded = evidence();
+	(reliabilityOf(badRecorded).capture as Record<string, unknown>).recordedRounds = 7;
+	assert.throws(() => parseMarketCalibrationEvidence(badRecorded), /capture counts/);
+
+	const badMissing = evidence();
+	(reliabilityOf(badMissing).capture as Record<string, unknown>).missingRounds = 1;
+	assert.throws(() => parseMarketCalibrationEvidence(badMissing), /capture counts/);
+
+	const expectedBelowRecorded = evidence();
+	(reliabilityOf(expectedBelowRecorded).capture as Record<string, unknown>).expectedRounds = 7;
+	assert.throws(() => parseMarketCalibrationEvidence(expectedBelowRecorded), /capture counts/);
+});
+
+test('parser rejects strict and coverage counts outside the evaluable denominator', () => {
+	const strict = evidence();
+	(reliabilityOf(strict).strict as Record<string, unknown>).suspendedRounds = 3;
+	assert.throws(() => parseMarketCalibrationEvidence(strict), /strict reliability counts/);
+
+	const coverage = evidence();
+	(reliabilityOf(coverage).coverage as Record<string, unknown>).partialRounds = 1;
+	assert.throws(() => parseMarketCalibrationEvidence(coverage), /coverage counts/);
+
+	const strictBeyondFull = evidence();
+	(reliabilityOf(strictBeyondFull).coverage as Record<string, unknown>).fullRounds = 1;
+	(reliabilityOf(strictBeyondFull).coverage as Record<string, unknown>).partialRounds = 4;
+	assert.throws(() => parseMarketCalibrationEvidence(strictBeyondFull), /coverage counts/);
+});
+
+test('parser rejects a missing, reordered or substituted reliability source', () => {
+	const missing = evidence();
+	reliabilitySourcesOf(missing).pop();
+	assert.throws(() => parseMarketCalibrationEvidence(missing), /source catalog size/);
+
+	const reordered = evidence();
+	const sources = reliabilitySourcesOf(reordered);
+	[sources[0], sources[1]] = [sources[1]!, sources[0]!];
+	assert.throws(() => parseMarketCalibrationEvidence(reordered), /source catalog is not canonical/);
+
+	const substituted = evidence();
+	reliabilitySourcesOf(substituted)[0]!.pair = 'TBC/USD';
+	assert.throws(() => parseMarketCalibrationEvidence(substituted), /source catalog is not canonical/);
+});
+
+test('parser rejects reliability source counts that do not reconcile', () => {
+	const availability = evidence();
+	reliabilitySourcesOf(availability)[0]!.unavailableRounds = 0;
+	assert.throws(() => parseMarketCalibrationEvidence(availability), /source counts/);
+
+	const decisions = evidence();
+	reliabilitySourcesOf(decisions)[0]!.rejectedRounds = 1;
+	assert.throws(() => parseMarketCalibrationEvidence(decisions), /source counts/);
+
+	const acceptedUnavailable = evidence();
+	reliabilitySourcesOf(acceptedUnavailable)[2]!.acceptedRounds = 5;
+	reliabilitySourcesOf(acceptedUnavailable)[2]!.rejectedRounds = 1;
+	assert.throws(() => parseMarketCalibrationEvidence(acceptedUnavailable), /source counts/);
+
+	const strictImpossible = evidence();
+	reliabilitySourcesOf(strictImpossible)[1]!.acceptedRounds = 1;
+	reliabilitySourcesOf(strictImpossible)[1]!.rejectedRounds = 5;
+	assert.throws(() => parseMarketCalibrationEvidence(strictImpossible), /source counts/);
 });
 
 test('parser rejects partial empty-window boundaries', () => {

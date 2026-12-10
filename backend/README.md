@@ -904,6 +904,23 @@ Public read-only resources:
   summaries with decimal-string prices and a cursor. Limits are capped at 100.
 - `GET /api/market/tbc-usd/rounds/:roundId` returns the public summary and the
   frozen source snapshot for one retained round.
+- `GET /api/market/tbc-usd/calibration-evidence` replays at most the latest
+  1,440 retained rounds and returns descriptive threshold distributions plus a
+  historical reliability summary. The summary reports retained minute-bucket
+  completeness, replay-evaluable versus replay-unavailable rounds, strict
+  TBC/USD availability, weighted TBC/USDT market-path coverage and per-source
+  acceptance counts. Full market-path coverage does not by itself mean the
+  separate USDT/USD conversion passed or that a strict TBC/USD quote existed.
+
+The calibration-evidence response uses one existing bounded history read and a
+60-second in-memory cache shared by concurrent callers. The reliability summary
+is derived inside that replay; it does not add a second database query, another
+recorder, a polling timer or any database write. Its percentages must use only
+`evaluatedRounds` as their denominator, while `replayUnavailableRounds` and
+missing minute buckets remain visibly separate. These retained observations are
+not an uptime SLA. The decision counts are produced only after stored-v1
+integrity and fixed-point replay checks; source acceptance is not proof of price
+truth, source independence, backend integrity or a signed Oracle attestation.
 
 Every response explicitly reports `signerKeyId: null` and `signature: null`.
 These IDs are database observation cursors, not signed Oracle round IDs. The
@@ -951,10 +968,14 @@ change the running quote/quality policy; run it manually when reviewing source
 configuration or before a release. Network/HTTP/malformed-response failures are
 reported as `unavailable`, never as a successful metadata match.
 
-The LBank check currently uses the official V2 currency-pair catalog because it
-exposes the configured `tbc_usdt` identifier directly. LBank documents V2 as a
-temporary compatibility API scheduled for retirement in January 2027, so moving
-this one check to the V3 trading-product catalog remains an explicit follow-up.
+The LBank check uses the public V3 trading-product endpoint
+`POST https://openapi.lbank.com/api/v3/market/symbols` with the configured
+`tbc_usdt` identifier. It verifies the returned category, base/quote assets,
+online status and trading state. LBank's public V3 request also receives the
+documented nanosecond `ex-timestamp` header; it contains no credential or secret.
+The runtime quote path remains independent:
+LBank V3 WebSocket is primary, V2 WebSocket is temporary compatibility, and the
+legacy V2 REST order book is only a bounded quote fallback while it is available.
 
 This page is a learning/reference quote, not a signed production oracle. Exchange
 symbols, asset identity, source freshness and deviation still need independent

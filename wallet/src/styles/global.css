@@ -562,6 +562,28 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 .threshold-evidence-range strong { color: #bcd0e6; font-size: .7rem; }
 .threshold-evidence-range span { min-width: 0; color: #9db2ca; font-size: .7rem; overflow-wrap: anywhere; }
 .threshold-evidence-range small { grid-column: 1 / -1; color: #7f95ad; font-size: .68rem; line-height: 1.45; }
+.threshold-reliability { margin-top: 16px; padding: 16px; border: 1px solid #2d5870; border-radius: 11px; background: #091827; }
+.threshold-reliability > header { display: grid; grid-template-columns: minmax(220px, .8fr) minmax(320px, 1.2fr); align-items: end; gap: 12px 24px; }
+.threshold-reliability > header .eyebrow { margin: 0 0 5px; }
+.threshold-reliability > header h3 { margin: 0; color: #dce8f7; font-size: .96rem; }
+.threshold-reliability > header > p { margin: 0; color: #8fa6bf; font-size: .69rem; line-height: 1.55; }
+.threshold-reliability-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.threshold-reliability-summary > div { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 12px; border: 1px solid #29465c; border-radius: 9px; background: #0b1d2e; }
+.threshold-reliability-summary span { color: #8ba3bd; font-size: .63rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.threshold-reliability-summary strong { color: #7ce6bc; font-size: .84rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.threshold-reliability-summary small { color: #7f96ae; font-size: .63rem; line-height: 1.45; }
+.threshold-reliability-context { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; padding: 9px 11px; border: 1px solid #253e55; border-radius: 8px; color: #8ca4bc; background: #081522; font-size: .65rem; }
+.threshold-reliability-context strong { color: #bfd0e3; font-variant-numeric: tabular-nums; }
+.threshold-reliability-context small { margin-left: auto; color: #7289a2; overflow-wrap: anywhere; }
+.threshold-reliability-sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 9px; margin-top: 10px; }
+.threshold-reliability-sources article { min-width: 0; padding: 11px; border: 1px solid #29465c; border-radius: 9px; background: #0b1b2b; }
+.threshold-reliability-sources article > header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid #253b50; }
+.threshold-reliability-sources article > header strong { color: #d3e1f0; font-size: .73rem; }
+.threshold-reliability-sources article > header small { color: #8098b1; font-size: .61rem; }
+.threshold-reliability-sources dl { display: grid; gap: 7px; margin: 9px 0 0; }
+.threshold-reliability-sources dl > div { display: grid; gap: 3px; }
+.threshold-reliability-sources dt { color: #7890aa; font-size: .59rem; }
+.threshold-reliability-sources dd { margin: 0; color: #b8cce0; font-size: .67rem; font-variant-numeric: tabular-nums; }
 .threshold-evidence-groups { display: grid; gap: 14px; margin-top: 16px; }
 .threshold-evidence-source { min-width: 0; overflow: hidden; border: 1px solid #2d4b62; border-radius: 11px; background: #0b1727; }
 .threshold-evidence-source > header { display: flex; align-items: baseline; gap: 8px; padding: 12px 14px; border-bottom: 1px solid #263c53; }
@@ -693,6 +715,8 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 	.threshold-evidence-heading { align-items: flex-start; flex-direction: column; }
 	.threshold-evidence-actions { width: 100%; justify-content: flex-start; }
 	.threshold-evidence-window { grid-template-columns: 1fr; }
+	.threshold-reliability > header { grid-template-columns: 1fr; align-items: start; }
+	.threshold-reliability-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.market-delivery-diagnostics .threshold-evidence-window { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.oracle-market-grid { grid-template-columns: 1fr; }
 	.oracle-input-grid, .oracle-report-grid, .oracle-checks, .oracle-signing-boundaries, .oracle-runtime-summary { grid-template-columns: 1fr; }
@@ -709,6 +733,9 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 	.threshold-evidence-actions button, .threshold-evidence-error button { width: 100%; }
 	.threshold-evidence-error { align-items: stretch; flex-direction: column; }
 	.threshold-evidence-range { grid-template-columns: 1fr; }
+	.threshold-reliability-summary { grid-template-columns: 1fr; }
+	.threshold-reliability-context { align-items: flex-start; flex-direction: column; }
+	.threshold-reliability-context small { margin-left: 0; }
 	.market-delivery-diagnostics .threshold-evidence-window { grid-template-columns: 1fr; }
 }
 

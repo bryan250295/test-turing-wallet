@@ -19,6 +19,18 @@ function displayTime(value: string) {
 	return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' }).format(new Date(value));
 }
 
+function rate(value: number, total: number) {
+	if (total === 0) return '—';
+	return new Intl.NumberFormat(undefined, {
+		style: 'percent',
+		maximumFractionDigits: 1,
+	}).format(value / total);
+}
+
+function countRate(value: number, total: number) {
+	return `${value.toLocaleString()} / ${total.toLocaleString()} · ${rate(value, total)}`;
+}
+
 function compactFixed(value: string) {
 	if (!value.includes('.')) return value;
 	return value.replace(/0+$/, '').replace(/\.$/, '');
@@ -117,11 +129,11 @@ export default function HistoricalThresholdEvidence() {
 			<header className="threshold-evidence-heading">
 				<div>
 					<p className="eyebrow">HISTORICAL QUALITY EVIDENCE</p>
-					<h2 id="threshold-evidence-heading">Historical threshold evidence</h2>
+					<h2 id="threshold-evidence-heading">Historical reliability and threshold evidence</h2>
 				</div>
 				<div className="threshold-evidence-actions">
 					<span className="oracle-round-badge learning">Learning only</span>
-					<span className="oracle-round-badge unsigned">Read only</span>
+					<span className="oracle-round-badge unsigned">Unsigned</span>
 					<button type="button" className="history-secondary" disabled={busy} onClick={() => void load()}>
 						{busy ? 'Refreshing…' : 'Refresh evidence'}
 					</button>
@@ -129,9 +141,9 @@ export default function HistoricalThresholdEvidence() {
 			</header>
 
 			<div className="threshold-evidence-boundary" role="note">
-				<strong>Fixed non-activation boundary</strong>
+				<strong>Learning-only, unsigned, non-activation boundary</strong>
 				<p>
-					This panel describes historical replay distributions only. Threshold selection is <code>none</code>, automatic selection is <code>false</code>, and the active quality policy is unchanged. It does not alter the live quote or reference-confidence result and is not a signed price proof.
+					This panel describes retained historical learning evidence only. Threshold selection is <code>none</code>, automatic selection is <code>false</code>, and the active quality policy is unchanged. It does not alter the live quote or reference-confidence result and is not a signed price proof.
 				</p>
 			</div>
 
@@ -180,6 +192,77 @@ export default function HistoricalThresholdEvidence() {
 						)}
 						<small>Current limits below belong to replay policy {evidence.replayPolicyVersion}; active policy remains {evidence.activePolicyVersion}.</small>
 					</div>
+
+					<section className="threshold-reliability" aria-labelledby="threshold-reliability-heading">
+						<header>
+							<div>
+								<p className="eyebrow">HISTORICAL RELIABILITY SUMMARY</p>
+								<h3 id="threshold-reliability-heading">Retained and evaluable learning evidence</h3>
+							</div>
+							<p>
+								These rates describe only retained rounds and the rounds that could be replayed. They are not exchange uptime, an SLA, proof that a price is true, or a signed Oracle result.
+							</p>
+						</header>
+
+						<div className="threshold-reliability-summary">
+							<div>
+								<span>Capture completeness</span>
+								<strong>{countRate(evidence.reliability.capture.recordedRounds, evidence.reliability.capture.expectedRounds)}</strong>
+								<small>{evidence.reliability.capture.missingRounds.toLocaleString()} expected cadence buckets are not retained in this window</small>
+							</div>
+							<div>
+								<span>Strict quote available</span>
+								<strong>{countRate(evidence.reliability.strict.availableRounds, evidence.reliability.evaluatedRounds)}</strong>
+								<small>{evidence.reliability.strict.suspendedRounds.toLocaleString()} evaluable rounds recomputed as suspended</small>
+							</div>
+							<div>
+								<span>Full TBC/USDT market coverage</span>
+								<strong>{countRate(evidence.reliability.coverage.fullRounds, evidence.reliability.evaluatedRounds)}</strong>
+								<small>All weighted TBC/USDT market paths passed; this is not strict TBC/USD output availability</small>
+							</div>
+							<div>
+								<span>Partial / zero coverage</span>
+								<strong>
+									{evidence.reliability.coverage.partialRounds.toLocaleString()} / {evidence.reliability.coverage.zeroRounds.toLocaleString()}
+								</strong>
+								<small>
+									{rate(evidence.reliability.coverage.partialRounds, evidence.reliability.evaluatedRounds)} partial · {' '}
+									{rate(evidence.reliability.coverage.zeroRounds, evidence.reliability.evaluatedRounds)} zero
+								</small>
+							</div>
+						</div>
+
+						<div className="threshold-reliability-context">
+							<span>
+								Evaluable retained rounds: <strong>{evidence.reliability.evaluatedRounds.toLocaleString()}</strong>
+							</span>
+							<span>
+								Replay unavailable: <strong>{evidence.reliability.replayUnavailableRounds.toLocaleString()}</strong>
+							</span>
+							<small>Decision basis: recomputed active v1 decisions after replay integrity checks</small>
+						</div>
+
+						<div className="threshold-reliability-sources" role="list" aria-label="Per-source retained evidence rates">
+							{evidence.reliability.sources.map((source) => (
+								<article key={source.key} role="listitem">
+									<header>
+										<strong>{source.venue}</strong>
+										<small>{source.pair}</small>
+									</header>
+									<dl>
+										<div>
+											<dt>Accepted / evaluable</dt>
+											<dd>{countRate(source.acceptedRounds, evidence.reliability.evaluatedRounds)}</dd>
+										</div>
+										<div>
+											<dt>Available / evaluable</dt>
+											<dd>{countRate(source.availableRounds, evidence.reliability.evaluatedRounds)}</dd>
+										</div>
+									</dl>
+								</article>
+							))}
+						</div>
+					</section>
 
 					<div className="threshold-evidence-groups">
 						{groups.map((group) => {

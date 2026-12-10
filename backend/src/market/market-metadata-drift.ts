@@ -45,6 +45,7 @@ export type MarketMetadataFetch = (input: string, init?: RequestInit) => Promise
 export interface ReviewMarketMetadataOptions {
 	fetchImpl?: MarketMetadataFetch;
 	now?: () => Date;
+	lbankTimestampNs?: () => string;
 	timeoutMs?: number;
 	maxResponseBytes?: number;
 }
@@ -65,7 +66,7 @@ export const MARKET_METADATA_REVIEWED_SOURCE_KEYS = [
 
 export const MARKET_METADATA_ENDPOINTS = {
 	hyperliquid: `https://${marketSourceSpec(HYPERLIQUID_KEY).officialEndpointHosts.rest[0]}/info`,
-	lbank: `https://${marketSourceSpec(LBANK_KEY).officialEndpointHosts.rest[0]}/v2/currencyPairs.do`,
+	lbank: 'https://openapi.lbank.com/api/v3/market/symbols',
 	mexc: `https://${marketSourceSpec(MEXC_KEY).officialEndpointHosts.rest[0]}/api/v3/exchangeInfo?symbol=${marketRequestSymbol(MEXC_KEY, 'rest')}`,
 	kraken: `https://${marketSourceSpec(KRAKEN_KEYS[0]).officialEndpointHosts.rest[0]}/0/public/AssetPairs?pair=${KRAKEN_KEYS.map((key) => marketRequestSymbol(key, 'rest')).join('%2C')}&assetVersion=1`,
 } as const;
@@ -112,12 +113,16 @@ function sourceReview(
 	detail: string,
 ): MarketMetadataSourceReview {
 	const spec = marketSourceSpec(key);
+	const endpoint = key === HYPERLIQUID_KEY ? MARKET_METADATA_ENDPOINTS.hyperliquid
+		: key === LBANK_KEY ? MARKET_METADATA_ENDPOINTS.lbank
+			: key === MEXC_KEY ? MARKET_METADATA_ENDPOINTS.mexc
+				: MARKET_METADATA_ENDPOINTS.kraken;
 	return {
 		key,
 		venue: spec.venue,
 		pair: spec.pair,
 		requestSymbol: marketRequestSymbol(key, 'rest'),
-		endpointHost: spec.officialEndpointHosts.rest[0]!,
+		endpointHost: new URL(endpoint).hostname,
 		status,
 		detail,
 	};
@@ -251,24 +256,50 @@ function assessHyperliquid(payload: unknown) {
 }
 
 function assessLBank(payload: unknown) {
-	if (!isRecord(payload)) throw new MetadataRequestError('malformed-payload', 'Expected a currency-pair object.');
-	if (payload.error_code !== undefined && payload.error_code !== 0 && payload.error_code !== '0') {
-		throw new MetadataRequestError('upstream-error', 'Currency-pair endpoint reported an API error.');
+	if (!isRecord(payload)) throw new MetadataRequestError('malformed-payload', 'Expected a V3 trading-product object.');
+	if (payload.code === undefined) {
+		throw new MetadataRequestError('malformed-payload', 'Trading-product response code was missing.');
 	}
-	if (payload.result === false || payload.result === 'false') {
-		throw new MetadataRequestError('upstream-error', 'Currency-pair endpoint reported an unsuccessful result.');
+	if (payload.code !== 200 && payload.code !== '200') {
+		throw new MetadataRequestError('upstream-error', 'Trading-product endpoint reported an API error.');
 	}
-	if (payload.result !== true && payload.result !== 'true') {
-		throw new MetadataRequestError('malformed-payload', 'Currency-pair success field was malformed.');
+	if (!isRecord(payload.data)) {
+		throw new MetadataRequestError('malformed-payload', 'Trading-product data field was malformed.');
 	}
-	const pairs = requiredArray(payload, 'data');
-	if (!pairs.every((pair) => typeof pair === 'string')) {
-		throw new MetadataRequestError('malformed-payload', 'Currency-pair data contained a non-string entry.');
+	const products = requiredArray(payload.data, 'list');
+	if (!products.every(isRecord)) {
+		throw new MetadataRequestError('malformed-payload', 'Trading-product list contained a non-object entry.');
 	}
-	const symbol = marketRequestSymbol(LBANK_KEY, 'rest');
-	return pairs.includes(symbol)
-		? sourceReview(LBANK_KEY, 'match', `Official pair list contains ${symbol}.`)
-		: sourceReview(LBANK_KEY, 'drift', `Configured pair ${symbol} was not listed.`);
+	if (!products.every((product) => typeof product.symbol === 'string')) {
+		throw new MetadataRequestError('malformed-payload', 'Trading-product list contained an invalid symbol.');
+	}
+	const expectedSymbol = marketRequestSymbol(LBANK_KEY, 'rest');
+	const markets = products.filter((candidate) => candidate.symbol === expectedSymbol);
+	if (markets.length === 0) {
+		return sourceReview(LBANK_KEY, 'drift', `Configured market ${expectedSymbol} was not listed.`);
+	}
+	if (markets.length !== 1) {
+		throw new MetadataRequestError('malformed-payload', `Market ${expectedSymbol} appeared more than once.`);
+	}
+	const market = markets[0]!;
+	if (
+		typeof market.category !== 'string'
+		|| typeof market.baseCoin !== 'string'
+		|| typeof market.quoteCoin !== 'string'
+		|| typeof market.status !== 'string'
+		|| !Number.isSafeInteger(market.state)
+	) {
+		throw new MetadataRequestError('malformed-payload', `Market ${expectedSymbol} omitted required typed fields.`);
+	}
+	const mismatches: string[] = [];
+	if (market.category !== 'spot') mismatches.push(`category=${safeValue(market.category)}`);
+	if (market.baseCoin.toUpperCase() !== 'TBC') mismatches.push(`baseCoin=${safeValue(market.baseCoin)}`);
+	if (market.quoteCoin.toUpperCase() !== 'USDT') mismatches.push(`quoteCoin=${safeValue(market.quoteCoin)}`);
+	if (market.status !== 'online') mismatches.push(`status=${safeValue(market.status)}`);
+	if (market.state !== 1) mismatches.push(`state=${safeValue(market.state)}`);
+	return mismatches.length === 0
+		? sourceReview(LBANK_KEY, 'match', `${expectedSymbol} is listed as an online TBC/USDT spot market.`)
+		: sourceReview(LBANK_KEY, 'drift', `Metadata mismatch: ${mismatches.join(', ')}.`);
 }
 
 function assessMexc(payload: unknown) {
@@ -283,13 +314,27 @@ function assessMexc(payload: unknown) {
 		throw new MetadataRequestError('upstream-error', 'exchangeInfo endpoint reported an API error.');
 	}
 	const symbols = requiredArray(payload, 'symbols');
+	if (!symbols.every(isRecord)) {
+		throw new MetadataRequestError('malformed-payload', 'exchangeInfo symbols contained a non-object entry.');
+	}
+	if (!symbols.every((market) => typeof market.symbol === 'string')) {
+		throw new MetadataRequestError('malformed-payload', 'exchangeInfo symbols contained an invalid symbol.');
+	}
 	const expectedSymbol = marketRequestSymbol(MEXC_KEY, 'rest');
-	const markets = symbols.filter((candidate) => isRecord(candidate) && candidate.symbol === expectedSymbol);
+	const markets = symbols.filter((candidate) => candidate.symbol === expectedSymbol);
 	if (markets.length === 0) return sourceReview(MEXC_KEY, 'drift', `Configured market ${expectedSymbol} was not listed.`);
 	if (markets.length !== 1) {
 		throw new MetadataRequestError('malformed-payload', `Market ${expectedSymbol} appeared more than once.`);
 	}
 	const market = markets[0]!;
+	if (
+		typeof market.baseAsset !== 'string'
+		|| typeof market.quoteAsset !== 'string'
+		|| typeof market.status !== 'string'
+		|| typeof market.isSpotTradingAllowed !== 'boolean'
+	) {
+		throw new MetadataRequestError('malformed-payload', `Market ${expectedSymbol} omitted required typed fields.`);
+	}
 	const mismatches: string[] = [];
 	if (market.baseAsset !== 'TBC') mismatches.push(`baseAsset=${safeValue(market.baseAsset)}`);
 	if (market.quoteAsset !== 'USDT') mismatches.push(`quoteAsset=${safeValue(market.quoteAsset)}`);
@@ -363,6 +408,11 @@ function positiveInteger(value: number, label: string) {
 	return value;
 }
 
+function validNanosecondTimestamp(value: string) {
+	if (!/^\d{19}$/.test(value)) throw new Error('lbankTimestampNs must return a 19-digit Unix timestamp.');
+	return value;
+}
+
 /**
  * Perform one bounded, opt-in review of official public exchange metadata.
  * This function has no persistence or runtime-policy dependencies; callers
@@ -377,6 +427,10 @@ export async function reviewMarketMetadata(
 	const maxResponseBytes = positiveInteger(
 		options.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES,
 		'maxResponseBytes',
+	);
+	const checkedAt = now();
+	const lbankTimestampNs = validNanosecondTimestamp(
+		options.lbankTimestampNs?.() ?? (BigInt(Date.now()) * 1_000_000n).toString(),
 	);
 	const getJson = (url: string, init: RequestInit = {}) => fetchJson(
 		fetchImpl,
@@ -401,7 +455,18 @@ export async function reviewMarketMetadata(
 			}),
 			assessHyperliquid,
 		),
-		reviewOne(LBANK_KEY, () => getJson(MARKET_METADATA_ENDPOINTS.lbank), assessLBank),
+		reviewOne(
+			LBANK_KEY,
+			() => getJson(MARKET_METADATA_ENDPOINTS.lbank, {
+				method: 'POST',
+				headers: {
+					'content-type': 'application/json',
+					'ex-timestamp': lbankTimestampNs,
+				},
+				body: JSON.stringify({ category: 'spot', symbol: marketRequestSymbol(LBANK_KEY, 'rest') }),
+			}),
+			assessLBank,
+		),
 		reviewOne(MEXC_KEY, () => getJson(MARKET_METADATA_ENDPOINTS.mexc), assessMexc),
 		(async () => {
 			try {
@@ -429,7 +494,7 @@ export async function reviewMarketMetadata(
 	return {
 		schemaVersion: MARKET_METADATA_REVIEW_SCHEMA_VERSION,
 		purpose: 'manual-exchange-metadata-drift-review',
-		checkedAt: now().toISOString(),
+		checkedAt: checkedAt.toISOString(),
 		executionBoundary: {
 			trigger: 'manual',
 			persistentOutput: false,

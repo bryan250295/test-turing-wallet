@@ -161,7 +161,7 @@ export const MARKET_SOURCE_SPECS = [
 	{
 		key: 'lbank-tbc-usdt', feedId: 'lbank', venue: 'LBank', pair: 'TBC/USDT', upstreamSymbol: 'tbc_usdt',
 		requestSymbols: { websocket: 'tbc_usdt', rest: 'tbc_usdt' },
-		officialEndpointHosts: { websocket: ['openapi.lbank.com', 'api.lbank.info'], rest: ['api.lbank.info'] }, role: 'tbc-market', weight: 0.4,
+		officialEndpointHosts: { websocket: ['openapi.lbank.com', 'api.lbank.info'], rest: ['api.lbank.info', 'openapi.lbank.com'] }, role: 'tbc-market', weight: 0.4,
 		assetIdentity: {
 			schemaVersion: MARKET_ASSET_IDENTITY_SCHEMA_VERSION,
 			status: 'official-listing-match',
