@@ -941,6 +941,21 @@ Protocol references:
 
 Run the market feed parser and lifecycle tests with `npm run market:test`.
 
+Run `npm run market:metadata:verify` for an opt-in drift review of the five
+configured source metadata routes. The command makes four bounded, read-only HTTPS
+requests to the official Hyperliquid, LBank, MEXC and Kraken metadata endpoints
+and classifies each configured source as `match`, `drift` or `unavailable`. It
+prints one versioned JSON document and exits non-zero unless all five sources
+match. It has no timer, database dependency, persistent output or ability to
+change the running quote/quality policy; run it manually when reviewing source
+configuration or before a release. Network/HTTP/malformed-response failures are
+reported as `unavailable`, never as a successful metadata match.
+
+The LBank check currently uses the official V2 currency-pair catalog because it
+exposes the configured `tbc_usdt` identifier directly. LBank documents V2 as a
+temporary compatibility API scheduled for retirement in January 2027, so moving
+this one check to the V3 trading-product catalog remains an explicit follow-up.
+
 This page is a learning/reference quote, not a signed production oracle. Exchange
 symbols, asset identity, source freshness and deviation still need independent
 verification before any borrowing, liquidation or other value-moving decision.
