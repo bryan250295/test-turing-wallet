@@ -58,4 +58,6 @@ export const API_URLS = {
 		`${DEVNET_API_BASE}/ft/tokenlist/address/${encodeURIComponent(address)}`,
 	tokenUtxos: (address: string, contractId: string) =>
 		`${DEVNET_API_BASE}/ft/utxo/address/${encodeURIComponent(address)}/contract/${encodeURIComponent(contractId)}`,
+	stablecoinUtxos: (address: string, stablecoinId: string) =>
+		`${DEVNET_API_BASE}/stablecoin/utxo/address/${encodeURIComponent(address)}/stablecoinid/${encodeURIComponent(stablecoinId)}`,
 };

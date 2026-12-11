@@ -45,6 +45,23 @@ export function getTokenUtxos(address: string, contractId: string, options?: Req
 	return getAllUtxos(API_URLS.tokenUtxos(address, contractId), options);
 }
 
+export async function getStablecoinUtxos(address: string, asset: DevnetStablecoin, options?: RequestOptions) {
+	const outputs = await getAllUtxos(API_URLS.stablecoinUtxos(address, asset.stablecoinId), options);
+	const outpoints = new Set<string>();
+	for (const output of outputs) {
+		const outpoint = `${output.txid.toLowerCase()}:${output.index}`;
+		if (outpoints.has(outpoint)) throw invalidResponse(`Duplicate ${asset.symbol} StableCoin UTXO.`);
+		outpoints.add(outpoint);
+		// Do not silently convert a response with the wrong identity precision.
+		if (output.decimal != null && String(output.decimal) !== String(asset.decimal)) {
+			throw invalidResponse(`Unexpected ${asset.symbol} decimal in StableCoin UTXOs.`);
+		}
+	}
+	// Some responses omit row-level precision. Use the pinned identity's
+	// precision in that case, without changing the API response object.
+	return outputs.map((output) => ({ ...output, decimal: output.decimal ?? asset.decimal }));
+}
+
 export async function getTransaction(txid: string, options?: RequestOptions) {
 	return parseTransaction(await getApiData(API_URLS.transaction(txid), options));
 }

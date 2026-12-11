@@ -1711,6 +1711,27 @@
     <div class="page-footer">Weekly progress · 7–13 Dec 2026 · UTXO Compiler research</div>
     <div class="page-number">19</div>
   </section>
+  <section class="page" id="page-20">
+    <p class="eyebrow">Wallet usability · 11 Dec 2026</p>
+    <h2>UTXO 页面优化：资产汇总与按需展开</h2>
+    <div class="callout green"><strong>完成：</strong>UTXO 按资产展示已加载总量与数量，支持展开明细；新增 TUSD StableCoin UTXO 与 standard／raw units 金额切换。</div>
+    <p class="section-label">Information hierarchy</p>
+    <div class="grid-2">
+      <div class="card panel"><h3>一眼看汇总</h3><p class="small">每种资产独立显示已加载总量及 UTXO 数，不把不同资产相加；显示合约标识、复制按钮和单笔输出信息。</p></div>
+      <div class="card panel"><h3>需要时看细节</h3><p class="small">两级展开保留完整技术信息；加载失败会提示结果不完整，不能把失败当成余额为零。</p></div>
+    </div>
+    <p class="section-label">Precision and scope</p>
+    <table class="compact"><thead><tr><th>设计</th><th>处理方式</th></tr></thead><tbody>
+      <tr><td>金额精度</td><td>使用整数计算；数量无效或 decimals 冲突时显示 unavailable。缺少 decimals 时 raw 可显示，standard 不推算。</td></tr>
+      <tr><td>资产边界</td><td>TUSD 使用 StableCoin 独立接口；原生 TBC、FT 与 StableCoin 分别汇总，附带 TBC 不重复计入原生汇总。NFT 不包含。</td></tr>
+      <tr><td>加载成本</td><td>折叠和金额切换仅改变显示；新增的 TUSD 专用请求会读取其 UTXO，不宣称减少 API 调用。</td></tr>
+    </tbody></table>
+    <div class="callout amber"><strong>限制：</strong>汇总仅根据已成功加载的输出计算，可能包含锁定输出，不承诺等同可花费或完整余额；页面交互仍需连接实际钱包进行用户验收。</div>
+    <div class="decision-box"><h3>验证</h3><p>自动化：金额显示与 StableCoin 查询测试 11/11，wallet TypeScript 与 production build 通过。只读实测 TUSD 接口可返回 UTXO；尚未进行真实钱包页面验收。</p></div>
+    <p class="tiny muted">Evidence: implementation, 11 automated tests, build and read-only Testnet API observation; <a href="https://docs.turingbitchain.io/zh/Stablecoin">TBC Stablecoin API</a>. No wallet credentials or full wallet data included.</p>
+    <div class="page-footer">Weekly progress · 7–13 Dec 2026 · UTXO usability</div>
+    <div class="page-number">20</div>
+  </section>
 </body>
 </html>
 
