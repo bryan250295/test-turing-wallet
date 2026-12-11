@@ -295,6 +295,17 @@ li { margin: 7px 0; }
 .site-header { width: min(100%, var(--page-width)); min-height: 56px; margin-bottom: 28px; }
 .top-menu { padding: 4px; border: 1px solid #293751; border-radius: 12px; background: #10192b; }
 .top-menu a { font-size: .86rem; padding: 10px 16px; }
+.top-menu-dropdown { position: relative; display: flex; align-items: stretch; border-radius: 10px; }
+.top-menu-dropdown.current { background: #7dd3fc; }
+.top-menu-dropdown.current > a, .top-menu-dropdown.current > .top-menu-dropdown-toggle { color: #06111f; }
+.top-menu-dropdown > a { padding-right: 5px; }
+.top-menu-dropdown-toggle { padding: 0 11px 0 5px; border: 0; border-radius: 0 10px 10px 0; color: #bdc9dd; background: transparent; }
+.top-menu-submenu { position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; width: min(245px, calc(100vw - 32px)); padding: 6px; border: 1px solid #405174; border-radius: 12px; background: #10192b; box-shadow: 0 12px 30px #0008; }
+.top-menu-submenu::before { content: ''; position: absolute; top: -7px; right: 0; left: 0; height: 7px; }
+.top-menu .top-menu-submenu a { display: block; padding: 11px 12px; font-size: .78rem; line-height: 1.35; }
+.top-menu .top-menu-submenu a:hover { background: #21436e; color: #fff; }
+.top-menu .top-menu-submenu a[aria-current="page"] { background: #7dd3fc; color: #06111f; }
+.market-back-link { display: inline-flex; align-items: center; text-decoration: none; }
 button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
 .card.history-card { width: min(100%, var(--page-width)); padding: 32px; border-color: #293751; border-radius: 18px; }
 .history-titlebar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
@@ -416,6 +427,8 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 	.site-header { align-items: flex-start; }
 	.top-menu { width: 100%; justify-content: space-between; gap: 0; }
 	.top-menu a { padding: 10px 8px; font-size: .75rem; }
+	.top-menu-dropdown > a { padding-right: 3px; }
+	.top-menu-dropdown-toggle { padding: 0 7px 0 3px; }
 	.history-titlebar { align-items: flex-start; }
 	.history-stats { gap: 8px; }
 	.history-stats > div { padding: 14px 10px; }
@@ -453,6 +466,18 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 .oracle-confidence-card p { margin: 0; color: #c6d5e5; font-size: .76rem; line-height: 1.5; }
 .oracle-confidence-card ul { display: grid; gap: 5px; margin: 0; padding-left: 18px; color: #a9bfd5; font-size: .67rem; line-height: 1.45; }
 .oracle-confidence-card > small { color: #8198b1; font-size: .62rem; line-height: 1.45; }
+.oracle-confidence-chip-container { position: relative; }
+.oracle-confidence-chip { border: 1px solid currentColor; border-radius: 999px; padding: 5px 10px; background: #102333; font: inherit; font-size: .75rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.oracle-confidence-chip.confidence-high { color: #83e8bf; }
+.oracle-confidence-chip.confidence-limited { color: #ffd88d; }
+.oracle-confidence-chip.confidence-unavailable { color: #ffb2be; }
+.oracle-confidence-chip .oracle-confidence-help-icon { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; margin-left: 3px; border: 1px solid currentColor; border-radius: 50%; color: inherit; font-size: .62rem; letter-spacing: 0; }
+.oracle-confidence-chip:focus-visible { outline: 2px solid #9edcff; outline-offset: 2px; }
+.oracle-confidence-tooltip { position: absolute; z-index: 5; top: 100%; right: 0; width: min(350px, calc(100vw - 64px)); box-sizing: border-box; padding: 12px; border: 1px solid #50718e; border-radius: 9px; background: #0c1d2e; color: #e1edf7; box-shadow: 0 8px 24px #0008; font-size: .7rem; line-height: 1.5; }
+.oracle-confidence-tooltip-row { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.oracle-confidence-tooltip-row + .oracle-confidence-tooltip-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid #294866; }
+.oracle-confidence-card header .oracle-confidence-tooltip-row strong { display: grid; align-content: start; gap: 2px; padding-right: 10px; border-right: 1px solid #38546a; color: #e1edf7; font-size: .7rem; overflow-wrap: anywhere; }
+.oracle-confidence-tooltip-row strong small { color: #9cb1c8; font-size: .58rem; font-weight: 600; }
 .oracle-confidence-card.confidence-high { border-color: #286a56; background: #102b25; }
 .oracle-confidence-card.confidence-high header strong { color: #83e8bf; }
 .oracle-confidence-card.confidence-limited { border-color: #735929; background: #2a2418; }

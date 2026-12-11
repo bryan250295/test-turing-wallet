@@ -17,11 +17,8 @@ import {
 } from '../../../shared/src/config/market';
 import { backendData } from '../services/backendClient';
 import { openBoundedWebSocket, type BoundedSocketState } from '../utils/boundedWebSocket';
-import { deriveMarketConfidence } from '../utils/marketConfidence';
-import RecentLearningRounds from '../components/market/RecentLearningRounds';
+import { deriveMarketConfidence, type MarketConfidenceLevel } from '../utils/marketConfidence';
 import OracleSigningReadiness from '../components/market/OracleSigningReadiness';
-import HistoricalThresholdEvidence from '../components/market/HistoricalThresholdEvidence';
-import MarketDeliveryDiagnostics from '../components/market/MarketDeliveryDiagnostics';
 import MarketSourceProvenancePanel from '../components/market/MarketSourceProvenance';
 import { parseMarketSourceProvenance } from '../services/marketSourceProvenance';
 
@@ -33,6 +30,36 @@ const EXAMPLE_MARKET_INPUTS = {
 	walletTbc: '2',
 	roundId: 'learning-round-1',
 };
+
+const CONFIDENCE_LABELS: ReadonlyArray<{ level: MarketConfidenceLevel; label: string; explanation: string }> = [
+	{ level: 'high', label: 'High', explanation: 'A fresh strict quote is available, all sources pass, coverage is complete, and all live WebSocket connections are working.' },
+	{ level: 'limited', label: 'Limited', explanation: 'A fresh reference value is available, but coverage, a quality check, or delivery is degraded. The value may be indicative.' },
+	{ level: 'unavailable', label: 'Unavailable', explanation: 'No usable fresh TBC/USD estimate is available, or the snapshot or a contributing source is stale. The price is hidden until a usable fresh update arrives.' },
+];
+
+function ConfidenceChip({ current }: { current: MarketConfidenceLevel }) {
+	const [hovered, setHovered] = useState(false);
+	const [focused, setFocused] = useState(false);
+	const [pinned, setPinned] = useState(false);
+	const open = hovered || focused || pinned;
+	const label = CONFIDENCE_LABELS.find((item) => item.level === current)?.label ?? 'Unavailable';
+	return (
+		<div className="oracle-confidence-chip-container" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onBlur={(event) => {
+			if (!event.currentTarget.contains(event.relatedTarget)) { setFocused(false); setPinned(false); }
+		}} onKeyDown={(event) => {
+			if (event.key === 'Escape') { setHovered(false); setFocused(false); setPinned(false); }
+		}}>
+			<button type="button" className={`oracle-confidence-chip confidence-${current}`} aria-label={`${label}, current reference confidence. Explain confidence levels`}
+				aria-describedby={open ? 'market-confidence-tooltip' : undefined} onFocus={(event) => setFocused(event.currentTarget.matches(':focus-visible'))}
+				onClick={() => setPinned((previous) => !previous)}>{label} <span className="oracle-confidence-help-icon" aria-hidden="true">?</span></button>
+			{open && <div className="oracle-confidence-tooltip" id="market-confidence-tooltip" role="tooltip">
+				{CONFIDENCE_LABELS.map((item) => <div className="oracle-confidence-tooltip-row" key={item.level}>
+					<strong>{item.label}{item.level === current && <small>Current</small>}</strong><div>{item.explanation}</div>
+				</div>)}
+			</div>}
+		</div>
+	);
+}
 
 function weightPercent(weight: number) {
 	return `${(weight * 100).toFixed(4).replace(/\.?0+$/, '')}%`;
@@ -571,7 +598,7 @@ export default function MarketPage() {
 						<small>{live ? `Updated ${displayTime(live.generatedAt)} · quality policy ${live.qualityPolicy.version} · event-driven backend WebSocket · REST fallback every ${live.fallbackPollSeconds}s · sources stale after ${live.sourceStaleSeconds}s` : 'Connecting to the backend market stream…'}</small>
 					</div>
 					<article className={`oracle-confidence-card confidence-${confidence.level}`}>
-						<header><span>Reference confidence</span><strong>{confidence.label}</strong></header>
+						<header><span>Reference confidence</span><ConfidenceChip current={confidence.level} /></header>
 						<p>{confidence.summary}</p>
 						<ul>{confidence.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
 						{live && <small>Backend decision: {isStrictLive ? live.strictEstimate.reason : live.indicativeEstimate.reason}</small>}
@@ -607,9 +634,6 @@ export default function MarketPage() {
 				{live && <p className="oracle-live-disclaimer">{live.disclaimer}</p>}
 			</section>
 
-			<MarketDeliveryDiagnostics />
-			<RecentLearningRounds />
-			<HistoricalThresholdEvidence />
 
 			<aside className="oracle-learning-notice">
 				<strong>Live-linked learning simulator below.</strong> Step 1 market prices update automatically from the backend aggregator; only the example wallet amount is editable in that step. This is not a signed Oracle report or safe for borrowing and liquidation.
