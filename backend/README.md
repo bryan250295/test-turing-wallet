@@ -909,7 +909,13 @@ Public read-only resources:
   historical reliability summary. The summary reports retained minute-bucket
   completeness, replay-evaluable versus replay-unavailable rounds, strict
   TBC/USD availability, weighted TBC/USDT market-path coverage and per-source
-  acceptance counts. Full market-path coverage does not by itself mean the
+  acceptance counts. Contract v3 also reports fixed-size cadence-continuity
+  evidence: the number of interior gap runs, single- versus multi-minute gaps,
+  the longest and most recent gap, and the longest and trailing recorded runs.
+  Gap timing comes from adjacent retained `bucketStart` values; the retained
+  rows do not contain enough evidence to attribute a gap to downtime, restart,
+  snapshot failure, insert failure or a capture that ran too long. Full
+  market-path coverage does not by itself mean the
   separate USDT/USD conversion passed or that a strict TBC/USD quote existed.
 
 The calibration-evidence response uses one existing bounded history read and a
@@ -918,7 +924,8 @@ is derived inside that replay; it does not add a second database query, another
 recorder, a polling timer or any database write. Its percentages must use only
 `evaluatedRounds` as their denominator, while `replayUnavailableRounds` and
 missing minute buckets remain visibly separate. These retained observations are
-not an uptime SLA. The decision counts are produced only after stored-v1
+not an uptime SLA, and absent buckets are never backfilled with prices that were
+not actually observed. The decision counts are produced only after stored-v1
 integrity and fixed-point replay checks; source acceptance is not proof of price
 truth, source independence, backend integrity or a signed Oracle attestation.
 

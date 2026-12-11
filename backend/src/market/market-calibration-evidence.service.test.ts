@@ -117,7 +117,7 @@ test('publishes a small descriptive-only empty evidence contract without selecti
 		'automaticThresholdSelection', 'activePolicyChanged', 'activePolicyVersion',
 		'replayPolicyVersion', 'window', 'reliability', 'metrics', 'limitations',
 	]);
-	assert.equal(result.schemaVersion, 'market-calibration-evidence-v2');
+	assert.equal(result.schemaVersion, 'market-calibration-evidence-v3');
 	assert.equal(result.purpose, 'descriptive-historical-threshold-evidence');
 	assert.equal(result.status, 'not-calibrated');
 	assert.equal(result.thresholdSelection, 'none');
@@ -139,7 +139,22 @@ test('publishes a small descriptive-only empty evidence contract without selecti
 		basis: 'recomputed-active-v1-decisions',
 		evaluatedRounds: 0,
 		replayUnavailableRounds: 0,
-		capture: { recordedRounds: 0, expectedRounds: 0, missingRounds: 0 },
+		capture: {
+			recordedRounds: 0,
+			expectedRounds: 0,
+			missingRounds: 0,
+			continuity: {
+				basis: 'retained-policy-eligible-minute-buckets',
+				causeAttribution: 'unavailable-from-retained-rounds',
+				gapRunCount: 0,
+				singleBucketGapRuns: 0,
+				multiBucketGapRuns: 0,
+				longestRecordedRunRounds: 0,
+				trailingRecordedRunRounds: 0,
+				longestGap: null,
+				mostRecentGap: null,
+			},
+		},
 		strict: { availableRounds: 0, suspendedRounds: 0 },
 		coverage: { fullRounds: 0, partialRounds: 0, zeroRounds: 0 },
 		sources: MARKET_SOURCE_SPECS.map((source) => ({
@@ -155,6 +170,7 @@ test('publishes a small descriptive-only empty evidence contract without selecti
 	assert.ok(result.metrics.length > 0, 'the empty window still describes every supported metric');
 	assert.ok(result.metrics.every((entry) => entry.sampleCount === 0 && entry.p99 === null));
 	assert.ok(result.limitations.some((entry) => entry.includes('do not select or activate thresholds')));
+	assert.ok(result.limitations.some((entry) => entry.includes('cannot attribute the root cause')));
 	assert.doesNotThrow(() => JSON.stringify(result));
 });
 
@@ -197,7 +213,22 @@ test('projects deterministic nearest-rank evidence and preserves the active poli
 	assert.equal(result.activePolicyChanged, false);
 	assert.ok(!('transitions' in result));
 	assert.ok(!('rounds' in result));
-	assert.deepEqual(result.reliability.capture, { recordedRounds: 2, expectedRounds: 2, missingRounds: 0 });
+	assert.deepEqual(result.reliability.capture, {
+		recordedRounds: 2,
+		expectedRounds: 2,
+		missingRounds: 0,
+		continuity: {
+			basis: 'retained-policy-eligible-minute-buckets',
+			causeAttribution: 'unavailable-from-retained-rounds',
+			gapRunCount: 0,
+			singleBucketGapRuns: 0,
+			multiBucketGapRuns: 0,
+			longestRecordedRunRounds: 2,
+			trailingRecordedRunRounds: 2,
+			longestGap: null,
+			mostRecentGap: null,
+		},
+	});
 	assert.deepEqual(result.reliability.strict, { availableRounds: 2, suspendedRounds: 0 });
 	assert.deepEqual(result.reliability.coverage, { fullRounds: 2, partialRounds: 0, zeroRounds: 0 });
 	assert.ok(result.reliability.sources.every((source) => (
@@ -236,7 +267,30 @@ test('summarizes strict availability, coverage, source acceptance and missing mi
 	const result = await service(records).value.getEvidence();
 	assert.equal(result.reliability.evaluatedRounds, 3);
 	assert.equal(result.reliability.replayUnavailableRounds, 0);
-	assert.deepEqual(result.reliability.capture, { recordedRounds: 3, expectedRounds: 4, missingRounds: 1 });
+	assert.deepEqual(result.reliability.capture, {
+		recordedRounds: 3,
+		expectedRounds: 4,
+		missingRounds: 1,
+		continuity: {
+			basis: 'retained-policy-eligible-minute-buckets',
+			causeAttribution: 'unavailable-from-retained-rounds',
+			gapRunCount: 1,
+			singleBucketGapRuns: 1,
+			multiBucketGapRuns: 0,
+			longestRecordedRunRounds: 2,
+			trailingRecordedRunRounds: 2,
+			longestGap: {
+				previousRecordedBucketStart: '2026-12-08T07:00:00.000Z',
+				nextRecordedBucketStart: '2026-12-08T07:02:00.000Z',
+				missingRounds: 1,
+			},
+			mostRecentGap: {
+				previousRecordedBucketStart: '2026-12-08T07:00:00.000Z',
+				nextRecordedBucketStart: '2026-12-08T07:02:00.000Z',
+				missingRounds: 1,
+			},
+		},
+	});
 	assert.deepEqual(result.reliability.strict, { availableRounds: 1, suspendedRounds: 2 });
 	assert.deepEqual(result.reliability.coverage, { fullRounds: 1, partialRounds: 1, zeroRounds: 1 });
 
@@ -277,6 +331,52 @@ test('keeps full TBC market coverage distinct from strict TBC/USD availability',
 	assert.equal(usdtUsd.rejectedRounds, 1);
 });
 
+test('summarizes multiple gap runs with deterministic longest and most-recent boundaries', async () => {
+	const result = await service([
+		record('101', '2026-12-08T10:00:15.000Z', 1_000),
+		record('102', '2026-12-08T10:01:15.000Z', 1_000),
+		record('103', '2026-12-08T10:04:15.000Z', 1_000),
+		record('104', '2026-12-08T10:05:15.000Z', 1_000),
+		record('105', '2026-12-08T10:08:15.000Z', 1_000),
+		record('106', '2026-12-08T10:10:15.000Z', 1_000),
+	]).value.getEvidence();
+
+	assert.equal(result.reliability.capture.recordedRounds, 6);
+	assert.equal(result.reliability.capture.expectedRounds, 11);
+	assert.equal(result.reliability.capture.missingRounds, 5);
+	assert.deepEqual(result.reliability.capture.continuity, {
+		basis: 'retained-policy-eligible-minute-buckets',
+		causeAttribution: 'unavailable-from-retained-rounds',
+		gapRunCount: 3,
+		singleBucketGapRuns: 1,
+		multiBucketGapRuns: 2,
+		longestRecordedRunRounds: 2,
+		trailingRecordedRunRounds: 1,
+		longestGap: {
+			previousRecordedBucketStart: '2026-12-08T10:01:00.000Z',
+			nextRecordedBucketStart: '2026-12-08T10:04:00.000Z',
+			missingRounds: 2,
+		},
+		mostRecentGap: {
+			previousRecordedBucketStart: '2026-12-08T10:08:00.000Z',
+			nextRecordedBucketStart: '2026-12-08T10:10:00.000Z',
+			missingRounds: 1,
+		},
+	});
+});
+
+test('derives continuity from minute buckets rather than round-ID adjacency', async () => {
+	const result = await service([
+		record('110', '2026-12-08T11:00:15.000Z', 1_000),
+		record('999', '2026-12-08T11:01:15.000Z', 1_000),
+	]).value.getEvidence();
+
+	assert.equal(result.reliability.capture.missingRounds, 0);
+	assert.equal(result.reliability.capture.continuity.gapRunCount, 0);
+	assert.equal(result.reliability.capture.continuity.longestRecordedRunRounds, 2);
+	assert.equal(result.reliability.capture.continuity.trailingRecordedRunRounds, 2);
+});
+
 test('keeps replay-unavailable rounds separate from reliability success and failure counts', async () => {
 	const corrupted = record('81', '2026-12-08T08:00:15.000Z', 1_000);
 	corrupted.snapshot.sources[0]!.quality.accepted = false;
@@ -286,7 +386,22 @@ test('keeps replay-unavailable rounds separate from reliability success and fail
 	assert.equal(result.window.unavailableRounds, 1);
 	assert.equal(result.reliability.evaluatedRounds, 0);
 	assert.equal(result.reliability.replayUnavailableRounds, 1);
-	assert.deepEqual(result.reliability.capture, { recordedRounds: 1, expectedRounds: 1, missingRounds: 0 });
+	assert.deepEqual(result.reliability.capture, {
+		recordedRounds: 1,
+		expectedRounds: 1,
+		missingRounds: 0,
+		continuity: {
+			basis: 'retained-policy-eligible-minute-buckets',
+			causeAttribution: 'unavailable-from-retained-rounds',
+			gapRunCount: 0,
+			singleBucketGapRuns: 0,
+			multiBucketGapRuns: 0,
+			longestRecordedRunRounds: 1,
+			trailingRecordedRunRounds: 1,
+			longestGap: null,
+			mostRecentGap: null,
+		},
+	});
 	assert.deepEqual(result.reliability.strict, { availableRounds: 0, suspendedRounds: 0 });
 	assert.deepEqual(result.reliability.coverage, { fullRounds: 0, partialRounds: 0, zeroRounds: 0 });
 	assert.ok(result.reliability.sources.every((source) => (

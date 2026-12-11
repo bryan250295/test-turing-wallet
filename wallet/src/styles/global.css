@@ -572,6 +572,19 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 .threshold-reliability-summary span { color: #8ba3bd; font-size: .63rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 .threshold-reliability-summary strong { color: #7ce6bc; font-size: .84rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .threshold-reliability-summary small { color: #7f96ae; font-size: .63rem; line-height: 1.45; }
+.threshold-continuity { display: grid; gap: 10px; margin-top: 10px; padding: 12px; border: 1px solid #36546a; border-radius: 9px; background: #081522; }
+.threshold-continuity > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.threshold-continuity > header > div { display: grid; gap: 3px; }
+.threshold-continuity > header strong { color: #d7e5f3; font-size: .74rem; }
+.threshold-continuity > header span,
+.threshold-continuity > header small { color: #7f97af; font-size: .61rem; line-height: 1.45; }
+.threshold-continuity > header small { flex: 0 0 auto; padding: 4px 7px; border: 1px solid #755f27; border-radius: 999px; color: #e8ca77; background: #302712; font-weight: 800; }
+.threshold-continuity-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.threshold-continuity-metrics > div { display: grid; align-content: start; gap: 5px; min-width: 0; padding: 10px; border: 1px solid #253f55; border-radius: 8px; background: #0b1b2b; }
+.threshold-continuity-metrics span { color: #7f98b0; font-size: .59rem; font-weight: 800; letter-spacing: .035em; text-transform: uppercase; }
+.threshold-continuity-metrics strong { color: #7ce6bc; font-size: .76rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.threshold-continuity-metrics small { color: #748ca5; font-size: .58rem; line-height: 1.45; overflow-wrap: anywhere; }
+.threshold-continuity > p { margin: 0; padding-top: 9px; border-top: 1px solid #21394e; color: #8fa6bd; font-size: .62rem; line-height: 1.55; }
 .threshold-reliability-context { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; padding: 9px 11px; border: 1px solid #253e55; border-radius: 8px; color: #8ca4bc; background: #081522; font-size: .65rem; }
 .threshold-reliability-context strong { color: #bfd0e3; font-variant-numeric: tabular-nums; }
 .threshold-reliability-context small { margin-left: auto; color: #7289a2; overflow-wrap: anywhere; }
@@ -717,6 +730,7 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 	.threshold-evidence-window { grid-template-columns: 1fr; }
 	.threshold-reliability > header { grid-template-columns: 1fr; align-items: start; }
 	.threshold-reliability-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.threshold-continuity-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.market-delivery-diagnostics .threshold-evidence-window { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.oracle-market-grid { grid-template-columns: 1fr; }
 	.oracle-input-grid, .oracle-report-grid, .oracle-checks, .oracle-signing-boundaries, .oracle-runtime-summary { grid-template-columns: 1fr; }
@@ -734,6 +748,8 @@ button:focus-visible, summary:focus-visible, .top-menu a:focus-visible { outline
 	.threshold-evidence-error { align-items: stretch; flex-direction: column; }
 	.threshold-evidence-range { grid-template-columns: 1fr; }
 	.threshold-reliability-summary { grid-template-columns: 1fr; }
+	.threshold-continuity > header { flex-direction: column; }
+	.threshold-continuity-metrics { grid-template-columns: 1fr; }
 	.threshold-reliability-context { align-items: flex-start; flex-direction: column; }
 	.threshold-reliability-context small { margin-left: 0; }
 	.market-delivery-diagnostics .threshold-evidence-window { grid-template-columns: 1fr; }

@@ -31,6 +31,10 @@ function countRate(value: number, total: number) {
 	return `${value.toLocaleString()} / ${total.toLocaleString()} · ${rate(value, total)}`;
 }
 
+function minuteCount(value: number) {
+	return `${value.toLocaleString()} ${value === 1 ? 'minute' : 'minutes'}`;
+}
+
 function compactFixed(value: string) {
 	if (!value.includes('.')) return value;
 	return value.replace(/0+$/, '').replace(/\.$/, '');
@@ -124,6 +128,7 @@ export default function HistoricalThresholdEvidence() {
 	}, [load]);
 
 	const groups = evidence ? groupMetrics(evidence.metrics) : [];
+	const continuity = evidence?.reliability.capture.continuity;
 	return (
 		<section className="threshold-evidence" aria-labelledby="threshold-evidence-heading" aria-busy={busy}>
 			<header className="threshold-evidence-heading">
@@ -231,6 +236,45 @@ export default function HistoricalThresholdEvidence() {
 								</small>
 							</div>
 						</div>
+
+						{continuity && (
+							<div className="threshold-continuity" role="note" aria-label="Observed learning-round cadence continuity">
+								<header>
+									<div>
+										<strong>Observed cadence continuity</strong>
+										<span>Derived in memory from the same retained minute buckets; no extra database query or write</span>
+									</div>
+									<small>Gap timing known · root cause not recorded</small>
+								</header>
+								<div className="threshold-continuity-metrics">
+									<div>
+										<span>Interior gap runs</span>
+										<strong>{continuity.gapRunCount.toLocaleString()}</strong>
+										<small>{continuity.singleBucketGapRuns.toLocaleString()} single-minute · {continuity.multiBucketGapRuns.toLocaleString()} multi-minute</small>
+									</div>
+									<div>
+										<span>Largest observed gap</span>
+										<strong>{continuity.longestGap ? minuteCount(continuity.longestGap.missingRounds) : 'None'}</strong>
+										<small>{continuity.longestGap
+											? `${displayTime(continuity.longestGap.previousRecordedBucketStart)} → ${displayTime(continuity.longestGap.nextRecordedBucketStart)}`
+											: 'Every retained bucket is adjacent in this bounded window'}</small>
+									</div>
+									<div>
+										<span>Longest recorded run</span>
+										<strong>{minuteCount(continuity.longestRecordedRunRounds)}</strong>
+										<small>Longest uninterrupted retained sequence inside this evidence window</small>
+									</div>
+									<div>
+										<span>Trailing recorded run</span>
+										<strong>{minuteCount(continuity.trailingRecordedRunRounds)}</strong>
+										<small>Ends at the latest stored bucket; this is not current service uptime</small>
+									</div>
+								</div>
+								<p>
+									These records prove only that expected one-minute buckets are absent. They cannot distinguish backend downtime or restart, a snapshot or insert failure, or a capture cycle that ran too long. Missing periods are never backfilled with unobserved prices.
+								</p>
+							</div>
+						)}
 
 						<div className="threshold-reliability-context">
 							<span>

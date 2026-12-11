@@ -6,7 +6,7 @@ import {
 } from '../../../shared/src/config/market';
 import { backendData } from './backendClient';
 
-export const MARKET_CALIBRATION_EVIDENCE_SCHEMA_VERSION = 'market-calibration-evidence-v2' as const;
+export const MARKET_CALIBRATION_EVIDENCE_SCHEMA_VERSION = 'market-calibration-evidence-v3' as const;
 export const MARKET_CALIBRATION_EVIDENCE_MAX_ROUNDS = 1_440 as const;
 export const MARKET_CALIBRATION_REPLAY_POLICY_VERSION = 'learning-fixed-point-v2' as const;
 
@@ -53,6 +53,24 @@ export interface MarketCalibrationEvidenceReliabilitySource {
 	rejectedRounds: number;
 }
 
+export interface MarketCalibrationEvidenceGapRun {
+	previousRecordedBucketStart: string;
+	nextRecordedBucketStart: string;
+	missingRounds: number;
+}
+
+export interface MarketCalibrationEvidenceContinuity {
+	basis: 'retained-policy-eligible-minute-buckets';
+	causeAttribution: 'unavailable-from-retained-rounds';
+	gapRunCount: number;
+	singleBucketGapRuns: number;
+	multiBucketGapRuns: number;
+	longestRecordedRunRounds: number;
+	trailingRecordedRunRounds: number;
+	longestGap: MarketCalibrationEvidenceGapRun | null;
+	mostRecentGap: MarketCalibrationEvidenceGapRun | null;
+}
+
 export interface MarketCalibrationEvidenceReliability {
 	basis: 'recomputed-active-v1-decisions';
 	evaluatedRounds: number;
@@ -61,6 +79,7 @@ export interface MarketCalibrationEvidenceReliability {
 		recordedRounds: number;
 		expectedRounds: number;
 		missingRounds: number;
+		continuity: MarketCalibrationEvidenceContinuity;
 	};
 	strict: {
 		availableRounds: number;
@@ -226,6 +245,17 @@ function optionalDateTime(value: unknown, message: string) {
 	return parsed;
 }
 
+function minuteBucket(value: unknown, message: string) {
+	const parsed = text(value, message, 64);
+	const milliseconds = Date.parse(parsed);
+	if (!Number.isSafeInteger(milliseconds)
+		|| new Date(milliseconds).toISOString() !== parsed
+		|| milliseconds % 60_000 !== 0) {
+		throw new Error(message);
+	}
+	return parsed;
+}
+
 function fixedPoint(value: unknown, scaleDecimals: 0 | 12, message: string) {
 	const parsed = text(value, message, 80);
 	const pattern = scaleDecimals === 0 ? INTEGER_PATTERN : FIXED_12_PATTERN;
@@ -362,7 +392,7 @@ function parseReliability(
 	}
 
 	const capture = object(candidate.capture, 'Invalid calibration evidence capture summary.');
-	exactKeys(capture, ['recordedRounds', 'expectedRounds', 'missingRounds'], 'Invalid calibration evidence capture fields.');
+	exactKeys(capture, ['recordedRounds', 'expectedRounds', 'missingRounds', 'continuity'], 'Invalid calibration evidence capture fields.');
 	const recordedRounds = count(capture.recordedRounds, 'Invalid calibration evidence recorded count.');
 	const expectedRounds = count(
 		capture.expectedRounds,
@@ -377,6 +407,85 @@ function parseReliability(
 	if (recordedRounds !== inputRounds || expectedRounds < recordedRounds
 		|| expectedRounds - recordedRounds !== missingRounds) {
 		throw new Error('Inconsistent calibration evidence capture counts.');
+	}
+
+	const continuity = object(capture.continuity, 'Invalid calibration evidence continuity summary.');
+	exactKeys(continuity, [
+		'basis', 'causeAttribution', 'gapRunCount', 'singleBucketGapRuns', 'multiBucketGapRuns',
+		'longestRecordedRunRounds', 'trailingRecordedRunRounds', 'longestGap', 'mostRecentGap',
+	], 'Invalid calibration evidence continuity fields.');
+	if (continuity.basis !== 'retained-policy-eligible-minute-buckets'
+		|| continuity.causeAttribution !== 'unavailable-from-retained-rounds') {
+		throw new Error('Unsupported calibration evidence continuity basis.');
+	}
+	const maximumGapRuns = Math.max(0, recordedRounds - 1);
+	const gapRunCount = count(continuity.gapRunCount, 'Invalid calibration evidence gap-run count.', maximumGapRuns);
+	const singleBucketGapRuns = count(
+		continuity.singleBucketGapRuns,
+		'Invalid calibration evidence single-bucket gap count.',
+		gapRunCount,
+	);
+	const multiBucketGapRuns = count(
+		continuity.multiBucketGapRuns,
+		'Invalid calibration evidence multi-bucket gap count.',
+		gapRunCount,
+	);
+	const longestRecordedRunRounds = count(
+		continuity.longestRecordedRunRounds,
+		'Invalid calibration evidence longest recorded run.',
+		recordedRounds,
+	);
+	const trailingRecordedRunRounds = count(
+		continuity.trailingRecordedRunRounds,
+		'Invalid calibration evidence trailing recorded run.',
+		recordedRounds,
+	);
+	if (singleBucketGapRuns + multiBucketGapRuns !== gapRunCount
+		|| (recordedRounds === 0
+			? longestRecordedRunRounds !== 0 || trailingRecordedRunRounds !== 0
+			: longestRecordedRunRounds < 1 || trailingRecordedRunRounds < 1)) {
+		throw new Error('Inconsistent calibration evidence continuity counts.');
+	}
+	const parseGap = (value: unknown, label: string): MarketCalibrationEvidenceGapRun | null => {
+		if (value === null) return null;
+		const gap = object(value, `Invalid calibration evidence ${label} gap.`);
+		exactKeys(
+			gap,
+			['previousRecordedBucketStart', 'nextRecordedBucketStart', 'missingRounds'],
+			`Invalid calibration evidence ${label} gap fields.`,
+		);
+		const previousRecordedBucketStart = minuteBucket(
+			gap.previousRecordedBucketStart,
+			`Invalid calibration evidence ${label} previous bucket.`,
+		);
+		const nextRecordedBucketStart = minuteBucket(
+			gap.nextRecordedBucketStart,
+			`Invalid calibration evidence ${label} next bucket.`,
+		);
+		const gapMissingRounds = count(
+			gap.missingRounds,
+			`Invalid calibration evidence ${label} missing count.`,
+			missingRounds,
+		);
+		const elapsed = Date.parse(nextRecordedBucketStart) - Date.parse(previousRecordedBucketStart);
+		if (gapMissingRounds < 1 || elapsed !== (gapMissingRounds + 1) * 60_000) {
+			throw new Error(`Inconsistent calibration evidence ${label} gap.`);
+		}
+		return { previousRecordedBucketStart, nextRecordedBucketStart, missingRounds: gapMissingRounds };
+	};
+	const longestGap = parseGap(continuity.longestGap, 'longest');
+	const mostRecentGap = parseGap(continuity.mostRecentGap, 'most recent');
+	if (gapRunCount === 0) {
+		if (missingRounds !== 0 || longestGap !== null || mostRecentGap !== null
+			|| singleBucketGapRuns !== 0 || multiBucketGapRuns !== 0
+			|| longestRecordedRunRounds !== recordedRounds || trailingRecordedRunRounds !== recordedRounds) {
+			throw new Error('Inconsistent calibration evidence gap-free continuity.');
+		}
+	} else if (missingRounds === 0 || longestGap === null || mostRecentGap === null
+		|| longestGap.missingRounds < mostRecentGap.missingRounds
+		|| (multiBucketGapRuns === 0 && longestGap.missingRounds !== 1)
+		|| (multiBucketGapRuns > 0 && longestGap.missingRounds < 2)) {
+		throw new Error('Inconsistent calibration evidence gapped continuity.');
 	}
 
 	const strict = object(candidate.strict, 'Invalid calibration evidence strict reliability summary.');
@@ -457,7 +566,22 @@ function parseReliability(
 		basis: 'recomputed-active-v1-decisions',
 		evaluatedRounds: reliabilityEvaluatedRounds,
 		replayUnavailableRounds,
-		capture: { recordedRounds, expectedRounds, missingRounds },
+		capture: {
+			recordedRounds,
+			expectedRounds,
+			missingRounds,
+			continuity: {
+				basis: 'retained-policy-eligible-minute-buckets',
+				causeAttribution: 'unavailable-from-retained-rounds',
+				gapRunCount,
+				singleBucketGapRuns,
+				multiBucketGapRuns,
+				longestRecordedRunRounds,
+				trailingRecordedRunRounds,
+				longestGap,
+				mostRecentGap,
+			},
+		},
 		strict: { availableRounds, suspendedRounds },
 		coverage: { fullRounds, partialRounds, zeroRounds },
 		sources,

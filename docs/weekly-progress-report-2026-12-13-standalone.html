@@ -556,7 +556,7 @@
     <p class="eyebrow" style="color:#72d6ef;">Living weekly project report</p>
     <h1>新一周项目进度、学习与验证报告</h1>
     <p class="cover-subtitle">
-      记录 7–13 Dec 2026 的学习、研究、开发与验证。本周期已完成 Turing/TBC 的 DEX、NFT、TuringUSD 获取路径调查，Wallet 3.2.2／Faucet 与 Transaction History 身份竞态修复、14 TUSD 实际转账及 StableCoin/TUSD 通用历史；Market 页现已把 coverage、quality、freshness 与 delivery evidence 统一解释为 High／Limited／Unavailable，显示最近 1,440 个 learning rounds 的只读历史阈值证据，并以共享订阅、语义去重、限频及零数据库写入的进程内交付指标降低并量测浏览器行情交付成本。新增的按需 diagnostics UI 只有用户点击才读取一次；Market stream v3 显示 5 条实时来源路径且诚实标记全部 payload 均未签名。9 Dec 完成静态资产身份分级，并把 5 个来源的 WebSocket／REST request symbol 收敛到同一个 typed catalog；10 Dec 再完成手动、零持久化 metadata drift verifier、LBank V3 catalog 迁移及只读 historical reliability summary。新摘要把 capture gaps、replay unavailable、strict TBC/USD availability、weighted TBC/USDT market coverage 与每来源 acceptance 分开显示，复用既有查询与 60 秒缓存，不新增 timer 或 database write。
+      记录 7–13 Dec 2026 的学习、研究、开发与验证。本周期已完成 Turing/TBC 的 DEX、NFT、TuringUSD 获取路径调查，Wallet 3.2.2／Faucet 与 Transaction History 身份竞态修复、14 TUSD 实际转账及 StableCoin/TUSD 通用历史；Market 页现已把 coverage、quality、freshness 与 delivery evidence 统一解释为 High／Limited／Unavailable，显示最近 1,440 个 learning rounds 的只读历史阈值证据，并以共享订阅、语义去重、限频及零数据库写入的进程内交付指标降低并量测浏览器行情交付成本。新增的按需 diagnostics UI 只有用户点击才读取一次；Market stream v3 显示 5 条实时来源路径且诚实标记全部 payload 均未签名。9 Dec 完成静态资产身份分级，并把 5 个来源的 WebSocket／REST request symbol 收敛到同一个 typed catalog；10 Dec 再完成手动、零持久化 metadata drift verifier、LBank V3 catalog 迁移及只读 historical reliability summary。Reliability contract v3 进一步把 2,462 个 missing buckets 解释为 25 段 runtime capture discontinuity，显示最大缺口、最长与末尾连续记录段；这些统计复用既有查询与 60 秒缓存，不新增 timer、database read 或 write，也不会伪造回填未观察到的价格。
     </p>
 
     <div class="cover-meta">
@@ -570,15 +570,15 @@
       </div>
       <div>
         <small>Document status</small>
-        <strong>Reliability v2 live · Market 239 pass</strong>
+        <strong>Reliability v3 verified · Market 241 pass</strong>
       </div>
       <div>
         <small>Current evidence</small>
-        <strong>20 completed tasks · 303 automated checks · 35 live/runtime observations</strong>
+        <strong>21 completed tasks · 307 automated checks · 36 live/runtime observations</strong>
       </div>
     </div>
 
-    <div class="page-footer" style="color:#9fc8da;">Living report · 7–13 Dec 2026 · Updated 10 Dec 2026</div>
+    <div class="page-footer" style="color:#9fc8da;">Living report · 7–13 Dec 2026 · Updated 11 Dec 2026</div>
     <div class="page-number" style="color:#9fc8da;">01</div>
   </section>
 
@@ -587,7 +587,7 @@
     <h2>新周期已开始累计学习与研究证据</h2>
 
     <div class="callout green">
-      <strong>状态：</strong>7–10 Dec 已完成生态研究、Wallet／Faucet 兼容修复、Transaction History 身份与账户切换竞态保护、14 TUSD 实际转账、StableCoin/TUSD 通用历史，以及 Market 参考报价可信度层。Historical evidence 现在同时提供 23 项阈值分布和版本化 reliability summary，但不自动选择阈值或修改 active policy。成本审查后完成浏览器行情交付优化、进程内零数据库写入指标及按需 diagnostics UI。9 Dec 完成 Market stream v3 来源追溯、静态 <code>market-asset-identity-v1</code> 与 transport-aware request symbol catalog。10 Dec 完成 opt-in metadata drift verifier、LBank V3 trading-product catalog 迁移，以及复用既有 1,440-row read／60 秒 cache 的只读 reliability v2。最新 Live reliability API 为 1,440/1,440 evaluated、0 replay unavailable、1,368 strict available；完整 Market suite 239 pass／0 fail／1 PostgreSQL-only skip，backend／wallet typecheck 与 wallet production build 均通过。
+      <strong>状态：</strong>7–10 Dec 已完成生态研究、Wallet／Faucet 兼容修复、Transaction History 身份与账户切换竞态保护、14 TUSD 实际转账、StableCoin/TUSD 通用历史，以及 Market 参考报价可信度层。Historical evidence 现在同时提供 23 项阈值分布和版本化 reliability summary，但不自动选择阈值或修改 active policy。成本审查后完成浏览器行情交付优化、进程内零数据库写入指标及按需 diagnostics UI。9 Dec 完成 Market stream v3 来源追溯、静态 <code>market-asset-identity-v1</code> 与 transport-aware request symbol catalog。10 Dec 完成 opt-in metadata drift verifier、LBank V3 trading-product catalog 迁移，以及复用既有 1,440-row read／60 秒 cache 的只读 reliability v3。历史数据检查确认 2,462 个 missing buckets 分布在 25 段内部断档，长停顿占绝大多数；新版 UI 明确显示 continuity，但不会把现有 rows 无法证明的停机原因写成事实。完整 Market suite 241 pass／0 fail／1 PostgreSQL-only skip，backend／wallet typecheck 与 wallet production build 均通过。
     </div>
 
     <div class="callout amber">
@@ -596,10 +596,10 @@
 
     <p class="section-label">Current reporting baseline</p>
     <div class="metrics">
-      <div class="metric"><strong>20</strong><span>新周期完成事项</span></div>
-      <div class="metric"><strong>303</strong><span>297 个去重 tests + 6 项 build／type 检查</span></div>
-      <div class="metric"><strong>35</strong><span>新周期手动／Live 观察</span></div>
-      <div class="metric"><strong>56</strong><span>新周期研究／学习结论</span></div>
+      <div class="metric"><strong>21</strong><span>新周期完成事项</span></div>
+      <div class="metric"><strong>307</strong><span>301 个去重 tests + 6 项 build／type 检查</span></div>
+      <div class="metric"><strong>36</strong><span>新周期手动／Live 观察</span></div>
+      <div class="metric"><strong>62</strong><span>新周期研究／学习结论</span></div>
     </div>
 
     <p class="section-label">Confidence &amp; historical evidence status</p>
@@ -617,7 +617,7 @@
       <div class="card panel">
         <span class="badge green">Implemented · descriptive</span>
         <h3>Historical threshold + reliability evidence</h3>
-        <p class="muted">同一只读 replay 显示 23 项分布，并把 capture、strict、market coverage、source acceptance 与 replay unavailable 分开；不激活 policy。</p>
+        <p class="muted">同一只读 replay 显示 23 项分布，并把 capture、strict、market coverage、source acceptance、replay unavailable 与 runtime continuity 分开；不激活 policy。</p>
       </div>
       <div class="card panel">
         <span class="badge green">Implemented + verified</span>
@@ -750,9 +750,9 @@
         </tr>
       </thead>
       <tbody>
-        <tr><td>Completed work</td><td class="status-pass">20 项完成</td><td>除生态研究、Wallet／Faucet、TUSD history 与账户竞态工作外，现已完成 Market 可信度标签、freshness fail-closed、1,440 rounds 历史证据、低成本 public WebSocket delivery、零写入交付指标、按需 diagnostics、live source provenance、静态交易所资产身份分级、统一 request-symbol catalog、手动零持久化 metadata drift verifier、LBank V3 metadata 迁移，以及 historical reliability v2。</td></tr>
-        <tr><td>Learning outcome</td><td class="status-pass">56 项可复述结论</td><td>实时行情适合 WebSocket，按需 catalog 审核适合 REST；历史 reliability 必须把 retained capture、replay eligibility、strict TBC/USD、weighted TBC/USDT market coverage 与 source acceptance 分开。Full market coverage 不等于 strict USD output，缺失 minute bucket 也不能被成功率分母掩盖。</td></tr>
-        <tr><td>Verification evidence</td><td class="status-pass">Research + code + 303 automated + 35 Live/runtime</td><td>reliability backend focused 9/9、wallet strict parser 23/23、完整 Market suite 239 pass／0 fail／1 PostgreSQL-only skip、backend／wallet typecheck 与 wallet production build 通过。10 Dec Live API 与 headless browser 均显示 v2 reliability。</td></tr>
+        <tr><td>Completed work</td><td class="status-pass">21 项完成</td><td>除生态研究、Wallet／Faucet、TUSD history 与账户竞态工作外，现已完成 Market 可信度标签、freshness fail-closed、1,440 rounds 历史证据、低成本 public WebSocket delivery、零写入交付指标、按需 diagnostics、live source provenance、静态交易所资产身份分级、统一 request-symbol catalog、手动零持久化 metadata drift verifier、LBank V3 metadata 迁移，以及 historical reliability v3 runtime continuity。</td></tr>
+        <tr><td>Learning outcome</td><td class="status-pass">62 项可复述结论</td><td>实时行情适合 WebSocket，按需 catalog 审核适合 REST；历史 reliability 必须把 retained capture、replay eligibility、strict TBC/USD、weighted TBC/USDT market coverage 与 source acceptance 分开。Missing bucket 证明 recorder continuity 中断，但 rows 本身不能证明具体 root cause；长期连续证据需要 always-on runtime，不能用伪回填替代。</td></tr>
+        <tr><td>Verification evidence</td><td class="status-pass">Research + code + 307 automated + 36 Live/runtime</td><td>reliability v3 backend focused 11/11、wallet strict parser 25/25、完整 Market suite 241 pass／0 fail／1 PostgreSQL-only skip、backend／wallet typecheck 与 wallet production build 通过。10 Dec 只读历史检查量化 25 段 gap；此前 Live API 与 headless browser 已验证 v2 foundation，本轮不宣称新的 v3 browser observation。</td></tr>
         <tr><td>Current limitation</td><td class="status-pass">显示范围无阻断；全部 evidence 仍 unsigned</td><td>5/5 metadata 与历史接受率都不证明单笔价格真实、backend 未篡改、资产可兑付、独立节点或 immutable identity。Reliability 仅描述 bounded retained learning rounds，不是 uptime SLA 或生产 Oracle proof。</td></tr>
         <tr><td>Pre-period preparation</td><td class="status-pass">已记录 1 项审查</td><td>5 Dec Oracle 完成度审查；不计入 7–13 Dec 指标，详见下一页。</td></tr>
       </tbody>
@@ -911,7 +911,7 @@
   </section>
 
   <section class="page" id="page-7">
-    <p class="eyebrow">TuringUSD acquisition research · 7 Dec 2026</p>
+    <p class="eyebrow">TuringUSD acquisition research · 7 Dec · OTC learning 11 Dec 2026</p>
     <h2>通过 DEX／NFT 获取 TUSD：能转移，不能创造</h2>
 
     <div class="callout green">
@@ -938,7 +938,8 @@
         <tr><td>抵押 TBC 借款</td><td>会，但同时产生债务</td><td>Live app 与 protocol API 显示 testnet vault／borrow 流程。</td><td class="status-pass">已确认</td></tr>
         <tr><td>TBC→TUSD DEX swap</td><td>不会，只移动池中库存</td><td>需同一 TuringUSD 合约、兼容池、初始 TUSD、真实流动性与 slippage 保护；未发现 live pair。</td><td class="status-watch">未证明</td></tr>
         <tr><td>出售 NFT 收 TUSD</td><td>不会，只由买家付款</td><td>需买家持有 TUSD，以及挂牌／托管／原子交换；TBC721 与钱包转账能力不等于 marketplace。</td><td class="status-watch">未证明</td></tr>
-        <tr><td>其他持有人转账／OTC</td><td>不会</td><td>需要可信对手方持有完全相同的 TuringUSD；普通转账不直接减少 vault 债务，仍需调用 repay。</td><td class="status-watch">条件式可行</td></tr>
+        <tr><td>TUSD 钱包转账</td><td>不会</td><td>Wallet 2 → Wallet 1 的 14 TUSD 已确认；双侧 history 返回同一交易。转账不自动偿还 vault 债务。</td><td class="status-pass">转账已验证</td></tr>
+        <tr><td>场外交易 OTC</td><td>不会</td><td>双方约价后分别转 TBC 与相同网络／合约的 TUSD；两笔独立转账可能只完成一边。自己的两个钱包互转不增加合计资产。</td><td class="status-watch">完整交换未实测</td></tr>
         <tr><td>外部 TrueUSD（同为 TUSD）</td><td>不是同一资产</td><td>ticker 相同但网络、合约与发行人不同；没有已验证 bridge，不能用于偿还 TuringUSD。</td><td class="status-stop">不可混用</td></tr>
         <tr><td>再借 TUSD 偿还旧债</td><td>新增供应也新增债务</td><td>只会把债务移到另一 vault／提高总风险，不产生净价值，且继续面对利息与清算。</td><td class="status-stop">不是解决方案</td></tr>
       </tbody>
@@ -1562,7 +1563,7 @@
     <h2>同一份历史 replay 现在能解释“过去有多稳定”，且不增加持续费用</h2>
 
     <div class="callout green">
-      <strong>完成结果：</strong><code>market-calibration-evidence-v2</code> 在既有 Historical Threshold Evidence response 中加入严格验证的 reliability summary。它把 retained capture、replay eligibility、strict TBC/USD availability、weighted TBC/USDT market coverage 与每来源 availability／acceptance 分开；前端只用可评估轮次作成功率分母，缺失 minute bucket 和 replay-unavailable 永远单独显示。
+      <strong>完成结果：</strong><code>market-calibration-evidence-v2</code> 首先在既有 Historical Threshold Evidence response 中建立严格验证的 reliability summary；本页保留该 foundation 的完成证据。它把 retained capture、replay eligibility、strict TBC/USD availability、weighted TBC/USDT market coverage 与每来源 availability／acceptance 分开。10 Dec 后续已升级为 v3 runtime continuity，详见第 18 页。
     </div>
 
     <p class="section-label">Zero-additional-cost evidence path</p>
@@ -1617,13 +1618,76 @@
     </div>
 
     <div class="decision-box">
-      <h3>Next step</h3>
-      <p>先累积更连续的 observation window，并人工分析 2,462 个 missing minute buckets 的运行原因；在样本覆盖更稳定前，不自动选择 threshold、不把历史比率接入借贷／清算，也不新增 cron、第二条数据库查询或新的持久化系统。</p>
+      <h3>Next step status</h3>
+      <p>2,462 个 missing minute buckets 的分段与运行原因审查已完成，并以固定大小 continuity summary 实现，详见第 18 页。边界不变：不自动选择 threshold、不把历史比率接入借贷／清算，也不新增 cron、第二条数据库查询或新的持久化系统。</p>
     </div>
 
     <p class="tiny muted">Evidence type: implementation + 9 backend focused tests + 23 wallet parser tests + complete Market regression + backend/wallet typecheck + wallet production build + one Live API inspection + one fresh-profile headless browser inspection on 10 Dec 2026. The 1,440-row response is bounded and cached for 60 seconds. No secret, credential, session token, response-body dump or full wallet data is included.</p>
-    <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Historical reliability v2</div>
+    <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Historical reliability foundation</div>
     <div class="page-number">17</div>
+  </section>
+
+  <section class="page" id="page-18">
+    <p class="eyebrow">Runtime capture continuity · 10 Dec 2026</p>
+    <h2>2,462 个 missing buckets 已被拆成 25 段可解释断档，且没有增加数据库费用</h2>
+
+    <div class="callout green">
+      <strong>完成结果：</strong><code>market-calibration-evidence-v3</code> 复用同一批最多 1,440 条 retained rows，在内存扫描相邻的 canonical <code>bucketStart</code>，新增 gap-run 数量、单分钟／多分钟分类、最大与最近缺口、最长与末尾连续记录段。Market UI 明确写出“缺口时间可知、具体原因未记录”，不会把 recorder continuity 误当成交易所 uptime 或价格真实性。
+    </div>
+
+    <p class="section-label">Fixed-size, zero-extra-storage path</p>
+    <div class="flow-row">
+      <div class="flow-step done"><strong>1 · Existing rows</strong><span>同一 ≤1,440-row query</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step done"><strong>2 · Adjacent buckets</strong><span>只认 60-second cadence</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step done"><strong>3 · O(n) scan</strong><span>gap + recorded-run summary</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-step done"><strong>4 · Fixed response</strong><span>不返回全部 gap list</span></div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><strong>25</strong><span>interior gap runs</span></div>
+      <div class="metric"><strong>1,097 min</strong><span>largest observed gap</span></div>
+      <div class="metric"><strong>94.27%</strong><span>missing in gaps &gt;30 min</span></div>
+      <div class="metric"><strong>0</strong><span>new query／write／timer／table</span></div>
+    </div>
+
+    <table class="compact">
+      <thead><tr><th style="width:25%;">证据</th><th style="width:25%;">10 Dec 只读观察</th><th style="width:50%;">正确解释</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Bounded window</strong></td><td>1,440 recorded／3,902 expected<br><strong>2,462 missing</strong></td><td>首尾 retained bucket 之间的内部 cadence 缺口；不是 duplicate、不是 window 外的时间，也不进入成功率分母。</td></tr>
+        <tr><td><strong>Gap distribution</strong></td><td>25 段；&gt;30 min 共 2,321<br><strong>占 94.27%</strong></td><td>缺失主要由少量长停顿形成，不是大量零散的单分钟 market rejection。最大一段为 1,097 分钟。</td></tr>
+        <tr><td><strong>Recorder semantics</strong></td><td>suspended quote 仍会保存<br><strong>停止期间不 backfill</strong></td><td>交易所 unavailable／Quality Gate rejected 不会自然形成 missing row；backend 未运行、snapshot／insert 失败或 capture 过慢都可能形成 gap。</td></tr>
+        <tr><td><strong>Trailing continuity</strong></td><td>检查时最近 61／61 分钟连续<br><strong>latest bucket 无 tail lag</strong></td><td>只证明检查时 retained sequence 连续；不是长期服务 uptime SLA，也不会消除较早的 25 段缺口。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2">
+      <div class="card panel">
+        <span class="badge green">Automated verification</span>
+        <h3>Backend 11/11 · Wallet 25/25</h3>
+        <p class="small muted">覆盖空窗、连续窗口、多段 gap、最长 gap 固定 tie-break、round-ID 跳号不误判、replay-unavailable 仍属于 continuity、tampered counts／timestamp geometry fail-closed。完整 Market suite 241 pass／0 fail／1 PostgreSQL-only skip；backend／wallet typecheck、wallet 559-module production build 与 <code>git diff --check</code> 通过。</p>
+      </div>
+      <div class="card panel">
+        <span class="badge">Manual / data inspection</span>
+        <h3>25 gaps · 0 duplicate buckets</h3>
+        <p class="small muted">只读检查最近 1,440 rows，确认 2,462 missing 与 25 段相邻 bucket discontinuity 精确对账。<strong>Inference：</strong>长缺口分布与 recorder lifecycle 一致，主要风险是本地 runtime 没有持续运行，而不是 source quality rejection；现有 rows 仍不能逐段证明唯一 root cause。</p>
+      </div>
+    </div>
+
+    <div class="callout amber">
+      <strong>Current limitation：</strong>v3 能证明“何时断、断多久、连续多久”，不能从成功保存的 rows 反推某段究竟由关机／休眠、restart、snapshot failure、insert failure 或 slow capture 引起。本轮不宣称新的 v3 Live browser／API 观察；完成证据来自 deterministic tests、production build、代码路径审查与只读历史数据检查。
+    </div>
+
+    <div class="decision-box">
+      <h3>Next step</h3>
+      <p>先让 recorder 在现有环境连续运行至少 24 小时，再比较新窗口的 gap-run count 与 trailing run；若目标升级为长期连续历史，再部署到 24/7 always-on runtime。不要回填停机期间未实际观察到的价格，也暂不新增 retry queue、Kafka、Redis 或第二套持久化。</p>
+    </div>
+
+    <p class="tiny muted">Evidence type: implementation + 11 backend focused tests + 25 wallet parser tests + complete Market regression + backend/wallet typecheck + wallet production build + deterministic recorder/repository review + one read-only historical data inspection on 10 Dec 2026. No secret, credential, session token, response-body dump or full wallet data is included.</p>
+    <div class="page-footer">Weekly progress · 7–13 Dec 2026 · Runtime continuity v3</div>
+    <div class="page-number">18</div>
   </section>
 
 </body>

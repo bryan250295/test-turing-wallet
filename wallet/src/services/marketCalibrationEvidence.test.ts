@@ -24,7 +24,7 @@ function currentLimit(metric: string, pair: string) {
 
 function evidence(): Record<string, unknown> {
 	return {
-		schemaVersion: 'market-calibration-evidence-v2',
+		schemaVersion: 'market-calibration-evidence-v3',
 		purpose: 'descriptive-historical-threshold-evidence',
 		status: 'not-calibrated',
 		thresholdSelection: 'none',
@@ -37,7 +37,7 @@ function evidence(): Record<string, unknown> {
 			firstRoundId: '100',
 			throughRoundId: '107',
 			firstGeneratedAt: '2026-12-08T00:00:00.000Z',
-			lastGeneratedAt: '2026-12-08T00:07:00.000Z',
+			lastGeneratedAt: '2026-12-08T00:09:00.000Z',
 			inputRounds: 8,
 			evaluatedRounds: 6,
 			unavailableRounds: 2,
@@ -46,7 +46,30 @@ function evidence(): Record<string, unknown> {
 			basis: 'recomputed-active-v1-decisions',
 			evaluatedRounds: 6,
 			replayUnavailableRounds: 2,
-			capture: { recordedRounds: 8, expectedRounds: 10, missingRounds: 2 },
+			capture: {
+				recordedRounds: 8,
+				expectedRounds: 10,
+				missingRounds: 2,
+				continuity: {
+					basis: 'retained-policy-eligible-minute-buckets',
+					causeAttribution: 'unavailable-from-retained-rounds',
+					gapRunCount: 2,
+					singleBucketGapRuns: 2,
+					multiBucketGapRuns: 0,
+					longestRecordedRunRounds: 5,
+					trailingRecordedRunRounds: 1,
+					longestGap: {
+						previousRecordedBucketStart: '2026-12-08T00:01:00.000Z',
+						nextRecordedBucketStart: '2026-12-08T00:03:00.000Z',
+						missingRounds: 1,
+					},
+					mostRecentGap: {
+						previousRecordedBucketStart: '2026-12-08T00:07:00.000Z',
+						nextRecordedBucketStart: '2026-12-08T00:09:00.000Z',
+						missingRounds: 1,
+					},
+				},
+			},
 			strict: { availableRounds: 2, suspendedRounds: 4 },
 			coverage: { fullRounds: 3, partialRounds: 2, zeroRounds: 1 },
 			sources: MARKET_SOURCE_SPECS.map((source, index) => {
@@ -122,7 +145,7 @@ test('parser accepts and sanitizes the complete fixed non-activation contract', 
 		firstRoundId: '100',
 		throughRoundId: '107',
 		firstGeneratedAt: '2026-12-08T00:00:00.000Z',
-		lastGeneratedAt: '2026-12-08T00:07:00.000Z',
+		lastGeneratedAt: '2026-12-08T00:09:00.000Z',
 		inputRounds: 8,
 		evaluatedRounds: 6,
 		unavailableRounds: 2,
@@ -144,7 +167,22 @@ test('parser accepts an empty bounded window with null timestamps and percentile
 	Object.assign(reliabilityOf(candidate), {
 		evaluatedRounds: 0,
 		replayUnavailableRounds: 0,
-		capture: { recordedRounds: 0, expectedRounds: 0, missingRounds: 0 },
+		capture: {
+			recordedRounds: 0,
+			expectedRounds: 0,
+			missingRounds: 0,
+			continuity: {
+				basis: 'retained-policy-eligible-minute-buckets',
+				causeAttribution: 'unavailable-from-retained-rounds',
+				gapRunCount: 0,
+				singleBucketGapRuns: 0,
+				multiBucketGapRuns: 0,
+				longestRecordedRunRounds: 0,
+				trailingRecordedRunRounds: 0,
+				longestGap: null,
+				mostRecentGap: null,
+			},
+		},
 		strict: { availableRounds: 0, suspendedRounds: 0 },
 		coverage: { fullRounds: 0, partialRounds: 0, zeroRounds: 0 },
 		sources: MARKET_SOURCE_SPECS.map((source) => ({
@@ -190,9 +228,9 @@ test('parser rejects unknown top-level and nested fields', () => {
 	assert.throws(() => parseMarketCalibrationEvidence(reliability), /strict reliability fields/);
 });
 
-test('parser rejects the superseded v1 schema', () => {
+test('parser rejects the superseded v2 schema', () => {
 	const candidate = evidence();
-	candidate.schemaVersion = 'market-calibration-evidence-v1';
+	candidate.schemaVersion = 'market-calibration-evidence-v2';
 	assert.throws(() => parseMarketCalibrationEvidence(candidate), /Unsupported or activating/);
 });
 
@@ -245,6 +283,42 @@ test('parser rejects capture counts that do not reconcile with the retained inpu
 	const expectedBelowRecorded = evidence();
 	(reliabilityOf(expectedBelowRecorded).capture as Record<string, unknown>).expectedRounds = 7;
 	assert.throws(() => parseMarketCalibrationEvidence(expectedBelowRecorded), /capture counts/);
+});
+
+test('parser rejects tampered continuity counts, identity and gap geometry', () => {
+	const badBasis = evidence();
+	((reliabilityOf(badBasis).capture as Record<string, unknown>).continuity as Record<string, unknown>).basis = 'service-uptime';
+	assert.throws(() => parseMarketCalibrationEvidence(badBasis), /continuity basis/);
+
+	const badRunTotal = evidence();
+	((reliabilityOf(badRunTotal).capture as Record<string, unknown>).continuity as Record<string, unknown>).singleBucketGapRuns = 1;
+	assert.throws(() => parseMarketCalibrationEvidence(badRunTotal), /continuity counts/);
+
+	const badGeometry = evidence();
+	const continuity = (reliabilityOf(badGeometry).capture as Record<string, unknown>).continuity as Record<string, unknown>;
+	(continuity.longestGap as Record<string, unknown>).nextRecordedBucketStart = '2026-12-08T00:04:00.000Z';
+	assert.throws(() => parseMarketCalibrationEvidence(badGeometry), /longest gap/);
+
+	const badMinute = evidence();
+	const latest = ((reliabilityOf(badMinute).capture as Record<string, unknown>).continuity as Record<string, unknown>).mostRecentGap as Record<string, unknown>;
+	latest.previousRecordedBucketStart = '2026-12-08T00:07:01.000Z';
+	assert.throws(() => parseMarketCalibrationEvidence(badMinute), /most recent previous bucket/);
+});
+
+test('parser rejects gap summaries that contradict missing-bucket continuity', () => {
+	const missingSummary = evidence();
+	const continuity = (reliabilityOf(missingSummary).capture as Record<string, unknown>).continuity as Record<string, unknown>;
+	continuity.gapRunCount = 0;
+	continuity.singleBucketGapRuns = 0;
+	continuity.longestGap = null;
+	continuity.mostRecentGap = null;
+	assert.throws(() => parseMarketCalibrationEvidence(missingSummary), /gap-free continuity/);
+
+	const wrongLongest = evidence();
+	const wrongContinuity = (reliabilityOf(wrongLongest).capture as Record<string, unknown>).continuity as Record<string, unknown>;
+	wrongContinuity.multiBucketGapRuns = 1;
+	wrongContinuity.singleBucketGapRuns = 1;
+	assert.throws(() => parseMarketCalibrationEvidence(wrongLongest), /gapped continuity/);
 });
 
 test('parser rejects strict and coverage counts outside the evaluable denominator', () => {
@@ -321,7 +395,7 @@ test('parser rejects reversed numeric round boundaries', () => {
 
 test('parser rejects reversed historical timestamp boundaries', () => {
 	const candidate = evidence();
-	windowOf(candidate).firstGeneratedAt = '2026-12-08T00:08:00.000Z';
+	windowOf(candidate).firstGeneratedAt = '2026-12-08T00:10:00.000Z';
 	assert.throws(() => parseMarketCalibrationEvidence(candidate), /timestamp boundaries are reversed/);
 });
 

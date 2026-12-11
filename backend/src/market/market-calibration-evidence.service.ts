@@ -20,7 +20,7 @@ import {
 	type MarketLearningRoundReplayRecord,
 } from './market-rounds.repository';
 
-export const MARKET_CALIBRATION_EVIDENCE_SCHEMA_VERSION = 'market-calibration-evidence-v2' as const;
+export const MARKET_CALIBRATION_EVIDENCE_SCHEMA_VERSION = 'market-calibration-evidence-v3' as const;
 export const MARKET_CALIBRATION_EVIDENCE_CACHE_MS = 60_000;
 export const MARKET_CALIBRATION_EVIDENCE_RUNTIME = Symbol('MARKET_CALIBRATION_EVIDENCE_RUNTIME');
 
@@ -38,6 +38,7 @@ const CALIBRATION_LIMITATIONS = [
 	'Future timestamp lead is checked by the quality gate but is not summarized as a percentile distribution.',
 	'Reliability rates describe only replay-evaluable retained one-minute rounds; replay-unavailable rounds stay separate and are never counted as accepted or rejected.',
 	'Capture completeness covers only the bounded interval between the first and last retained round; it is not a service uptime SLA.',
+	'Missing cadence buckets prove only an observed gap in the retained policy-eligible sequence; retained rounds cannot attribute the root cause.',
 	'Full weighted coverage describes the TBC/USDT market paths only; the separate USDT/USD conversion can still suspend the strict TBC/USD quote.',
 	'Source acceptance does not prove price truth, source independence, backend integrity, asset redeemability or execution safety.',
 	'This evidence is unsigned and is not a production price proof for trading, borrowing or liquidation.',
@@ -53,6 +54,24 @@ export interface MarketHistoricalReliabilitySource {
 	rejectedRounds: number;
 }
 
+export interface MarketHistoricalGapRun {
+	previousRecordedBucketStart: string;
+	nextRecordedBucketStart: string;
+	missingRounds: number;
+}
+
+export interface MarketHistoricalContinuity {
+	basis: 'retained-policy-eligible-minute-buckets';
+	causeAttribution: 'unavailable-from-retained-rounds';
+	gapRunCount: number;
+	singleBucketGapRuns: number;
+	multiBucketGapRuns: number;
+	longestRecordedRunRounds: number;
+	trailingRecordedRunRounds: number;
+	longestGap: MarketHistoricalGapRun | null;
+	mostRecentGap: MarketHistoricalGapRun | null;
+}
+
 export interface MarketHistoricalReliability {
 	basis: 'recomputed-active-v1-decisions';
 	evaluatedRounds: number;
@@ -61,6 +80,7 @@ export interface MarketHistoricalReliability {
 		recordedRounds: number;
 		expectedRounds: number;
 		missingRounds: number;
+		continuity: MarketHistoricalContinuity;
 	};
 	strict: {
 		availableRounds: number;
@@ -161,6 +181,112 @@ function assertStoredRecord(
 	return { roundId, generatedAtMs: generatedAt, bucketStartMs: bucketStart };
 }
 
+function historicalCapture(
+	records: readonly MarketLearningRoundReplayRecord[],
+): MarketHistoricalReliability['capture'] {
+	const emptyContinuity: MarketHistoricalContinuity = {
+		basis: 'retained-policy-eligible-minute-buckets',
+		causeAttribution: 'unavailable-from-retained-rounds',
+		gapRunCount: 0,
+		singleBucketGapRuns: 0,
+		multiBucketGapRuns: 0,
+		longestRecordedRunRounds: 0,
+		trailingRecordedRunRounds: 0,
+		longestGap: null,
+		mostRecentGap: null,
+	};
+	if (records.length === 0) {
+		return { recordedRounds: 0, expectedRounds: 0, missingRounds: 0, continuity: emptyContinuity };
+	}
+
+	const cadenceMs = MARKET_LEARNING_ROUND_POLICY.cadenceMs;
+	const firstBucketMs = Date.parse(records[0]!.bucketStart);
+	const lastBucketMs = Date.parse(records.at(-1)!.bucketStart);
+	const expectedRounds = ((lastBucketMs - firstBucketMs) / cadenceMs) + 1;
+	if (!Number.isSafeInteger(expectedRounds) || expectedRounds < records.length) {
+		throw new Error('Reliability capture window is inconsistent with retained minute buckets.');
+	}
+
+	let gapRunCount = 0;
+	let singleBucketGapRuns = 0;
+	let multiBucketGapRuns = 0;
+	let missingRounds = 0;
+	let currentRecordedRunRounds = 1;
+	let longestRecordedRunRounds = 1;
+	let longestGap: MarketHistoricalGapRun | null = null;
+	let mostRecentGap: MarketHistoricalGapRun | null = null;
+
+	for (let index = 1; index < records.length; index += 1) {
+		const previous = records[index - 1]!;
+		const current = records[index]!;
+		const previousBucketMs = Date.parse(previous.bucketStart);
+		const currentBucketMs = Date.parse(current.bucketStart);
+		const bucketDelta = currentBucketMs - previousBucketMs;
+		if (!Number.isSafeInteger(bucketDelta) || bucketDelta < cadenceMs || bucketDelta % cadenceMs !== 0) {
+			throw new Error('Reliability continuity contains an invalid minute-bucket interval.');
+		}
+		const gapMissingRounds = (bucketDelta / cadenceMs) - 1;
+		if (gapMissingRounds === 0) {
+			currentRecordedRunRounds += 1;
+			longestRecordedRunRounds = Math.max(longestRecordedRunRounds, currentRecordedRunRounds);
+			continue;
+		}
+
+		gapRunCount += 1;
+		missingRounds += gapMissingRounds;
+		if (gapMissingRounds === 1) singleBucketGapRuns += 1;
+		else multiBucketGapRuns += 1;
+		const gap: MarketHistoricalGapRun = {
+			previousRecordedBucketStart: previous.bucketStart,
+			nextRecordedBucketStart: current.bucketStart,
+			missingRounds: gapMissingRounds,
+		};
+		// Keeping the first maximum is the canonical tie-breaker. The separate
+		// most-recent value always follows the final observed gap in the window.
+		if (longestGap === null || gapMissingRounds > longestGap.missingRounds) longestGap = gap;
+		mostRecentGap = gap;
+		currentRecordedRunRounds = 1;
+	}
+
+	const calculatedMissingRounds = expectedRounds - records.length;
+	const continuityConsistent = missingRounds === calculatedMissingRounds
+		&& singleBucketGapRuns + multiBucketGapRuns === gapRunCount
+		&& gapRunCount <= records.length - 1
+		&& longestRecordedRunRounds >= currentRecordedRunRounds
+		&& longestRecordedRunRounds <= records.length
+		&& ((gapRunCount === 0 && longestGap === null && mostRecentGap === null)
+			|| (gapRunCount > 0 && longestGap !== null && mostRecentGap !== null));
+	if (!continuityConsistent) {
+		throw new Error('Reliability continuity is inconsistent with retained minute buckets.');
+	}
+	if (gapRunCount === 0
+		&& (missingRounds !== 0
+			|| currentRecordedRunRounds !== records.length
+			|| longestRecordedRunRounds !== records.length)) {
+		throw new Error('Reliability continuous window summary is inconsistent.');
+	}
+	if (longestGap !== null && mostRecentGap !== null
+		&& longestGap.missingRounds < mostRecentGap.missingRounds) {
+		throw new Error('Reliability longest-gap summary is inconsistent.');
+	}
+
+	return {
+		recordedRounds: records.length,
+		expectedRounds,
+		missingRounds,
+		continuity: {
+			...emptyContinuity,
+			gapRunCount,
+			singleBucketGapRuns,
+			multiBucketGapRuns,
+			longestRecordedRunRounds,
+			trailingRecordedRunRounds: currentRecordedRunRounds,
+			longestGap,
+			mostRecentGap,
+		},
+	};
+}
+
 function historicalReliability(
 	records: readonly MarketLearningRoundReplayRecord[],
 	replay: MarketQualityReplayResultV2,
@@ -170,14 +296,7 @@ function historicalReliability(
 	}
 	const evaluatedRounds = replay.totals.evaluatedRounds;
 	const replayUnavailableRounds = replay.totals.inputRounds - evaluatedRounds;
-	const firstBucket = records.length === 0 ? null : Date.parse(records[0]!.bucketStart);
-	const lastBucket = records.length === 0 ? null : Date.parse(records.at(-1)!.bucketStart);
-	const expectedRounds = firstBucket === null || lastBucket === null
-		? 0
-		: ((lastBucket - firstBucket) / MARKET_LEARNING_ROUND_POLICY.cadenceMs) + 1;
-	if (!Number.isSafeInteger(expectedRounds) || expectedRounds < records.length) {
-		throw new Error('Reliability capture window is inconsistent with retained minute buckets.');
-	}
+	const capture = historicalCapture(records);
 
 	const sourceCounts = new Map<MarketSourceKey, MarketHistoricalReliabilitySource>(
 		MARKET_SOURCE_SPECS.map((source) => [source.key, {
@@ -226,11 +345,7 @@ function historicalReliability(
 		basis: 'recomputed-active-v1-decisions',
 		evaluatedRounds,
 		replayUnavailableRounds,
-		capture: {
-			recordedRounds: records.length,
-			expectedRounds,
-			missingRounds: expectedRounds - records.length,
-		},
+		capture,
 		strict: {
 			availableRounds: strictAvailableRounds,
 			suspendedRounds: evaluatedRounds - strictAvailableRounds,
