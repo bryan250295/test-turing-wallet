@@ -9,6 +9,7 @@
 
 ```bash
 node scripts/setup-local.mjs
+docker compose run --rm migrate
 docker compose up --build -d
 ```
 
@@ -21,12 +22,15 @@ docker compose up
 首次构建需要下载镜像和依赖。钱包 SDK 的 npm 包已下架，现有 1.5.8 已按原样保存在
 `wallet/vendor/`，校验信息见其 README；TBC 合约 SDK 只在 backend 安装。修改依赖或 Dockerfile 后重新 `up --build`。
 Docker Desktop 必须先运行。若旧版 Compose 不能处理依赖条件，请升级 Docker
-Desktop / Compose；仓库使用 Compose V2 命令。当前开发配置会按顺序完成：
+Desktop / Compose；仓库使用 Compose V2 命令。日常开发启动按顺序完成：
 
 1. 启动 PostgreSQL，并等待健康检查。
-2. `migrate` 一次性任务应用 SQL migration、授予应用账户业务表权限，并导入旧 storage。
-3. 导入成功后启动 NestJS；导入失败会阻止后端启动。
-4. 后端健康后启动 React Vite 开发服务器。
+2. PostgreSQL 健康后启动 NestJS，后端健康后启动 React Vite。
+
+日常启动不会运行 `migrate`。新数据库初始化或需要 schema 更新时，先备份现有数据，
+再明确执行 `docker compose run --rm migrate`；该任务除应用未执行的 migration 外，
+还会设置应用权限并检查／导入旧 storage。数据库健康不代表 schema 已更新；若未执行
+所需 migration，后端可能报错，需人工检查并决定是否运行维护任务。
 
 开发模式挂载前后端源码和 shared，修改源码会触发更新。没有把本机的
 `node_modules` 挂入 Linux 容器；新增依赖需要重建镜像。
@@ -300,9 +304,12 @@ Redis、微服务和分布式队列未加入；之后实现真正的 bridge work
 
 ## English summary
 
-Use `node scripts/setup-local.mjs` once, then `docker compose up --build -d`.
-For daily development, `docker compose up` starts PostgreSQL, the migration/import
-job, NestJS and React in dependency order. Source edits reload through bind mounts.
+Use `node scripts/setup-local.mjs` once, explicitly run `docker compose run --rm migrate`
+for a new database, then `docker compose up --build -d`. For daily development,
+`docker compose up` starts PostgreSQL, NestJS and React without migration or import.
+Run the maintenance job intentionally for schema updates after a backup. An outdated
+schema may cause application errors; a healthy database is not a schema-version check.
+Source edits reload through bind mounts.
 The browser talks to the backend through the same-origin frontend proxy.
 
 Sign in explicitly with a TBC Testnet message signature before using HTLC APIs.

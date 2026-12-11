@@ -1690,6 +1690,27 @@
     <div class="page-number">18</div>
   </section>
 
+  <section class="page" id="page-19">
+    <p class="eyebrow">Learning research · 11 Dec 2026</p>
+    <h2>UTXO Compiler 入门：从合约规则到锁定脚本</h2>
+    <div class="callout green"><strong>研究结论：</strong>UTXO Compiler 将 Python 风格、带类型声明的 <code>.ct</code> 合约编译成包含锁定脚本及参数信息的 JSON；编译不等于部署或执行交易。</div>
+    <p class="section-label">Concept · transaction flow</p>
+    <div class="grid-2">
+      <div class="card panel"><h3>UTXO：带条件的未花费输出</h3><p class="small">交易消耗旧 UTXO，产生新输出；锁定脚本规定花费条件，解锁数据提供满足条件所需的资料。状态型合约可要求新输出携带正确的下一状态。</p></div>
+      <div class="card panel"><h3>Compiler：把规则翻译成脚本</h3><p class="small">编写 .ct → 编译为 JSON 与脚本模板 → 填入实例数据 → 用钱包或交易工具创建输出 → 构造满足条件的花费交易。</p></div>
+    </div>
+    <p class="section-label">Roles and boundaries</p>
+    <table class="compact"><thead><tr><th>组件</th><th>职责</th><th>不等于</th></tr></thead><tbody>
+      <tr><td>UTXO Compiler</td><td>编译合约、输出脚本及参数描述</td><td>不会自动部署或广播交易</td></tr>
+      <tr><td>BVM</td><td>执行交易中相关脚本</td><td>不是编译器，也不是钱包</td></tr>
+      <tr><td>钱包／交易库</td><td>构造、签名并广播交易</td><td>编译成功不代表交易或合约安全</td></tr>
+    </tbody></table>
+    <div class="callout amber"><strong>学习边界：</strong>本次是官方文档研究，尚未安装编译器、运行样例或部署合约；不要求连接钱包，也不使用真实资产或私钥。编译通过不能证明业务逻辑安全。</div>
+    <div class="decision-box"><h3>建议学习顺序</h3><p>先理解 UTXO、input／output 和锁定／解锁脚本，再阅读官方 P2PKH 示例；之后学习 Counter 状态流转，最后才考虑本地编译与测试网实验。</p></div>
+    <p class="tiny muted">Research sources accessed 11 Dec 2026: <a href="https://docs.utxocompiler.com/overview">UTXO Compiler overview</a> · <a href="https://docs.utxocompiler.com/how-to-deploy-and-call-a-contract">Deploy and call</a>. Research only; no compiler execution or on-chain verification performed.</p>
+    <div class="page-footer">Weekly progress · 7–13 Dec 2026 · UTXO Compiler research</div>
+    <div class="page-number">19</div>
+  </section>
 </body>
 </html>
 

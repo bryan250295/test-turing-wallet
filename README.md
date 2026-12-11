@@ -7,10 +7,16 @@ Learning Materials for TBC Developers
 
 ```bash
 node scripts/setup-local.mjs
+docker compose run --rm migrate
 docker compose up --build -d
 ```
 
 Open `http://localhost:5173`. Subsequent starts use `docker compose up`.
+The one-off `migrate` command is needed for a new database or an intentional
+schema update; it also applies app-role grants and checks/imports legacy data.
+Normal startup never runs it. Back up existing data before database maintenance.
+An outdated or uninitialized schema may cause application errors until maintenance
+is explicitly run; database health alone does not prove the schema is current.
 React TypeScript lives in `wallet/`, NestJS in `backend/`, shared types/helpers
 in `shared/`, and PostgreSQL runs in Docker with a persistent volume.
 

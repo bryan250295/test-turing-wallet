@@ -62,6 +62,8 @@ services:
     restart: unless-stopped
 
   migrate:
+    # Explicit maintenance only: normal project startup must not run migrations.
+    profiles: ['database-maintenance']
     # The one-shot importer reads legacy host files that were created with mode 0600.
     # Runtime API and frontend containers remain non-root.
     user: '0:0'
@@ -146,8 +148,8 @@ services:
       - ${V15_ADMIN_SIGNER_1_KEY_FILE:-/dev/null}:/run/secrets/v15_admin_signer_1_key:ro
       - ${V15_ADMIN_SIGNER_2_KEY_FILE:-/dev/null}:/run/secrets/v15_admin_signer_2_key:ro
     depends_on:
-      migrate:
-        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
     networks:
       - default
       - oracle_signer_net
