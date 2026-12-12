@@ -4,14 +4,14 @@
 
 After completing substantive project-related learning, research, implementation, refactoring, testing, validation, review, or live inspection, use `$weekly-progress-pdf` before handing the result back to the user.
 
-Active reporting period: 7–13 Dec 2026.
+Active reporting period: 14–20 Dec 2026.
 
 Treat the following files as the active living weekly progress report:
 
-- `docs/weekly-progress-report-2026-12-13-standalone.html`
-- `docs/weekly-progress-report-2026-12-13-standalone.pdf`
+- `docs/weekly-progress-report-2026-12-20-standalone.html`
+- `docs/weekly-progress-report-2026-12-20-standalone.pdf`
 
-This reporting period was opened early on 4 Dec 2026 after the prior report was submitted. Any work performed from 4–6 Dec must be labelled `pre-period preparation` with its actual date and must not be counted as 7–13 Dec completion or verification evidence.
+This reporting period was opened early on 12 Dec 2026 at the user's request. Any work performed from 12–13 Dec must be labelled `pre-period preparation` with its actual date and must not be counted as 14–20 Dec completion or verification evidence. Preserve the 7–13 Dec report as the closed prior report.
 
 The skill must:
 
