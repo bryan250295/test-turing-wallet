@@ -556,7 +556,7 @@
     <p class="eyebrow" style="color:#72d6ef;">Living weekly project report</p>
     <h1>新一周项目进度、学习与验证报告</h1>
     <p class="cover-subtitle">
-      记录 7–13 Dec 2026 的学习、研究、开发与验证。本周期已完成 Turing/TBC 的 DEX、NFT、TuringUSD 获取路径调查，Wallet 3.2.2／Faucet 与 Transaction History 身份竞态修复、14 TUSD 实际转账及 StableCoin/TUSD 通用历史；Market 页现已把 coverage、quality、freshness 与 delivery evidence 统一解释为 High／Limited／Unavailable，显示最近 1,440 个 learning rounds 的只读历史阈值证据，并以共享订阅、语义去重、限频及零数据库写入的进程内交付指标降低并量测浏览器行情交付成本。新增的按需 diagnostics UI 只有用户点击才读取一次；Market stream v3 显示 5 条实时来源路径且诚实标记全部 payload 均未签名。9 Dec 完成静态资产身份分级，并把 5 个来源的 WebSocket／REST request symbol 收敛到同一个 typed catalog；10 Dec 再完成手动、零持久化 metadata drift verifier、LBank V3 catalog 迁移及只读 historical reliability summary。Reliability contract v3 进一步把 2,462 个 missing buckets 解释为 25 段 runtime capture discontinuity，显示最大缺口、最长与末尾连续记录段；这些统计复用既有查询与 60 秒缓存，不新增 timer、database read 或 write，也不会伪造回填未观察到的价格。
+      记录 7–13 Dec 2026 周期截至 11 Dec 的学习、研究、开发与验证。完成 Turing／TBC 生态与 TuringUSD 获取路径研究、Wallet／Faucet 与交易历史修复及测试网 TUSD 转账；Market 聚合多来源参考价格，以 High／Limited／Unavailable 解释数据质量，并提供只读历史质量与按需交付诊断。完成来源身份分级、共享行情 catalog 和历史记录连续性分析。11 Dec 将历史与诊断区块移至独立页面，优化 UTXO 资产汇总、明细展开及 TUSD／raw units 显示，并开始研究 UTXO Compiler。历史数据仍存在断档；Oracle 为学习用途的参考价格展示，并非签名价格证明或生产交易服务。
     </p>
 
     <div class="cover-meta">
@@ -573,8 +573,8 @@
         <strong>Reliability v3 verified · Market 241 pass</strong>
       </div>
       <div>
-        <small>Current evidence</small>
-        <strong>21 completed tasks · 307 automated checks · 36 live/runtime observations</strong>
+        <small>Evidence through</small>
+        <strong>11 December 2026 · details by topic inside</strong>
       </div>
     </div>
 
@@ -587,19 +587,19 @@
     <h2>新周期已开始累计学习与研究证据</h2>
 
     <div class="callout green">
-      <strong>状态：</strong>7–10 Dec 已完成生态研究、Wallet／Faucet 兼容修复、Transaction History 身份与账户切换竞态保护、14 TUSD 实际转账、StableCoin/TUSD 通用历史，以及 Market 参考报价可信度层。Historical evidence 现在同时提供 23 项阈值分布和版本化 reliability summary，但不自动选择阈值或修改 active policy。成本审查后完成浏览器行情交付优化、进程内零数据库写入指标及按需 diagnostics UI。9 Dec 完成 Market stream v3 来源追溯、静态 <code>market-asset-identity-v1</code> 与 transport-aware request symbol catalog。10 Dec 完成 opt-in metadata drift verifier、LBank V3 trading-product catalog 迁移，以及复用既有 1,440-row read／60 秒 cache 的只读 reliability v3。历史数据检查确认 2,462 个 missing buckets 分布在 25 段内部断档，长停顿占绝大多数；新版 UI 明确显示 continuity，但不会把现有 rows 无法证明的停机原因写成事实。完整 Market suite 241 pass／0 fail／1 PostgreSQL-only skip，backend／wallet typecheck 与 wallet production build 均通过。
+      <strong>状态（截至 11 Dec）：</strong>完成生态研究、Wallet／Faucet 兼容修复、交易历史与账户切换保护、14 TUSD 测试网转账及 Market 参考报价可信度展示。历史质量与 reliability evidence 为只读分析，不自动修改 active policy；10 Dec 的历史检查发现 25 段内部断档，无法仅凭记录断定具体原因。11 Dec 完成 Market 导航拆页和 UTXO 资产汇总、TUSD 查询及金额单位切换，并开始 UTXO Compiler 文档学习。UTXO 页面真实钱包验收与长期连续运行观察仍待完成。
     </div>
 
     <div class="callout amber">
       <strong>时间边界：</strong>4–6 Dec 若发生新的项目工作，只能标为“周期前准备（pre-period preparation）”，并保留真实日期；不得计入 7–13 Dec 的成果、测试数量或完成率。
     </div>
 
-    <p class="section-label">Current reporting baseline</p>
+    <p class="section-label">Selected evidence · not a cumulative total</p>
     <div class="metrics">
-      <div class="metric"><strong>21</strong><span>新周期完成事项</span></div>
-      <div class="metric"><strong>307</strong><span>301 个去重 tests + 6 项 build／type 检查</span></div>
-      <div class="metric"><strong>36</strong><span>新周期手动／Live 观察</span></div>
-      <div class="metric"><strong>62</strong><span>新周期研究／学习结论</span></div>
+      <div class="metric"><strong>241</strong><span>Market tests passed · 10 Dec</span></div>
+      <div class="metric"><strong>11/11</strong><span>UTXO amount／TUSD tests · 11 Dec</span></div>
+      <div class="metric"><strong>5</strong><span>Market 输入路径：3 市场 + 2 换算</span></div>
+      <div class="metric"><strong>1</strong><span>Market PostgreSQL-only skip · 10 Dec</span></div>
     </div>
 
     <p class="section-label">Confidence &amp; historical evidence status</p>
@@ -750,9 +750,9 @@
         </tr>
       </thead>
       <tbody>
-        <tr><td>Completed work</td><td class="status-pass">21 项完成</td><td>除生态研究、Wallet／Faucet、TUSD history 与账户竞态工作外，现已完成 Market 可信度标签、freshness fail-closed、1,440 rounds 历史证据、低成本 public WebSocket delivery、零写入交付指标、按需 diagnostics、live source provenance、静态交易所资产身份分级、统一 request-symbol catalog、手动零持久化 metadata drift verifier、LBank V3 metadata 迁移，以及 historical reliability v3 runtime continuity。</td></tr>
-        <tr><td>Learning outcome</td><td class="status-pass">62 项可复述结论</td><td>实时行情适合 WebSocket，按需 catalog 审核适合 REST；历史 reliability 必须把 retained capture、replay eligibility、strict TBC/USD、weighted TBC/USDT market coverage 与 source acceptance 分开。Missing bucket 证明 recorder continuity 中断，但 rows 本身不能证明具体 root cause；长期连续证据需要 always-on runtime，不能用伪回填替代。</td></tr>
-        <tr><td>Verification evidence</td><td class="status-pass">Research + code + 307 automated + 36 Live/runtime</td><td>reliability v3 backend focused 11/11、wallet strict parser 25/25、完整 Market suite 241 pass／0 fail／1 PostgreSQL-only skip、backend／wallet typecheck 与 wallet production build 通过。10 Dec 只读历史检查量化 25 段 gap；此前 Live API 与 headless browser 已验证 v2 foundation，本轮不宣称新的 v3 browser observation。</td></tr>
+        <tr><td>Completed work</td><td class="status-pass">按主题记录</td><td>包括生态研究、Wallet／Faucet、TUSD history、Market 可信度和历史证据；11 Dec 新增 Market 拆页与 UTXO 汇总、TUSD 查询和单位切换。</td></tr>
+        <tr><td>Learning outcome</td><td class="status-pass">按主题记录</td><td>Missing bucket 证明 recorder continuity 中断，不能单凭 rows 推断具体原因；11 Dec 开始理解 UTXO Compiler、锁定脚本与交易的关系。</td></tr>
+        <tr><td>Verification evidence</td><td class="status-pass">自动化／Live／研究分列</td><td>10 Dec Market suite 241 pass／1 PostgreSQL-only skip；11 Dec UTXO 相关测试 11/11、wallet build 通过。历史 gap 为只读观察；UTXO 实际钱包页面验收尚未完成。</td></tr>
         <tr><td>Current limitation</td><td class="status-pass">显示范围无阻断；全部 evidence 仍 unsigned</td><td>5/5 metadata 与历史接受率都不证明单笔价格真实、backend 未篡改、资产可兑付、独立节点或 immutable identity。Reliability 仅描述 bounded retained learning rounds，不是 uptime SLA 或生产 Oracle proof。</td></tr>
         <tr><td>Pre-period preparation</td><td class="status-pass">已记录 1 项审查</td><td>5 Dec Oracle 完成度审查；不计入 7–13 Dec 指标，详见下一页。</td></tr>
       </tbody>
@@ -842,14 +842,14 @@
         <ul class="small">
           <li>可信度表示资料健康与解释充分程度，不代表交易事实或资产真实性证明。</li>
           <li>50/40/10 与阈值是项目 policy，不是行业通用真理；目前未评估 depth／trades／slippage。</li>
-          <li>可选加入 High／Limited／Unavailable 标签，并以历史 rounds 校准阈值。</li>
+          <li>5 Dec 时建议加入 High／Limited／Unavailable 标签；之后已实现。历史 rounds 的阈值校准仍待验证。</li>
         </ul>
       </div>
     </div>
 
     <div class="decision-box">
       <h3>Manager decision</h3>
-      <p><strong>可以关闭：</strong>Oracle reference-price confidence display Phase 1。<br /><strong>后续可选：</strong>统一可信度文字等级、历史阈值校准和浏览器断线／恢复观察；签名／链上 consumer 不影响本范围完成。</p>
+      <p><strong>可以关闭：</strong>Oracle reference-price confidence display Phase 1。<br /><strong>后续状态：</strong>可信度文字等级已实现；历史阈值校准与浏览器断线／恢复的持续观察仍可继续。签名／链上 consumer 不影响本范围完成。</p>
     </div>
 
     <p class="tiny muted" style="margin-top:2mm;">Evidence type: code inspection + automated local verification + configuration inspection. This page is pre-period preparation and is excluded from 7–13 Dec completion metrics.</p>
@@ -1228,10 +1228,10 @@
 
   <section class="page" id="page-12">
     <p class="eyebrow">Opt-in delivery diagnostics · 9 Dec 2026</p>
-    <h2>交付指标已在 Market 页按需显示，空闲时不产生请求</h2>
+    <h2>交付指标按需显示，空闲时不产生请求</h2>
 
     <div class="callout green">
-      <strong>完成结果：</strong>Market 页新增 <code>Market delivery diagnostics</code> 面板，默认只显示边界说明和 <code>Load diagnostics</code>。它不会在 mount 时读取、不会轮询、不会另开 WebSocket，也不会写入 local storage、analytics 或数据库；用户每次点击只对既有只读 endpoint 发出 1 个 GET。返回值通过严格 fail-closed parser 后才显示，且完全不参与 High／Limited／Unavailable 的计算。
+      <strong>完成结果：</strong>9 Dec 在 Market 页新增 <code>Market delivery diagnostics</code> 面板；11 Dec 已移至 Market 下的 <code>WebSocket Delivery Observability</code> 独立页面。默认只显示边界说明和 <code>Load diagnostics</code>，不自动读取或轮询；用户每次点击对既有只读 endpoint 发出 1 个 GET。返回值经 fail-closed parser 验证，不参与 High／Limited／Unavailable 的计算。
     </div>
 
     <p class="section-label">Explicit read path</p>
@@ -1311,7 +1311,7 @@
       <div class="arrow">→</div>
       <div class="flow-step done"><strong>3 · Live stream v3</strong><span>bounded provenance in existing snapshot</span></div>
       <div class="arrow">→</div>
-      <div class="flow-step partial"><strong>4 · Browser display</strong><span>connection trace ≠ signed price proof</span></div>
+      <div class="flow-step done"><strong>4 · Browser display</strong><span>已实机观察 · 非签名价格证明</span></div>
     </div>
 
     <div class="metrics">
@@ -1362,7 +1362,7 @@
 
   <section class="page" id="page-14">
     <p class="eyebrow">Exchange asset identity evidence · 9 Dec 2026</p>
-    <h2>TBC ticker 已分级核对：Hyperliquid 强绑定，LBank／MEXC 仅官方上币匹配</h2>
+    <h2>TBC ticker 已分级核对：Hyperliquid 官方路径关联，LBank／MEXC 上币匹配</h2>
 
     <div class="callout green">
       <strong>完成结果：</strong>共享 catalog 新增静态、review-dated <code>market-asset-identity-v1</code>，并在既有 Source provenance panel 内显示证据等级、说明与官方链接。身份资料不进入实时 quote／每分钟 learning round，不改变价格、quality 或 confidence；运行成本保持为 0 个新增定时 API／poll／socket 与 0 个数据库写入。
@@ -1376,7 +1376,7 @@
       <div class="arrow">→</div>
       <div class="flow-step done"><strong>3 · Static catalog</strong><span>review date、grade、official links</span></div>
       <div class="arrow">→</div>
-      <div class="flow-step partial"><strong>4 · Browser display</strong><span>reference strength ≠ signed quote</span></div>
+      <div class="flow-step partial"><strong>4 · Browser display</strong><span>代码已实现 · UI 视觉验收待完成</span></div>
     </div>
 
     <div class="metrics">
@@ -1415,7 +1415,7 @@
 
     <div class="decision-box">
       <h3>Manager takeaway</h3>
-      <p>参考价格的“来源是否像正确资产”现在可见、分级且可点击复核，同时没有增加 backend／database 持续费用，也没有把 listing 资料夸大成密码学证明。feed 与 REST 实现中的重复 hardcoded request symbol 已在下一页完成收敛；低频手动 metadata 复核也已于 10 Dec 实现，详见第 16 页。</p>
+      <p>参考价格的资产身份资料已在代码中实现分级与链接；9 Dec 的 UI 视觉验收未完成。资料不构成密码学证明。feed 与 REST 的 request symbol 已在下一页统一；低频手动 metadata 复核见第 16 页。</p>
     </div>
 
     <p class="tiny muted">Evidence type: implementation + official-source research + two successful live API inspections + 11/11 focused automated checks + complete Market regression + backend/wallet production builds. Sources accessed 9 Dec 2026: <a href="https://docs.turingbitchain.io/en/guides/TBC-to-HyperCore">TBC HyperCore guide</a> · <a href="https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint/spot">Hyperliquid spotMeta</a> · <a href="https://www.lbank.com/fil/support/articles/36322570427289">LBank listing</a> · <a href="https://www.lbank.com/support/articles/42283653567513">LBank rename</a> · <a href="https://www.mexc.com/exchange/TBC_USDT">MEXC market</a> · <a href="https://www.mexc.com/announcements/article/voting-result-and-listing-arrangement-for-kickstarter-turingbitchain-tbc-17827791518909">MEXC listing</a>. No secret, credential, session token or full wallet data is included.</p>
@@ -1439,7 +1439,7 @@
       <div class="arrow">→</div>
       <div class="flow-step done"><strong>3 · REST fallback</strong><span>query／body 由 typed lookup 生成</span></div>
       <div class="arrow">→</div>
-      <div class="flow-step partial"><strong>4 · Existing output</strong><span>provenance／formula／DB 不变</span></div>
+      <div class="flow-step done"><strong>4 · Existing output</strong><span>既有输出沿用 · 不是待办</span></div>
     </div>
 
     <div class="metrics">
@@ -1629,10 +1629,10 @@
 
   <section class="page" id="page-18">
     <p class="eyebrow">Runtime capture continuity · 10 Dec 2026</p>
-    <h2>2,462 个 missing buckets 已被拆成 25 段可解释断档，且没有增加数据库费用</h2>
+    <h2>2,462 个 missing buckets 已被拆成 25 段可解释断档，无新增数据库写入</h2>
 
     <div class="callout green">
-      <strong>完成结果：</strong><code>market-calibration-evidence-v3</code> 复用同一批最多 1,440 条 retained rows，在内存扫描相邻的 canonical <code>bucketStart</code>，新增 gap-run 数量、单分钟／多分钟分类、最大与最近缺口、最长与末尾连续记录段。Market UI 明确写出“缺口时间可知、具体原因未记录”，不会把 recorder continuity 误当成交易所 uptime 或价格真实性。
+      <strong>完成结果：</strong><code>market-calibration-evidence-v3</code> 复用同一批最多 1,440 条 retained rows，在内存扫描相邻的 canonical <code>bucketStart</code>，新增 gap-run 数量、单分钟／多分钟分类、最大与最近缺口、最长与末尾连续记录段。界面明确说明“缺口时间可知、具体原因未记录”；11 Dec 起可在 Market → Historical Quality Evidence 查看，不把 recorder continuity 误当成交易所 uptime 或价格真实性。
     </div>
 
     <p class="section-label">Fixed-size, zero-extra-storage path</p>
