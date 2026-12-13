@@ -36,6 +36,10 @@ remaining acceptance limits and reverse-redemption options are recorded in
 See [setup, authentication, migration and backups / 启动与迁移](docs/backend-architecture.md),
 [backend modules](backend/README.md), and [wallet usage](wallet/README.md).
 
+Oracle optional follow-ups and Recorder long-term observations are tracked in
+[Oracle / Recorder follow-up](oracle/ORACLE-FOLLOW-UP.md), with verification steps
+and dated results kept separately from weekly learning tasks.
+
 The proof-oriented bridge has an accepted
 [Phase 0 protocol baseline](docs/tbc-hyperevm-bridge-v2-phase-0.md), an isolated,
 read-only [Phase 1 API proof builder](docs/tbc-hyperevm-bridge-v2-phase-1.md), and
