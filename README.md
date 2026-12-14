@@ -122,5 +122,6 @@ TuringBitChain
 - https://docs.turingbitchain.io/en/
 UTXO
 - https://docs.utxocompiler.com
+- [UTXO Compiler 学习实验：P2PKH 与 Counter 离线验证](utxo-compiler/README.md)
 BitBus
 - https://bitbus.net/user-guide

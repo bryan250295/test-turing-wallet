@@ -25,6 +25,34 @@
     .card { padding:4mm; border:1px solid var(--line); border-radius:3mm; background:var(--panel); } .card p:last-child { margin-bottom:0; }
     .badge { display:inline-block; margin-bottom:2mm; padding:1mm 2.5mm; color:#795111; background:#fff6e3; border:1px solid #ead19d; border-radius:999px; font-size:8pt; font-weight:750; }
     .muted { color:var(--muted); } .decision-box { margin-top:5mm; padding:4.5mm 5.5mm; color:#fff; background:linear-gradient(110deg,var(--navy),#124f77); border-radius:3mm; } .decision-box h3 { color:#7ed9ef; } .decision-box p { margin-bottom:0; }
+    .flow { display:grid; grid-template-columns:repeat(4,1fr); gap:3mm; margin:4mm 0 5mm; }
+    .flow div { padding:3mm 2mm; border:1px solid var(--line); border-radius:2mm; background:var(--panel); text-align:center; font-size:8.5pt; }
+    .flow strong { display:block; color:var(--blue); margin-bottom:1mm; }
+    table { width:100%; border-collapse:collapse; margin:3mm 0 5mm; font-size:8.7pt; }
+    th,td { padding:2.5mm; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { color:#fff; background:var(--navy); } tbody tr:nth-child(even) { background:var(--panel); }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.9em; }
+    a { color:var(--blue); } .small { font-size:8.5pt; }
+    .guide .callout { padding:3mm 4mm; margin-bottom:3mm; font-size:8.5pt; }
+    .guide .section-label { margin:4mm 0 2mm; }
+    .guide-diagram { margin:3mm 0; padding:3mm; border:1px solid var(--line); border-radius:3mm; background:#f4f8fc; }
+    .guide-step { padding:2mm 4mm; border:1px solid #bed2e5; border-radius:2mm; background:#fff; }
+    .guide-step strong { display:block; margin-bottom:1mm; color:var(--blue); font-size:10pt; }
+    .guide-step p { margin:0; font-size:9pt; }
+    .guide-arrow { padding:.7mm 0; color:var(--blue); text-align:center; font-size:12pt; font-weight:800; line-height:1.1; }
+    .guide-pair { display:grid; grid-template-columns:1fr 1fr; gap:3mm; }
+    .guide-pass,.guide-fail { padding:2.5mm 3mm; border:1px solid; border-radius:2mm; font-size:8.5pt; }
+    .guide-pass { color:#165b42; border-color:#abd5bf; background:#edf8f1; }
+    .guide-fail { color:#8a3541; border-color:#e2bac3; background:#fff1f3; }
+    .guide-pass strong,.guide-fail strong { display:block; margin-bottom:1mm; }
+    .guide pre { margin:2mm 0 3mm; padding:3mm 4mm; color:#e7f2ff; background:var(--navy); border-radius:2mm; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:8pt; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .guide table { margin:2mm 0 3mm; font-size:8.3pt; }
+    .guide th,.guide td { padding:1.5mm 2.5mm; }
+    .guide-note { color:var(--muted); font-size:8pt; }
+    .guide-state { display:flex; align-items:center; justify-content:space-between; gap:4mm; }
+    .guide-state b { flex-shrink:0; color:var(--navy); font-size:18pt; }
+    .guide-qa { margin-top:3mm; padding:2.5mm 4mm; border-left:1mm solid #4cb7ce; background:#eef8fb; font-size:9pt; }
+    .guide-qa p { margin-bottom:2mm; } .guide-qa p:last-child { margin-bottom:0; }
     @media print { html,body { background:#fff; } .page { margin:0; box-shadow:none; } @page { size:A4; margin:0; } }
   </style>
 </head>
@@ -33,24 +61,140 @@
     <div class="brand-line"><span class="brand-mark">T</span> TBC DEVNET · ENGINEERING &amp; RESEARCH</div>
     <p class="eyebrow" style="color:#83cce4;">Living weekly project report</p>
     <h1>新一周项目进度、学习与验证报告</h1>
-    <p class="cover-subtitle">新周报已提前建立。后续按主题记录完成成果、学习、验证证据、限制与下一步；尚未发生的工作不会标为完成。</p>
+    <p class="cover-subtitle">14 Dec 将 P2PKH 与 Counter 的对话解说整理成白话图解、指令对照及可复习笔记。先看原理，再看证据：13 Dec 的编译与离线 VM 结果保留为周期前准备，不重复计为本周实验成果。</p>
     <div class="cover-meta">
       <div><small>Reporting period</small><strong>14–20 December 2026</strong></div>
       <div><small>Opened early</small><strong>12 December 2026</strong></div>
-      <div><small>Current status</small><strong>新周期尚未开始</strong></div>
-      <div><small>Evidence</small><strong>待后续实际工作补充</strong></div>
+      <div><small>Current status</small><strong>本期：白话图解与学习材料整理</strong></div>
+      <div><small>Updated through</small><strong>14 December 2026</strong></div>
     </div>
+    <p style="margin-top:8mm; color:#cce4f2; font-size:10pt;">阅读顺序：02 P2PKH 图解 → 03 既有实验依据<br>04 Counter 图解 → 05 既有实验依据</p>
     <div class="page-footer">Living report · 14–20 Dec 2026 · Opened 12 Dec 2026</div><div class="page-number">01</div>
+  </section>
+  <section class="page guide">
+    <p class="eyebrow">Learning material · visual explanation · 14 Dec 2026</p>
+    <h2>P2PKH：谁可以花费这笔币？</h2>
+    <p>P2PKH = Pay to Public Key Hash（支付给公钥哈希）。它是一种锁定模式，不是页面或代币：<strong>花费时，必须提供匹配的公钥与有效的交易签名。</strong></p>
+    <div class="callout"><strong>本期完成 · 学习材料整理：</strong>将对话解说补成图解与指令对照，方便复习和口述。下图为概念说明，不是交易截图；13 Dec 的 3/3 VM 实验另列第 03 页，今天未重跑。</div>
+    <div class="guide-diagram" role="img" aria-label="Bob 提供交易签名和公钥，先检查公钥哈希，再检查交易签名，两项都通过才能满足 P2PKH 花费条件。">
+      <div class="guide-step"><strong>Alice 创建给 Bob 的 UTXO</strong><p>锁定条件里存放：Bob 的公钥哈希。</p></div>
+      <div class="guide-arrow">↓</div>
+      <div class="guide-step"><strong>Bob 要花费：钱包提供「签名 + 公钥」</strong><p>钱包用私钥签署当前交易；私钥留在钱包，不作为解锁数据公开。</p></div>
+      <div class="guide-arrow">↓</div>
+      <div class="guide-pair">
+        <div class="guide-step"><strong>① 公钥是否匹配？</strong><p>对提供的公钥做 Hash160，结果必须等于 UTXO 锁定的哈希。</p></div>
+        <div class="guide-step"><strong>② 签名是否有效？</strong><p>用该公钥检查签名，确认它对当前这笔花费交易有效。</p></div>
+      </div>
+      <div class="guide-arrow">↓</div>
+      <div class="guide-pair">
+        <div class="guide-pass"><strong>两项都通过 → 满足锁定条件</strong>允许花费这个 UTXO；完整交易仍须满足其他规则。</div>
+        <div class="guide-fail"><strong>任一项失败 → 拒绝这次花费</strong>例如公钥不匹配，或签名后修改了交易输出。</div>
+      </div>
+    </div>
+    <p class="section-label">What the script looks like · 指令与白话对照</p>
+    <table>
+      <thead><tr><th style="width:36%;">脚本片段</th><th>它在做什么？</th></tr></thead>
+      <tbody>
+        <tr><td><code>OP_DUP</code></td><td>复制公钥，让计算哈希与检查签名都能使用它。</td></tr>
+        <tr><td><code>OP_HASH160</code></td><td>把其中一份公钥计算成 Hash160。</td></tr>
+        <tr><td><code>&lt;Bob 的公钥哈希&gt;</code></td><td>放入这个 UTXO 指定的目标哈希。</td></tr>
+        <tr><td><code>OP_EQUALVERIFY</code></td><td>两个哈希必须相同，不同就失败。</td></tr>
+        <tr><td><code>OP_CHECKSIG</code></td><td>检查签名是否对当前交易和该公钥有效。</td></tr>
+      </tbody>
+    </table>
+    <pre>解锁数据：&lt;交易签名&gt; &lt;Bob 的公钥&gt;
+锁定字节：76 a9 14 &lt;20 字节公钥哈希&gt; 88 ac</pre>
+    <p class="guide-note"><code>14</code> 是十六进制的 20，表示压入后面的 20 字节；这里保留哈希占位符，不是一笔完整交易。</p>
+    <div class="guide-qa"><p><strong>一句话记住：</strong>公钥哈希对上，签名也有效，才满足 P2PKH 的花费条件。私钥不需要公开。</p><p><strong>想看 sample？</strong><a href="../utxo-compiler/contracts/p2pkh.ct">p2pkh.ct 合约源码</a> · <a href="../utxo-compiler/README.md">白话问答、源码与编译笔记</a></p></div>
+    <p class="guide-note" style="margin-top:3mm;">资料依据：<a href="https://docs.utxocompiler.com/tutorials/tutorial-1-p2pkh">UTXO Compiler P2PKH 教程</a>（前次核对 13 Dec）及本项目既有编译产物。P2PKH 是通用 UTXO 模式，不是 TBC 独有；本图不代表链上部署。</p>
+    <div class="page-footer">Learning material · 14 Dec 2026 · P2PKH explained</div><div class="page-number">02</div>
   </section>
   <section class="page">
     <p class="eyebrow">Period opening · 12 Dec 2026 · Updated 13 Dec 2026</p>
-    <h2>下一步学习：UTXO Compiler</h2>
-    <div class="callout"><strong>时间边界：</strong>本报告覆盖 14–20 Dec 2026。12–13 Dec 若开展项目工作，将按实际日期标记为 <strong>pre-period preparation</strong>，不计入 14–20 Dec 的完成成果或验证数量。当前尚未记录新周期成果。</div>
-    <p class="section-label">Next learning direction · planned</p>
-    <div class="card"><span class="badge">计划学习</span><h3>UTXO Compiler</h3><p>在已有文档学习基础上，继续理解合约、编译输出与 UTXO 的关系。后续按实际学习和实践结果补充记录。</p></div>
-    <div class="decision-box"><h3>记录原则</h3><p>后续记录本周期实际发生的学习与项目成果，并区分自动化测试、手动 / live 观察、研究发现与计划。</p></div>
-    <p class="muted" style="margin-top:5mm;">前一份 7–13 Dec 报告独立保留；本页仅记录新周期的学习方向。</p>
-    <div class="page-footer">Weekly progress · 14–20 Dec 2026 · Period opening</div><div class="page-number">02</div>
+    <h2>UTXO Compiler：从 .ct 合约到离线花费验证</h2>
+    <div class="callout"><strong>Pre-period preparation · 13 Dec 2026：</strong>建立独立学习目录，完成真实编译、产物检查与离线 VM 实验；不计入 14–20 Dec 的完成成果或验证数量。</div>
+    <p class="section-label">Learning outcome · P2PKH</p>
+    <p>P2PKH 先检查公钥 Hash160 是否等于锁定值，再检查交易签名。<code>Hash160</code> 会消耗输入值，因此第一次使用公钥时需 <code>Clone()</code>，让后面的 <code>CheckSig</code> 继续使用原值。</p>
+    <div class="flow">
+      <div><strong>1 · .ct source</strong>定义花费规则</div>
+      <div><strong>2 · JSON artifact</strong>锁定脚本与 ABI</div>
+      <div><strong>3 · Instantiate</strong>填入实例公钥哈希</div>
+      <div><strong>4 · Offline VM</strong>验证合成交易</div>
+    </div>
+    <p class="section-label">Automated verification · executed 13 Dec 2026</p>
+    <table>
+      <thead><tr><th style="width:35%;">检查</th><th>实际结果</th></tr></thead>
+      <tbody>
+        <tr><td>发行包与版本</td><td>官方 SHA-256 匹配；实际运行 compiler 1.0.0，版本目标为 TBC_3.1.1。</td></tr>
+        <tr><td>正例编译与产物</td><td>生成新 JSON；ASM、HEX、ABI 与解锁参数顺序断言通过。</td></tr>
+        <tr><td>去掉 Clone 的反例</td><td>预期 exit 1，明确报告 pubKey 已被消耗；反例检查通过。</td></tr>
+        <tr><td>脚本实例化</td><td>占位符用 <code>14 + 20-byte Hash160</code> 编码；完整字节与标准 P2PKH 一致。</td></tr>
+        <tr><td>离线花费场景</td><td><strong>3/3 符合预期：</strong>正确签名通过；错误公钥 EQUALVERIFY 拒绝；签名后修改输出 SIG_NULLFAIL 拒绝。</td></tr>
+      </tbody>
+    </table>
+    <div class="card"><h3>Reusable learning material</h3><p class="small">新增 <code>utxo-compiler/</code>：正反 .ct 示例、固定版本编译脚本与离线花费验证脚本。实验密钥仅在内存中生成；合成交易没有广播。学习说明：<a href="../utxo-compiler/README.md">UTXO Compiler 学习实验</a>。</p></div>
+    <p class="small muted" style="margin-top:4mm;"><strong>Current limitation：</strong>正例编译有 1 条结果变量未使用警告，已记录；已安装 JS VM 的离线结果不能代替测试网节点验证。编译器调试器与链上部署尚未执行。</p>
+    <div class="decision-box"><h3>Learning continuation · completed locally</h3><p>Counter 状态延续实验已完成本地编译与 VM 正反例；白话图解见第 04 页，既有实验依据见第 05 页。不等同于测试网部署。</p></div>
+    <p class="small muted" style="margin-top:4mm;">Research sources accessed 13 Dec 2026: <a href="https://docs.utxocompiler.com/downloads">Downloads / checksums</a> · <a href="https://docs.utxocompiler.com/tutorials/tutorial-1-p2pkh">P2PKH tutorial</a> · <a href="https://docs.utxocompiler.com/how-to-test-a-contract">Testing guide</a>. Automated evidence: local compiler + tbc-lib-js 1.0.31 VM. No on-chain observation claimed.</p>
+    <div class="page-footer">Pre-period preparation · 13 Dec 2026 · UTXO Compiler</div><div class="page-number">03</div>
+  </section>
+  <section class="page guide">
+    <p class="eyebrow">Learning material · visual explanation · 14 Dec 2026</p>
+    <h2>Counter：旧 UTXO → 新状态 UTXO</h2>
+    <p>Counter 就是<strong>计数器</strong>：0 → 1 → 2 → 3 → …。在 UTXO 合约里，不是原地修改同一个变量，而是<strong>花费旧输出，再创建状态加 1 的新输出。</strong></p>
+    <div class="callout"><strong>本期完成 · 学习材料整理：</strong>用状态变化图解释旧输出、新输出与交易之间的关系。图中 A / B / C 是示意名称；16/16 的离线结果仍属于 13 Dec，另列第 05 页，今天未重跑。</div>
+    <div class="guide-diagram" role="img" aria-label="交易花费 count 为 1 的旧 UTXO A，检查父状态、加一、代码与金额以及真实输出后，创建 count 为 2 的新 UTXO B。A 变为已花费，B 可在下一笔合规交易中延续为 count 为 3 的输出 C。">
+      <div class="guide-step guide-state"><div><strong>旧 UTXO A · 尚未花费</strong><p>合约代码 + 当前状态</p></div><b>count = 1</b></div>
+      <div class="guide-arrow">↓ 交易 T 花费 A</div>
+      <div class="guide-step"><strong>合约不只计算「1 + 1」，还检查四件事</strong><p>① 旧状态确实来自 A，不是调用者伪造。<br>② 新值必须等于旧值 +1。<br>③ 新输出继续使用相同代码，且本例金额不变。<br>④ 声称的新输出，必须与交易实际输出一致。</p></div>
+      <div class="guide-arrow">↓ 全部通过</div>
+      <div class="guide-step guide-state"><div><strong>新 UTXO B · 尚未花费</strong><p>相同合约代码 + 新状态</p></div><b>count = 2</b></div>
+      <p class="guide-note" style="margin:2mm 0 0;">此时 A 已花费，不能再次花费；A 的历史记录仍存在，不是被删除。</p>
+      <div class="guide-arrow">↓ 下一笔符合规则的交易</div>
+      <div class="guide-step guide-state"><div><strong>花费 B，再创建 UTXO C</strong><p>同样的规则继续约束下一状态</p></div><b>count = 3</b></div>
+    </div>
+    <p class="section-label">Right vs wrong · 为什么不能随便改数字？</p>
+    <table>
+      <thead><tr><th style="width:43%;">尝试的变化</th><th>本例的约束</th></tr></thead>
+      <tbody>
+        <tr><td>真实旧状态 1 → 新状态 2</td><td>若其他约束都满足，脚本接受。</td></tr>
+        <tr><td>真实旧状态 1 → 直接变成 100</td><td>拒绝：不是旧值 +1。</td></tr>
+        <tr><td>旧状态明明是 1，却声称是 99</td><td>拒绝：父交易证明与实际 input 对不上。</td></tr>
+        <tr><td>声称新状态是 2，实际输出却是 3</td><td>拒绝：新输出哈希不匹配。</td></tr>
+        <tr><td>新输出换成另一段合约代码</td><td>拒绝：没有延续原来的代码身份。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-qa"><p><strong>数字加 1，币也变多了吗？</strong>没有。count 是状态，不是 TBC 余额；本例合约金额保持不变。</p><p><strong>谁都可以递增吗？</strong>本例没有所有者签名，任何人都可提出符合规则的递增交易；权限控制需要另行设计。</p><p><strong>为什么要学它？</strong>P2PKH 教「谁可以花费」；Counter 教「花费之后，状态必须怎样改变」。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">资料依据：<a href="https://docs.utxocompiler.com/tutorials/tutorial-2-counter">UTXO Compiler Counter 教程</a>（前次核对 13 Dec）、SDK 源码与本项目受限教学实现。<a href="../utxo-compiler/COUNTER.md">完整白话笔记与实验限制</a>。本图不是完整官方模板或链上证明。</p>
+    <div class="page-footer">Learning material · 14 Dec 2026 · Counter explained</div><div class="page-number">04</div>
+  </section>
+  <section class="page">
+    <p class="eyebrow">UTXO Compiler · Counter · executed 13 Dec 2026</p>
+    <h2>Counter：花费旧状态，创建受约束的新状态</h2>
+    <div class="callout"><strong>Pre-period preparation · 13 Dec 2026：</strong>独立编写受限 Counter 合约，完成真实编译与 <strong>16/16 个离线 VM 场景</strong>。这些结果不计入 14–20 Dec 完成或验证数量；未进行链上部署。</div>
+    <p class="section-label">Learning outcome · state transition</p>
+    <p>状态不是原地改写：交易花费旧的 Counter UTXO，再创建 count + 1 的新输出。合约必须绑定旧状态的来源与交易的真实新输出，不能只相信调用参数。</p>
+    <div class="flow">
+      <div><strong>1 · Parent proof</strong>重建旧交易 TXID<br>绑定当前 outpoint</div>
+      <div><strong>2 · Increment</strong>规范 8-byte 状态<br>只允许 count + 1</div>
+      <div><strong>3 · Continuity</strong>代码身份不变<br>输出金额不变</div>
+      <div><strong>4 · Actual output</strong>新输出哈希匹配<br>BVM.outputsHash</div>
+    </div>
+    <p class="section-label">Automated verification · local compiler + tbc-lib-js 1.0.31</p>
+    <table>
+      <thead><tr><th style="width:62%;">场景</th><th>实际结果</th></tr></thead>
+      <tbody>
+        <tr><td>正常 1→2，再花费该合成输出做 2→3；0→1；999999→1000000</td><td>4 个接受，符合预期</td></tr>
+        <tr><td>超出上限；旧状态负零编码；不递增；跳号；伪造旧状态；声称状态与实际输出不符</td><td>6 个拒绝，符合预期</td></tr>
+        <tr><td>替换代码；改变金额；额外输入或输出；非零输出索引；错误父交易 TXID</td><td>6 个拒绝，符合预期</td></tr>
+        <tr><td>编译产物 ABI / 状态后缀检查；P2PKH 回归</td><td>断言通过；第一节 VM 仍 3/3</td></tr>
+      </tbody>
+    </table>
+    <div class="card"><h3>Reusable lesson · compile success ≠ VM acceptance</h3><p class="small">调试中发现非最小字节 push 与 OP_SIZE 遗留栈项；改用 OP_8 与完整规范状态后缀比较后，默认 VM flags 下通过。没有关闭 MINIMALDATA / CLEANSTACK。Counter 最终仍有 3 条未使用结果 / 参数警告，已明确保留。</p></div>
+    <p class="small muted" style="margin-top:4mm;"><strong>Current limitation：</strong>单输入、单输出、父输出索引 0、父交易 version 10、状态 0–1000000、金额不变；无所有者签名，任何人可按规则递增。合成交易零手续费，起始父交易并非链上 UTXO。本地脚本验证不能代替节点接受性或生产审计。</p>
+    <div class="decision-box"><h3>Next learning step · planned / unverified</h3><p>研究独立手续费输入和找零输出，同时继续约束状态与合约金额；先补离线正反例。官方完整多输入 / 输出 ABI、debugger 与测试网部署尚未执行。</p></div>
+    <p class="small muted" style="margin-top:4mm;">Learning material: <a href="../utxo-compiler/COUNTER.md">Counter 实验说明</a> · <code>contracts/counter.ct</code> · <code>scripts/verify-counter.mjs</code>。Research accessed 13 Dec 2026: <a href="https://docs.utxocompiler.com/tutorials/tutorial-2-counter">Counter tutorial</a> · <a href="https://docs.utxocompiler.com/boilerplate-contracts/counter">Official boilerplate</a>。本例为独立受限教学实现，不是官方完整示例的验证报告。</p>
+    <div class="page-footer">Pre-period preparation · 13 Dec 2026 · Counter offline lab</div><div class="page-number">05</div>
   </section>
 </body>
 </html>

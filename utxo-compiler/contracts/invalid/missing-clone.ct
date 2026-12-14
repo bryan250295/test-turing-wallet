@@ -1,0 +1,6 @@
+# Intentional compiler rejection: Hash160 consumes pubKey before CheckSig.
+Contract MissingClone:
+    def verify(sig: hex, pubKey: hex):
+        providedHash = Hash160(pubKey)
+        EqualVerify(providedHash, self.pubKeyHash)
+        validSignature = CheckSig(sig, pubKey)

@@ -63,7 +63,7 @@ Vifi
 DeFi
 SocialFi
 GameFi：[TBC 农场 Live](https://farmer.f1nd.fun/) · [玩法与数值设计](GameFi/farmer.md)
-编译器，UTXO compiler
+编译器：[UTXO Compiler 学习实验](utxo-compiler/README.md)（P2PKH 编译、Clone 反例与离线花费验证）；[Counter 状态延续](utxo-compiler/COUNTER.md)（父交易证明、新输出约束与 16 个 VM 场景）。
 Contract
 Hyperliquid
 

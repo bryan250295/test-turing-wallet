@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!.cache
+!.cache/utxo_compiler-v1.0.0
+!.cache/utxo_compiler-v1.0.0/bin
+!.cache/utxo_compiler-v1.0.0/bin/utxo_compiler
+!.cache/utxo_compiler-v1.0.0/share
+!.cache/utxo_compiler-v1.0.0/share/**

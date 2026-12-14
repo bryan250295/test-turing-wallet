@@ -1,0 +1,61 @@
+# Lesson 2: one-input, one-output, value-preserving Counter.
+# The state suffix is an 8-byte integer push after the terminating OP_RETURN.
+Contract Counter:
+    Struct Parent:
+        header: hex16
+        inputRecord: hex40
+        unlockingHash: hex32
+        value: hex8
+        suffix: hex
+        prefixHash: hex32
+        scriptSize: hex4
+
+    Struct Next:
+        value: hex8
+        suffix: hex
+        prefixHash: hex32
+        scriptSize: hex4
+
+    def __init__(count: hex8):
+        self.count = count
+
+    def advance(parent: Parent, next: Next):
+        # This teaching contract has an intentionally narrow transaction shape.
+        EqualVerify(BVM.inputCount, 0x01000000)
+        EqualVerify(BVM.outputCount, 0x01000000)
+        EqualVerify(BVM.unlockingInput.Slice(32, 4), 0x00000000)
+        headerVersion = parent.header.Clone()
+        EqualVerify(headerVersion.Slice(0, 4), 0x0a000000)
+        headerCounts = parent.header.Clone()
+        EqualVerify(headerCounts.Slice(8, 8), 0x0100000001000000)
+
+        # Both states use exactly: 08 + eight little-endian integer bytes.
+        oldBytes = parent.suffix.Clone()
+        oldCount = BinToNum(oldBytes.Slice(1, 8))
+        oldBound = oldCount.Clone()
+        EqualVerify(GreaterOrEqual(oldBound, 0), 1)
+        oldLimit = oldCount.Clone()
+        EqualVerify(LessThan(oldLimit, 1000000), 1)
+        canonicalOld = oldCount.Clone()
+        EqualVerify(Cat(8, NumToBin(canonicalOld, 8)), parent.suffix.Clone())
+        EqualVerify(Cat(8, NumToBin(oldCount + 1, 8)), next.suffix.Clone())
+
+        # Keep the immutable code identity, script size and output value.
+        EqualVerify(parent.prefixHash.Clone(), next.prefixHash.Clone())
+        EqualVerify(parent.scriptSize.Clone(), next.scriptSize.Clone())
+        EqualVerify(parent.value.Clone(), next.value.Clone())
+
+        # Rebuild the version-10 parent TXID and bind it to this input's outpoint.
+        oldScriptHash = PartialHash(parent.suffix, parent.prefixHash, parent.scriptSize)
+        oldOutputsHash = Sha256(Cat(parent.value, oldScriptHash))
+        inputHash = Sha256(parent.inputRecord)
+        bodyHashFields = Cat(inputHash, Cat(parent.unlockingHash, oldOutputsHash))
+        parentId = Hash256(Cat(parent.header, bodyHashFields))
+        EqualVerify(parentId, BVM.unlockingInput.Slice(0, 32))
+
+        # Commit the claimed new state to the transaction's actual output.
+        newScriptHash = PartialHash(next.suffix, next.prefixHash, next.scriptSize)
+        claimedOutputsHash = Sha256(Cat(next.value, newScriptHash))
+        EqualVerify(claimedOutputsHash, BVM.outputsHash)
+        Return (1 == 1)
+        Push(self.count)
