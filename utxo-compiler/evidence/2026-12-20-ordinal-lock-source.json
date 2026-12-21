@@ -1,0 +1,22 @@
+{
+  "recordedOn": "2026-12-20",
+  "capturedAt": "2026-12-19T17:33:58.205Z",
+  "evidenceType": "official-source capture and conceptual learning only; no compilation or VM verification",
+  "sourceURL": "https://docs.utxocompiler.com/boilerplate-contracts/ordinalLock",
+  "httpStatus": 200,
+  "effectiveURL": "https://docs.utxocompiler.com/boilerplate-contracts/ordinalLock",
+  "rawHTML": "output/official-ordinal-lock-source/2026-12-19T17-33-58-191Z/ordinalLock.html",
+  "htmlSHA256": "699b80a52cb9372f7cd707dd095c76e8caef49e2f4199a9a2445b4d791149a5d",
+  "sourcePath": "contracts/official/ordinalLock.ct",
+  "sourceSHA256": "9256b8d6ddfd04c374deef61978465d82256d6b0833b870da3215173b00d4e80",
+  "sourceBytes": 3095,
+  "sourceLines": 69,
+  "codeBlocks": 2,
+  "selectedContractBlocks": 1,
+  "normalization": "Remove HTML markup, decode entities, normalize LF and final LF only; no rule edits.",
+  "sourceUnmodified": true,
+  "compilerExecuted": false,
+  "vmExecuted": false,
+  "networkDeployed": false,
+  "scope": "Public official documentation only; no downloaded code execution, Docker, compiler, VM, wallet, chain API, signing, migration, deployment or broadcast."
+}

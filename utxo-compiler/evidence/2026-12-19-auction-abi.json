@@ -1,0 +1,225 @@
+{
+  "recordedOn": "2026-12-19",
+  "executedAt": "2026-12-19T11:40:09.591Z",
+  "evidenceType": "five static compilation-artifact checks, not spend tests",
+  "compilationDirectory": "output/official-auction/2026-12-19T11-04-29-486Z",
+  "sourceSHA256": "99cde869ed7f548bdb10d5d5bb2079645c7b09e8eba96fe435e62dde7744a0c6",
+  "artifactSHA256": "85cd052b12ec583d854782f06cafc584afa781c09dae05c3389fe21ff02f9227",
+  "compileExitCode": 0,
+  "warningCount": 32,
+  "warningCategories": {
+    "keepResultUnused": 6,
+    "pushResultUnused": 1,
+    "unusedVariable": 3,
+    "invalidRebinding": 14,
+    "generatedElementAssignment": 8
+  },
+  "checks": [
+    {
+      "name": "original source/release record/artifact identities and compile diagnostics",
+      "passed": true
+    },
+    {
+      "name": "constructor parameter names and fixed-width types match source",
+      "passed": true
+    },
+    {
+      "name": "single public main ABI with five arguments, not constructor invocation",
+      "passed": true
+    },
+    {
+      "name": "five structs and exact 32-field main unlock expansion",
+      "passed": true
+    },
+    {
+      "name": "unfilled template and branch opcode shape, without instantiation or VM",
+      "passed": true
+    }
+  ],
+  "constructorParams": [
+    {
+      "name": "auctionDeadline",
+      "type": "hex4"
+    },
+    {
+      "name": "auctioneer",
+      "type": "hex33"
+    },
+    {
+      "name": "bidder",
+      "type": "hex33"
+    }
+  ],
+  "abi": [
+    {
+      "type": "function",
+      "name": "main",
+      "index": 0,
+      "params": [
+        {
+          "name": "sig",
+          "type": "hex"
+        },
+        {
+          "name": "newBidder",
+          "type": "hex"
+        },
+        {
+          "name": "ctx",
+          "type": "CurrentTX"
+        },
+        {
+          "name": "pretx",
+          "type": "PreTX"
+        },
+        {
+          "name": "path",
+          "type": "number"
+        }
+      ]
+    }
+  ],
+  "unlockFieldCount": 32,
+  "unlockPushOrder": [
+    {
+      "push": 1,
+      "field": "sig"
+    },
+    {
+      "push": 2,
+      "field": "newBidder"
+    },
+    {
+      "push": 3,
+      "field": "ctx.Outputs[0].Value"
+    },
+    {
+      "push": 4,
+      "field": "ctx.Outputs[0].LockingScript.SuffixData"
+    },
+    {
+      "push": 5,
+      "field": "ctx.Outputs[0].LockingScript.PartialHash"
+    },
+    {
+      "push": 6,
+      "field": "ctx.Outputs[0].LockingScript.Size"
+    },
+    {
+      "push": 7,
+      "field": "ctx.Outputs[1].Value"
+    },
+    {
+      "push": 8,
+      "field": "ctx.Outputs[1].LockingScript.SuffixData"
+    },
+    {
+      "push": 9,
+      "field": "ctx.Outputs[1].LockingScript.PartialHash"
+    },
+    {
+      "push": 10,
+      "field": "ctx.Outputs[1].LockingScript.Size"
+    },
+    {
+      "push": 11,
+      "field": "ctx.Outputs[2].Value"
+    },
+    {
+      "push": 12,
+      "field": "ctx.Outputs[2].LockingScript.SuffixData"
+    },
+    {
+      "push": 13,
+      "field": "ctx.Outputs[2].LockingScript.PartialHash"
+    },
+    {
+      "push": 14,
+      "field": "ctx.Outputs[2].LockingScript.Size"
+    },
+    {
+      "push": 15,
+      "field": "pretx.VLIO"
+    },
+    {
+      "push": 16,
+      "field": "pretx.Inputs[0].Data"
+    },
+    {
+      "push": 17,
+      "field": "pretx.Inputs[1].Data"
+    },
+    {
+      "push": 18,
+      "field": "pretx.Inputs[2].Data"
+    },
+    {
+      "push": 19,
+      "field": "pretx.UnlockingScriptHash"
+    },
+    {
+      "push": 20,
+      "field": "pretx.Outputs[0].Value"
+    },
+    {
+      "push": 21,
+      "field": "pretx.Outputs[0].LockingScript.SuffixData"
+    },
+    {
+      "push": 22,
+      "field": "pretx.Outputs[0].LockingScript.PartialHash"
+    },
+    {
+      "push": 23,
+      "field": "pretx.Outputs[0].LockingScript.Size"
+    },
+    {
+      "push": 24,
+      "field": "pretx.Outputs[1].Value"
+    },
+    {
+      "push": 25,
+      "field": "pretx.Outputs[1].LockingScript.SuffixData"
+    },
+    {
+      "push": 26,
+      "field": "pretx.Outputs[1].LockingScript.PartialHash"
+    },
+    {
+      "push": 27,
+      "field": "pretx.Outputs[1].LockingScript.Size"
+    },
+    {
+      "push": 28,
+      "field": "pretx.Outputs[2].Value"
+    },
+    {
+      "push": 29,
+      "field": "pretx.Outputs[2].LockingScript.SuffixData"
+    },
+    {
+      "push": 30,
+      "field": "pretx.Outputs[2].LockingScript.PartialHash"
+    },
+    {
+      "push": 31,
+      "field": "pretx.Outputs[2].LockingScript.Size"
+    },
+    {
+      "push": 32,
+      "field": "path"
+    }
+  ],
+  "lockPlaceholders": [
+    "self.auctionDeadline4",
+    "self.auctioneer33",
+    "self.bidder33"
+  ],
+  "fixedLiteralBytes": 281,
+  "fixedBytesMeaning": "Literal bytes in unfilled template only; not final instantiated script length.",
+  "templateInstantiated": false,
+  "fillExecuted": false,
+  "vmExecuted": false,
+  "vmCases": 0,
+  "scope": "Read saved compiler artifacts only. No compiler rerun, Docker, placeholder filling, transaction, API, wallet, signing, debugger, migration, deployment or broadcast."
+}

@@ -9,8 +9,44 @@ function group(id: string, outputs: Utxo[]): UtxoGroup { return { id, name: id, 
 
 test('sums native satoshis precisely without attached token TBC', () => {
 	const native = group('native', [output({ value: '203373257' }), output({ satoshis: 1618845 })]);
-	assert.equal(getUtxoGroupTotal(native), '2.04992102');
-	assert.equal(getUtxoOutputAmount(native, native.outputs[0]), '2.03373257');
+	assert.equal(getUtxoGroupTotal(native), '204.992102');
+	assert.equal(getUtxoOutputAmount(native, native.outputs[0]), '203.373257');
+});
+
+test('native TBC uses six protocol decimals for whole coins, the smallest unit and zero', () => {
+	for (const [raw, standard] of [['1000000', '1'], ['1', '0.000001'], ['10000000', '10'], ['0', '0']]) {
+		// A supplied FT precision must not override native TBC's protocol unit.
+		const native = group('native', [output({ value: raw, decimal: 8 })]);
+		assert.equal(getUtxoOutputAmount(native, native.outputs[0]), standard);
+		assert.equal(getUtxoGroupTotal(native), standard);
+	}
+	const zero = group('native', [output({ value: 0, satoshis: 1000000 })]);
+	assert.equal(getUtxoOutputAmount(zero, zero.outputs[0]), '0');
+	assert.equal(getUtxoGroupTotal(zero), '0');
+});
+
+test('screenshot amount regression: single outputs and total use TBC units while raw stays unchanged', () => {
+	const native = group('native', [output({ value: '203373257' }), output({ value: '10000000' }), output({ satoshis: 1618845 })]);
+	assert.deepEqual(native.outputs.map((item) => getUtxoOutputAmount(native, item)), ['203.373257', '10', '1.618845']);
+	assert.equal(getUtxoGroupTotal(native), '214.992102');
+	assert.deepEqual(native.outputs.map((item) => getUtxoOutputAmount(native, item, 'raw')), ['203,373,257', '10,000,000', '1,618,845']);
+	assert.equal(getUtxoGroupTotal(native, 'raw'), '214,992,102');
+});
+
+test('TUSD and other fungible tokens retain their own metadata precision', () => {
+	for (const [decimals, expected] of [[6, '13.996297'], [2, '139,962.97'], [8, '0.13996297']] as const) {
+		const token = group('token', [output({ ft_value: '13996297', decimal: decimals, tbc_value: 500 })]);
+		assert.equal(getUtxoOutputAmount(token, token.outputs[0]), expected);
+		assert.equal(getUtxoGroupTotal(token), expected);
+		assert.equal(getUtxoGroupTotal(token, 'raw'), '13,996,297');
+	}
+});
+
+test('native six-decimal amounts preserve integer precision beyond the safe JS number range', () => {
+	const native = group('native', [output({ value: '10000000000000001' }), output({ satoshis: 1 })]);
+	assert.equal(getUtxoOutputAmount(native, native.outputs[0]), '10,000,000,000.000001');
+	assert.equal(getUtxoGroupTotal(native), '10,000,000,000.000002');
+	assert.equal(getUtxoGroupTotal(native, 'raw'), '10,000,000,000,000,002');
 });
 
 test('formats and sums token values larger than the safe JS number range', () => {

@@ -3,6 +3,10 @@ import type { UtxoGroup } from '../types/utxo';
 
 export type UtxoAmountDisplay = 'standard' | 'raw';
 
+// TBCNODE's TBCCOIN is 1,000,000 raw units, not Bitcoin's 100,000,000.
+// Keep native single-output and group-total displays on the same protocol unit.
+const NATIVE_TBC_DECIMALS = 6;
+
 // Values returned as unsafe JS numbers may already have been rounded by JSON
 // parsing, so do not present an apparently exact total in that case.
 function parseUnits(value: unknown): bigint | null {
@@ -31,7 +35,7 @@ export function getUtxoOutputAmount(group: UtxoGroup, output: Utxo, display: Utx
 	const native = group.id === 'native';
 	const amount = parseUnits(native ? output.value ?? output.satoshis : output.ft_value);
 	if (display === 'raw') return amount === null ? null : formatUnits(amount, 0);
-	const decimals = native ? 8 : tokenDecimals(output.decimal);
+	const decimals = native ? NATIVE_TBC_DECIMALS : tokenDecimals(output.decimal);
 	return amount === null || decimals === null ? null : formatUnits(amount, decimals);
 }
 
@@ -40,7 +44,7 @@ export function getUtxoGroupTotal(group: UtxoGroup, display: UtxoAmountDisplay =
 	if (group.outputs.length === 0) return '0';
 	const native = group.id === 'native';
 	let total = 0n;
-	let decimals: number | null = native ? 8 : null;
+	let decimals: number | null = native ? NATIVE_TBC_DECIMALS : null;
 	for (const output of group.outputs) {
 		const amount = parseUnits(native ? output.value ?? output.satoshis : output.ft_value);
 		if (amount === null) return null;
@@ -55,7 +59,7 @@ export function getUtxoGroupTotal(group: UtxoGroup, display: UtxoAmountDisplay =
 			total += amount;
 			continue;
 		}
-		const outputDecimals = native ? 8 : tokenDecimals(output.decimal);
+		const outputDecimals = native ? NATIVE_TBC_DECIMALS : tokenDecimals(output.decimal);
 		if (outputDecimals === null || (decimals !== null && decimals !== outputDecimals)) return null;
 		decimals = outputDecimals;
 		total += amount;

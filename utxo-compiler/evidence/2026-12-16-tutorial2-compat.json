@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-16",
+  "timezone": "Asia/Kuala_Lumpur",
+  "category": "local compatibility implementation and automated verification",
+  "officialPatch": false,
+  "officialOriginalPreserved": true,
+  "sources": [
+    "https://docs.utxocompiler.com/tutorials/tutorial-2-counter",
+    "https://docs.utxocompiler.com/downloads",
+    "v1.0.0 archive: doc/GRAMMAR_SPECIFICATION.md sections 1 and 3.2"
+  ],
+  "compilerArchiveSHA256": "09fe5ed89e8334413464395a4f1eb872f51ee87b0ea0d8cb9be187e1ce8d6490",
+  "compilerBinarySHA256": "30fd6514acb78ba944a9475865658b5796330942afcb97202c7b7d510ff2221c",
+  "originalSourceSHA256": "0f1ad6a6ec29dfe42aa9632223a8ac71df359b5f669f33d5ea335980ee7fe459",
+  "compatSource": "contracts/compat/tutorial-counter-hex8.ct",
+  "compatSourceSHA256": "f5a29ccfac04157740715e55f6d1bc005d1225ed746dc2521e803bc650b2027e",
+  "onlyCodeAddition": "def __init__(count: hex8):\n    self.count = count",
+  "validationFunctionsTextIdentical": true,
+  "compilerVersion": "1.0.0",
+  "compilerCommit": "c77cbc151677cb16ddf96ae71457ff8e1ad49210",
+  "originalCompile": {"exitCode": 1, "errors": 2, "warnings": 31, "missingFixedLengthDiagnostic": true},
+  "compatCompile": {"exitCode": 0, "errors": 0, "warnings": 31},
+  "constructorParams": [{"name": "count", "type": "hex8"}],
+  "spendingFunctions": ["getCountFromPreTX", "verifyCurrentTX"],
+  "instanceAtCount1": {
+    "scriptBytes": 329,
+    "sameBytesAsOfficialBoilerplate": true,
+    "SHA256": "e90c6d8131e89b136c31bb757de9331573dae31633cdecd18a6e3b9c33bd4de9"
+  },
+  "vm": "tbc-lib-js 1.0.31",
+  "flags": 870366,
+  "results": [
+    {"case": "1 to 2", "expectedAccepted": true, "actualAccepted": true},
+    {"case": "1 to 4", "expectedAccepted": false, "actualAccepted": false, "error": "SCRIPT_ERR_EQUALVERIFY", "chunk": 245},
+    {"case": "forged parent state", "expectedAccepted": false, "actualAccepted": false, "error": "SCRIPT_ERR_EQUALVERIFY", "chunk": 104},
+    {"case": "false current output description", "expectedAccepted": false, "actualAccepted": false, "error": "SCRIPT_ERR_EQUALVERIFY", "chunk": 272},
+    {"case": "constructor 0 to 1", "expectedAccepted": true, "actualAccepted": true},
+    {"case": "constructor 5 to 6", "expectedAccepted": true, "actualAccepted": true}
+  ],
+  "matchesExpectation": "6/6",
+  "rawEvidenceDirectory": "output/tutorial2-compat/2026-12-16T03-09-06-645Z/",
+  "scope": "synthetic unsigned fee-free fixtures; offline containers limited to 1 CPU and 128 MiB; no Compose or migration",
+  "limits": [
+    "This is a labelled local compatibility adaptation, not the official Tutorial 2 original or an official patch.",
+    "Initial counts 0, 1 and 5 are test instance values, not network defaults or payment counters.",
+    "31 compiler warnings remain.",
+    "Debugger PartialHash discrepancy remains unresolved; debugger was not rerun in this task.",
+    "No network deployment, wallet, private keys, API query, signing or broadcast."
+  ]
+}

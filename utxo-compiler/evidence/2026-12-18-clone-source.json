@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-18",
+  "evidenceType": "Official-source capture, deterministic code-block equality and identity checks; compiler execution pending",
+  "sourceURL": "https://docs.utxocompiler.com/boilerplate-contracts/clone",
+  "htmlSnapshot": "utxo-compiler/output/official-clone-source/2026-12-18/clone.html",
+  "htmlSHA256": "4db22d37a1e5d00a6530fc864f1ae760b4310284061ddc055160678d52ff9297",
+  "sourceSnapshot": "utxo-compiler/contracts/official/clone.ct",
+  "sourceBytes": 5318,
+  "sourceLines": 128,
+  "sourceSHA256": "d209c57bd3ec942808d7938333fc572ba498bec611636a603075ac7c44df5233",
+  "normalization": "Unique pre block containing Contract Clone; remove HTML markup, decode entities, normalize CRLF to LF and one final LF. Exact equality to saved source asserted; no code/rule changes.",
+  "sourceCaptureResult": "Default sandbox DNS failed, then authorized direct HTTPS download succeeded. Prior research-only DNS failure remains historical evidence, not current source-capture status.",
+  "compilerSHA256": "30fd6514acb78ba944a9475865658b5796330942afcb97202c7b7d510ff2221c",
+  "checksExecuted": [
+    "Downloaded official HTML code block equals saved clone.ct after stated normalization",
+    "node --check utxo-compiler/scripts/compile-official-clone.mjs: exit 0",
+    "node utxo-compiler/scripts/compile-official-clone.mjs --check: exit 0, 2 identity assertions",
+    "node utxo-compiler/scripts/compile-official-clone.mjs --help: exit 0"
+  ],
+  "dockerAvailability": "Read-only image inspect, repeated with socket permissions: exit 1, cannot connect to Docker daemon. No startup performed.",
+  "preparedCommand": "node utxo-compiler/scripts/compile-official-clone.mjs",
+  "preparedContainerLimits": "Existing image only, pinned ID, sequential disposable containers, no network, 1 CPU / 128 MiB, read-only root, no capabilities, no-new-privileges, 32 PIDs. Not executed yet.",
+  "compilerExecuted": false,
+  "artifactCreated": false,
+  "vmExecuted": false,
+  "newRuntimeCases": 0,
+  "scope": "No official rule/binary modification, custom extension, Docker startup, image build/pull, Compose, migration, chain API, wallet, debugger, deployment or broadcast. Compilation waits for user to start Docker Desktop."
+}

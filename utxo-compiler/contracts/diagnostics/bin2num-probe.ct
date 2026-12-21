@@ -1,0 +1,4 @@
+# LOCAL TOOL DIAGNOSTIC ONLY, not an official teaching or business contract.
+Contract BinToNumProbe:
+    def verify(raw: hex):
+        result = BinToNum(raw)

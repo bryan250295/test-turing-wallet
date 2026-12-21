@@ -1,0 +1,92 @@
+{
+  "recordedOn": "2026-12-19",
+  "evidenceType": "automated functional compatibility diagnosis, unchanged positive fixtures only",
+  "executedAt": "2026-12-19T08:28:36.344Z",
+  "traceEvidence": "output/clone-runtime-controls/2026-12-19T08-28-22-451Z/traces.json",
+  "traceEvidenceSHA256": "a829255d4e50c8db31f16090e8a4a7de8a34279c8b43aff8331609e43654fed3",
+  "sourceSHA256": "d209c57bd3ec942808d7938333fc572ba498bec611636a603075ac7c44df5233",
+  "binarySHA256": "30fd6514acb78ba944a9475865658b5796330942afcb97202c7b7d510ff2221c",
+  "codeSHA256": "edefd1d40eb26b5b2681cd4dcab8ede08ff95e3c581777cc260df4ba883c8a2c",
+  "imageID": "sha256:7829a57bb41b544e48275076de66d447e79be6cb16213f424cf71d3f9cb12d1c",
+  "comparisons": [
+    {
+      "name": "full-program-positive",
+      "rawSnapshots": 97,
+      "uniqueCursors": 60,
+      "pairedCursors": 60,
+      "matchedCursors": 39,
+      "firstMismatch": 69
+    },
+    {
+      "name": "unsplit-positive-control",
+      "rawSnapshots": 248,
+      "uniqueCursors": 173,
+      "pairedCursors": 172,
+      "matchedCursors": 172,
+      "firstMismatch": null
+    }
+  ],
+  "partialHash": {
+    "instructionPC": 68,
+    "matchingInputCursor": 68,
+    "firstDifferentCursor": 69,
+    "sdkDigest": "edefd1d40eb26b5b2681cd4dcab8ede08ff95e3c581777cc260df4ba883c8a2c",
+    "debuggerDigest": "154c7b3e0782d4d2dfd7033eb3cd976eef82b1553bf885d33ce374a01152a1fd",
+    "previousReleaseModelMatches": true,
+    "earlierDiagnosis": "evidence/2026-12-16-debugger-partial-hash-rootcause.json",
+    "laterFailurePC": 95,
+    "parentOperandsDiffer": true
+  },
+  "termination": {
+    "sdkLastExecutedPC": 245,
+    "sdkLastOpcode": "OP_RETURN",
+    "sdkCursor": 246,
+    "debuggerStateAfterReturn": {
+      "cursorPC": 246,
+      "main": [
+        "01"
+      ],
+      "alt": [
+        "1027000000000000",
+        "",
+        "0001"
+      ]
+    },
+    "debuggerStateAfterTrailingPush": {
+      "cursorPC": 247,
+      "main": [
+        "01",
+        "ffffffffffffff"
+      ],
+      "alt": [
+        "1027000000000000",
+        "",
+        "0001"
+      ]
+    }
+  },
+  "sdk": {
+    "version": "1.0.31",
+    "interpreterSHA256": "38d172b13946b1c30de034a852616f732f80b91dad029aa232f654e6874092eb",
+    "flags": 870366
+  },
+  "command": "node utxo-compiler/scripts/trace-clone-runtime-controls.mjs",
+  "captureExit": 0,
+  "captureMeaning": "Trace capture succeeded, not runtime compatibility passed.",
+  "auditCommand": "node utxo-compiler/scripts/audit-clone-runtime-controls.mjs",
+  "auditResult": "2/2 saved controls internally consistent; no extra VM run",
+  "resources": "Two sequential --rm no-network, read-only 1 CPU/128 MiB containers; two SDK positive replays. Raw CLI repeated terminal cursor snapshots deduplicated, not counted as instructions or cases.",
+  "conclusion": "Localize original debugger differences to nonempty-midstate PartialHash output and continuing after OP_RETURN. Original source/binary/program unchanged; no repair or node validation.",
+  "sources": [
+    "https://docs.utxocompiler.com/how-to-debug-a-contract",
+    "https://docs.utxocompiler.com/references/debugger_user_manual",
+    "contracts/official/clone.ct",
+    "evidence/2026-12-16-debugger-partial-hash-rootcause.json"
+  ],
+  "limits": [
+    "Only original positive scripts; no new tampering or exploit scenarios.",
+    "First-difference trace supports earlier release-model diagnosis, not recovered official C++ source.",
+    "SDK behavior is a local package observation, not proof of currently deployed node consensus.",
+    "No patched compiler, custom business contract, whole project, Compose, migration, API, wallet, signing, deployment or broadcast."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-16",
+  "identity": "User-authorized LOCAL source compatibility adaptation; NOT an official patch",
+  "source": "contracts/compat/atomic-swap-minimal.ct",
+  "sourceSHA256": "828a13082b02b0906438737aaae04c865cf824b3aa464a4d751a6c98fb2ef904",
+  "originalSourceSHA256": "3d3fd38df05ac1c6d4fc2abf74b9ad2cc52a65442691007d576db471a110d764",
+  "compilerSHA256": "30fd6514acb78ba944a9475865658b5796330942afcb97202c7b7d510ff2221c",
+  "artifactSHA256": "6e21b1774512ba7a2f879a766f127c6b0d5da68e6a32ef10f838b006092499e2",
+  "changes": ["Slice(36, 40) to Slice(36, 4)", "Push(1) after both branches, only reachable after all checks pass", "Decode uint32LE locktime using low24 + high8 * 16777216 before the unchanged timeout comparison"],
+  "unchanged": ["Official original source", "Official compiler binary", "ABI main(x: hex, sig: hex, path: number)", "Claim path == 1; all other paths refund", "Hash, signature, sequence and timeout predicates"],
+  "compile": {"executedAt": "2026-12-16T09:38:44.282Z", "exitCode": 0, "record": "output/atomic-swap-compat/2026-12-16T09-38-41-339Z/compile-results.json"},
+  "runtime": {"executedAt": "2026-12-16T09:39:30.469Z", "sdk": "tbc-lib-js 1.0.31", "flags": 870366, "scenarios": 20, "passed": 20, "accepted": 11, "rejectedWithExpectedError": 9, "acceptedFinalStack": "Exactly one item: 01", "exitCode": 0, "record": "output/atomic-swap-compat/2026-12-16T09-38-41-339Z/runtime-2026-12-16T09-39-30-466Z/results.json"},
+  "intermediateAttempts": [
+    {"directory": "output/atomic-swap-compat/2026-12-16T09-29-27-208Z", "result": "Compile exit 1: Return requires fixed-length self.hashX before OP_RETURN"},
+    {"directory": "output/atomic-swap-compat/2026-12-16T09-31-10-881Z", "result": "Compile exit 0; SDK 8/14, non-minimal raw locktime script number failures"},
+    {"directory": "output/atomic-swap-compat/2026-12-16T09-35-03-241Z", "result": "Compile exit 0; SDK 18/20, high-bit uint32 values exceed OP_BIN2NUM four-byte range"}
+  ],
+  "officialReferences": ["https://docs.utxocompiler.com/boilerplate-contracts/atomicSwap", "https://docs.utxocompiler.com/references/builtin-functions", "https://docs.utxocompiler.com/references/language-specification", "https://github.com/TuringBitChain/tbc-lib-js/blob/main/lib/script/interpreter.js"],
+  "scope": "Offline synthetic transactions only. Original 0/4 intended-positive diagnostic retained, not rerun or reclassified. No real wallet, API, broadcast, Compose, migration, debugger or binary patch. No node acceptance, finality, deployment, two-chain swap or production safety claim. Runtime SDK is installed 1.0.31, not assumed identical to repository main."
+}

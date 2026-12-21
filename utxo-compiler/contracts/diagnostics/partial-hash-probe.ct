@@ -1,0 +1,5 @@
+# LOCAL TOOL DIAGNOSTIC ONLY — 16 Dec 2026. Not an official contract example.
+# Isolates the documented PartialHash builtin; no business extension or deployment.
+Contract PartialHashProbe:
+    def verify(suffix: hex, midstate: hex, total: number):
+        result = PartialHash(suffix, midstate, total)

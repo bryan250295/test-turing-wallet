@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-16",
+  "category": "targeted read-only public source inspection; no build/runtime validation",
+  "repository": "https://github.com/TuringBitChain/TBCNODE",
+  "publicBranchHeadsCheckedForPaths": 13,
+  "headsRefreshedBy": "git ls-remote --heads without credentials; exact match to earlier branch inventory",
+  "completeArchiveContentScans": 5,
+  "archiveBranches": [
+    {"name": "main", "commit": "6ddea88c57e9bc9390c1730657ac766b56c4a670"},
+    {"name": "luky/fix/sethex_emptystring", "commit": "01b07ccb129efa8cca5775e949bdc6d3d93dd67b"},
+    {"name": "luky/fix/some_issues", "commit": "f5bc67475ce72e51114b9398a6f390cc97c4eb09"},
+    {"name": "luky/fix/undo-file-position", "commit": "9dacfe5d1a6ef964c8f29e7a5a5c9551b3ea1df7"},
+    {"name": "parallel-node", "commit": "101c68ce3307f8449ed969e9a1f54628b7c822ea"}
+  ],
+  "pathSearch": ["bvm_simulator", "utxo_compiler / utxo-compiler", "src/debugger", "AtomicProof / APC", ".ct files"],
+  "targetPathMatches": 0,
+  "archiveSymbolSearch": ["BVMSimulator", "apc_debug", "utxo_compiler", "AtomicProof"],
+  "targetSymbolMatches": 0,
+  "positiveControl": "OP_PARTIAL_HASH present in all five scanned archive contents",
+  "mainBuildTargetsObserved": ["bitcoind", "bitcoin-cli", "bitcoin-tx", "bitcoin-miner"],
+  "mainDebugOption": "enable_debug is labelled Enable debug (lockorder), not the compiler interactive simulator",
+  "mainSubmodule": "third_party/secp256k1_upstream -> https://github.com/bitcoin-core/secp256k1",
+  "knownCorrectNodeImplementation": "src/script/interpreter.cpp OP_PARTIAL_HASH; src/crypto/sha256.cpp",
+  "missingRepairTarget": "UTXO Compiler C++ debugger, apc_debug::BVMSimulator::op_partial_hash(), compiler commit c77cbc151677cb16ddf96ae71457ff8e1ad49210",
+  "rawEvidenceDirectory": "output/tbcnode-source-search/2026-12-16T04-45-10-137Z/",
+  "previousInventory": "output/source-search/2026-12-16T04-15-23-461Z/inventory.json",
+  "limitations": [
+    "All 13 currently advertised public branch-head paths inspected; content/symbol scan only on five archives, not all 13.",
+    "Not an exhaustive search of historical commits, private/unadvertised refs or submodule repository contents.",
+    "No conclusion about network deployment or global contract behaviour."
+  ],
+  "repairCompleted": false,
+  "scope": "Archives read in memory, not extracted; no clone, source execution, build, Docker, migration, wallet or remote mutation."
+}

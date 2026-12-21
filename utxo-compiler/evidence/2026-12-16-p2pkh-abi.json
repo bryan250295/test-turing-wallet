@@ -1,0 +1,40 @@
+{
+  "executedAt": "2026-12-16T07:34:08.938Z",
+  "category": "official source research plus local automated compilation and SDK VM exercise",
+  "sourceURL": "https://docs.utxocompiler.com/tutorials/tutorial-1-p2pkh",
+  "source": "contracts/official/tutorial-p2pkh.ct",
+  "sourceSHA256": "8d809c98a58916a8305dcbd7692c892ca7cd48005d8bcfb31fe2bfe46ecc4c62",
+  "compilerSHA256": "30fd6514acb78ba944a9475865658b5796330942afcb97202c7b7d510ff2221c",
+  "unmodifiedRelease": true,
+  "experimentalDebuggerUsed": false,
+  "artifactSHA256": "f83fa7c517bb2b59b09dc9b94f1cb85b26e3707a0ca662e159485e23079f8979",
+  "details": "output/abi/2026-12-16T07-34-04-532Z/results.json",
+  "compileLog": "output/abi/2026-12-16T07-34-04-532Z/compile.log",
+  "compilation": { "exitCode": 0, "warnings": 1, "warning": "Variable 'result' declared but not used" },
+  "artifactObservation": {
+    "constructorParamsPresent": false,
+    "instancePlaceholder": "<self.pubKeyHash>",
+    "unlockTemplate": "<sig><pubKey>",
+    "instantiatedScriptBytes": 25
+  },
+  "mappingChecks": { "passed": 5, "total": 5, "localAdapterGuardsIncluded": 2 },
+  "vm": {
+    "sdk": "tbc-lib-js 1.0.31", "flags": 870366,
+    "passed": 5, "total": 5,
+    "cases": [
+      { "name": "correct parameters", "accepted": true },
+      { "name": "wrong public key", "accepted": false, "error": "SCRIPT_ERR_EQUALVERIFY" },
+      { "name": "swapped pushes", "accepted": false, "error": "SCRIPT_ERR_EQUALVERIFY" },
+      { "name": "different instance hash", "accepted": false, "error": "SCRIPT_ERR_EQUALVERIFY" },
+      { "name": "output changed after signing", "accepted": false, "error": "SCRIPT_ERR_SIG_NULLFAIL" }
+    ]
+  },
+  "scope": "Synthetic raw-unit transaction, random in-memory test keys only. No real wallet, saved keys, raw transaction export, network broadcast, Compose or migration. P2PKH-only local adapter; not an official general-purpose encoder. Not a debugger or network acceptance test.",
+  "sourcesAccessed": "2026-12-16",
+  "documentation": [
+    "https://docs.utxocompiler.com/tutorials/tutorial-1-p2pkh",
+    "https://docs.utxocompiler.com/how-to-deploy-and-call-a-contract",
+    "https://docs.utxocompiler.com/references/language-specification",
+    "https://docs.utxocompiler.com/downloads (v1.0.0 bundled doc/GRAMMAR_SPECIFICATION.md section 3.2)"
+  ]
+}

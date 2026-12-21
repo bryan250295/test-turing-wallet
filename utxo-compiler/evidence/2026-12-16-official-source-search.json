@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-16",
+  "category": "read-only public repository research, not a compiler/runtime test",
+  "organization": "https://github.com/TuringBitChain",
+  "publicRepositoriesListed": 35,
+  "successfullyReadRecursiveTrees": 43,
+  "successfulTreesTruncated": 0,
+  "targetPathMatches": 0,
+  "targetCompilerCommit": "c77cbc151677cb16ddf96ae71457ff8e1ad49210",
+  "targetSymbol": "apc_debug::BVMSimulator::op_partial_hash()",
+  "targetPaths": ["src/debugger/vm/bvm_simulator.cpp", "src/debugger/vm/bvm_simulator.h"],
+  "branchListsRead": {
+    "Document": 3,
+    "Tools": 1,
+    "LearningMaterials": 1,
+    "general-tools": 0,
+    "tbc-lib-js": 1,
+    "TBCNODE": 13,
+    "tbc-contract": 4
+  },
+  "keyFindings": [
+    {"repository": "TBCNODE", "role": "Node implementation; authoritative OP_PARTIAL_HASH comparison, not the compiler debugger", "defaultTreeSHA": "6ddea88c57e9bc9390c1730657ac766b56c4a670"},
+    {"repository": "tbc-lib-js", "role": "JavaScript SDK and VM comparison, not the C++ debugger"},
+    {"repository": "tbc-contract", "role": "Contract/transaction SDK, not the .ct compiler", "defaultTreeSHA": "d27a45eb0c4803fa1be6e2ad4618f2d353a1639e"},
+    {"repository": "bitml-compiler", "role": "README identifies a BitML-to-Bitcoin compiler; not UTXO Compiler v1.0.0", "defaultTreeSHA": "ac39c0e62279e40352858020adff7d6b619a1c44"}
+  ],
+  "unreadTreesDueToPublicAPIRateLimit": [
+    "TBCNODE:luky/fix/sethex_emptystring",
+    "TBCNODE:luky/fix/some_issues",
+    "TBCNODE:luky/fix/undo-file-position",
+    "TBCNODE:parallel-node",
+    "tbc-contract:feature/stablecoin-tbc20",
+    "tbc-contract:feature/tbc20",
+    "Wallet:main"
+  ],
+  "otherReadLimitations": [
+    "Document default master returned HTTP 404; its backup and main trees were read successfully.",
+    "general-tools returned HTTP 409: empty repository.",
+    "Wallet branch list was rate-limited.",
+    "Did not inspect every branch of all forked repositories, complete commit history, private repositories or repository source contents exhaustively.",
+    "No matching paths found in inspected trees does not prove no renamed/private/other-history source exists."
+  ],
+  "webFallback": "tbc-contract feature/tbc20 README read separately; identifies the contract SDK but is not a complete recursive-tree inspection.",
+  "rawInventory": "output/source-search/2026-12-16T04-15-23-461Z/inventory.json",
+  "nextRequiredInput": "Official UTXO Compiler C++ source repository/archive for compiler commit c77cbc151677cb16ddf96ae71457ff8e1ad49210, including debugger implementation and build files, or corrected release.",
+  "repairCompleted": false,
+  "remoteWrites": false,
+  "buildsOrRuntimeTests": false
+}

@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-16",
+  "evidenceType": "release binary inspection and automated builtin conformance probes",
+  "repairStatus": "NOT FIXED: matching official compiler/debugger source or corrected release required",
+  "compilerVersion": "1.0.0",
+  "compilerCommit": "c77cbc151677cb16ddf96ae71457ff8e1ad49210",
+  "compilerBinarySHA256": "30fd6514acb78ba944a9475865658b5796330942afcb97202c7b7d510ff2221c",
+  "binaryChanged": false,
+  "officialContractsChanged": false,
+  "probeSource": "contracts/diagnostics/partial-hash-probe.ct",
+  "probeKind": "LOCAL DIAGNOSTIC ONLY, not an official teaching contract or business extension",
+  "probeBytecode": "bb",
+  "probeInstruction": "OP_PARTIAL_HASH only",
+  "officialNodeCommit": "6ddea88c57e9bc9390c1730657ac766b56c4a670",
+  "references": [
+    "https://github.com/TuringBitChain/TBCNODE/blob/6ddea88c57e9bc9390c1730657ac766b56c4a670/src/script/interpreter.cpp#L911",
+    "https://github.com/TuringBitChain/TBCNODE/blob/6ddea88c57e9bc9390c1730657ac766b56c4a670/src/test/partial_hash_tests.cpp",
+    "https://docs.utxocompiler.com/downloads",
+    "https://github.com/orgs/TuringBitChain/repositories"
+  ],
+  "nodeSourceBlobIDs": {
+    "src/script/interpreter.cpp": "e935ea304942cd5561ee35e0ad24b06e5d50554a",
+    "src/test/partial_hash_tests.cpp": "1a7952c23118fa11c462e36e7571753aaeb24c7d"
+  },
+  "rootCause": {
+    "officialNodeBehaviour": "Restore SHA256 internal state and processed-byte count, then hash the suffix and finalize.",
+    "observedDebuggerBehaviour": "For a nonempty midstate, calculate SHA256(midstateBytes || LE64(totalBytes - suffixBytes) || suffixBytes).",
+    "binarySymbol": "apc_debug::BVMSimulator::op_partial_hash()",
+    "binaryFunctionAddress": "0x20ecb0",
+    "inspection": "Read-only objdump inspection plus independent Node crypto reproduction; all three probe outputs match this branch model.",
+    "sourceLineKnown": false,
+    "officialMaintainerConfirmation": false
+  },
+  "results": [
+    {"case": "official-node-fresh-64", "expected": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108", "actual": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108", "conforms": true},
+    {"case": "official-node-resume-96", "expected": "3ecabae1576397f850a214ef85a837d0abba935fc28c7366976a367b5b849c90", "actual": "0acea1ab636236656ec37be7f2aca8618d04d0a62c7f9f8468be181b72476bed", "conforms": false},
+    {"case": "official-counter-resume-329", "expected": "e90c6d8131e89b136c31bb757de9331573dae31633cdecd18a6e3b9c33bd4de9", "actual": "f2bc9ddb8970f6a0a381928f11937449633ce3208722fa87e8ddffb976de2b40", "conforms": false}
+  ],
+  "conforming": "1/3",
+  "diagnosticExitCode": 1,
+  "rawEvidenceDirectory": "output/debugger-partial-hash/2026-12-16T03-34-01-669Z/",
+  "sourceSearchScope": "Official downloads still list v1.0.0; 35 public TuringBitChain repository names and official LearningMaterials tree inspected, no matching compiler/debugger source entry located. This does not establish that no source exists elsewhere.",
+  "nextRequiredInput": "Official compiler/debugger source for commit c77cbc151677cb16ddf96ae71457ff8e1ad49210 (or a documented corrected release).",
+  "notPerformed": ["binary patch", "full node build or node tests", "external issue submission", "network acceptance test", "Compose", "migration", "wallet", "signing", "broadcast"]
+}

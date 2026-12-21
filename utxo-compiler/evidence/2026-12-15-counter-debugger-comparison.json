@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-15",
+  "evidenceType": "automated differential runtime observation",
+  "officialSourceURL": "https://docs.utxocompiler.com/boilerplate-contracts/counter",
+  "officialSourceSHA256": "cbb4ea81732128ede3e19542b8e54d6fe5a6d9de39b2fa8cff44d7b35e33cfc9",
+  "compilerVersion": "1.0.0",
+  "compilerCommit": "c77cbc151677cb16ddf96ae71457ff8e1ad49210",
+  "compilerBinarySHA256": "30fd6514acb78ba944a9475865658b5796330942afcb97202c7b7d510ff2221c",
+  "baseline": {
+    "executedAt": "2026-12-15T10:14:16.182Z",
+    "typedSizeInput": false,
+    "sourceUnmodified": true,
+    "fixture": "increment-1-to-2",
+    "function": "getCountFromPreTX",
+    "codeSHA256": "e90c6d8131e89b136c31bb757de9331573dae31633cdecd18a6e3b9c33bd4de9",
+    "operation": "OP_PARTIAL_HASH",
+    "chunkIndex": 77,
+    "sourceLine": 49,
+    "inputMainStackIdentical": true,
+    "input": {
+      "suffix": "080100000000000000",
+      "partialHash": "804865a92bc0643e2ce0edcda33cb4da7a88b36afba0f3065efb82ba1ca657a0",
+      "sizeScriptNum": "4901",
+      "scriptByteLength": 329
+    },
+    "independentFullScriptSHA256": "e90c6d8131e89b136c31bb757de9331573dae31633cdecd18a6e3b9c33bd4de9",
+    "jsVMPartialHash": "e90c6d8131e89b136c31bb757de9331573dae31633cdecd18a6e3b9c33bd4de9",
+    "debuggerPartialHash": "f2bc9ddb8970f6a0a381928f11937449633ce3208722fa87e8ddffb976de2b40",
+    "reproducedMismatch": true,
+    "debuggerReconstructedParentTXID": "225ab897e4991f6419aea221ccdadc4f8768dc0d38ab679d5d1e93440719ec31",
+    "actualParentTXIDBytes": "914032b1925cdfb967fae952b406eb7a9b237614af6f7984da5a44eeeb54e7b7",
+    "limitations": [
+      "Observed release binary discrepancy; internal C++ cause not established",
+      "No change to official contract or runtime binary",
+      "Not a network acceptance or deployment test"
+    ]
+  },
+  "decimalSizeControl": {
+    "executedAt": "2026-12-15T10:15:02.843Z",
+    "typedSizeInput": true,
+    "sourceUnmodified": true,
+    "fixture": "increment-1-to-2",
+    "function": "getCountFromPreTX",
+    "codeSHA256": "e90c6d8131e89b136c31bb757de9331573dae31633cdecd18a6e3b9c33bd4de9",
+    "operation": "OP_PARTIAL_HASH",
+    "chunkIndex": 77,
+    "sourceLine": 49,
+    "inputMainStackIdentical": true,
+    "input": {
+      "suffix": "080100000000000000",
+      "partialHash": "804865a92bc0643e2ce0edcda33cb4da7a88b36afba0f3065efb82ba1ca657a0",
+      "sizeScriptNum": "4901",
+      "scriptByteLength": 329
+    },
+    "independentFullScriptSHA256": "e90c6d8131e89b136c31bb757de9331573dae31633cdecd18a6e3b9c33bd4de9",
+    "jsVMPartialHash": "e90c6d8131e89b136c31bb757de9331573dae31633cdecd18a6e3b9c33bd4de9",
+    "debuggerPartialHash": "f2bc9ddb8970f6a0a381928f11937449633ce3208722fa87e8ddffb976de2b40",
+    "reproducedMismatch": true,
+    "debuggerReconstructedParentTXID": "225ab897e4991f6419aea221ccdadc4f8768dc0d38ab679d5d1e93440719ec31",
+    "actualParentTXIDBytes": "914032b1925cdfb967fae952b406eb7a9b237614af6f7984da5a44eeeb54e7b7",
+    "limitations": [
+      "Observed release binary discrepancy; internal C++ cause not established",
+      "No change to official contract or runtime binary",
+      "Not a network acceptance or deployment test"
+    ]
+  },
+  "conclusion": "Identical OP_PARTIAL_HASH inputs produce a debugger result inconsistent with the full-script Node SHA256 and JS VM result; precise internal C++ cause unconfirmed",
+  "resolution": "Keep official contract unchanged. Use explicit SDK VM for continued local verification; prepare reproduction for official review, not submitted.",
+  "networkMutation": false
+}

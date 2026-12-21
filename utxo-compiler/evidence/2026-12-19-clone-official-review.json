@@ -1,0 +1,80 @@
+{
+  "preparedOn": "2026-12-19",
+  "preparedAt": "2026-12-19T08:38:19.738Z",
+  "evidenceType": "local packaging and content verification; no new compiler or VM execution",
+  "sourceEvidence": "evidence/2026-12-19-clone-runtime-controls.json",
+  "sourceEvidenceSHA256": "373b3c7e57e0bf68cd30312efd204a3be8933cde840ea9d0809fa7fd67ec04b1",
+  "archive": "output/clone-official-review/2026-12-19T08-38-19-615Z/clone-original-debugger-review.zip",
+  "archiveSHA256": "ba01a9cb5142017f9bbea94d6894b402611806ddb56b46c648be52c695695000",
+  "archiveBytes": 10786,
+  "files": [
+    {
+      "name": "README.md",
+      "bytes": 6416,
+      "sha256": "b6921331cdb2f72fa3f9a638b34e673f17073b725e858b4f7bacff572e7cd44b"
+    },
+    {
+      "name": "clone.ct",
+      "bytes": 5318,
+      "sha256": "d209c57bd3ec942808d7938333fc572ba498bec611636a603075ac7c44df5233"
+    },
+    {
+      "name": "diagnosis.json",
+      "bytes": 3666,
+      "sha256": "373b3c7e57e0bf68cd30312efd204a3be8933cde840ea9d0809fa7fd67ec04b1"
+    },
+    {
+      "name": "full-program-positive/context.txt",
+      "bytes": 346,
+      "sha256": "4f6eeaa3ed7f2707a992d44d7104982242a912fcf75ad2f17055fdc29f843ab3"
+    },
+    {
+      "name": "full-program-positive/stdin.txt",
+      "bytes": 2591,
+      "sha256": "a9817bfeac4cd223e1ec1873605be3efcb4bc1531dcb1915cd08f13bf7159508"
+    },
+    {
+      "name": "full-program-positive/observed.json",
+      "bytes": 5086,
+      "sha256": "ec8d7dac3cbef0747692f4ebf276526ec544404f287555256e33d6326357430a"
+    },
+    {
+      "name": "unsplit-positive-control/context.txt",
+      "bytes": 346,
+      "sha256": "4f6eeaa3ed7f2707a992d44d7104982242a912fcf75ad2f17055fdc29f843ab3"
+    },
+    {
+      "name": "unsplit-positive-control/stdin.txt",
+      "bytes": 6809,
+      "sha256": "f4fd339cc2a19716e7e51e464cdb166ce89aea8407023450f628f047462027cd"
+    },
+    {
+      "name": "unsplit-positive-control/observed.json",
+      "bytes": 1003,
+      "sha256": "8e8e525af01cad16ee21d78d5af8b919f572ef580abba71f37d88d95818f94e7"
+    },
+    {
+      "name": "SHA256SUMS",
+      "bytes": 841,
+      "sha256": "9148ede65a5da5661483638b429db142eae33bda5ca393eb5a25208350750e68"
+    }
+  ],
+  "checks": [
+    "source, release binary and saved trace identities",
+    "both fixtures keep original program and 10000 raw-unit value",
+    "29-field CLI transcripts and contexts match saved positive controls",
+    "all nine payload checksums and ten written allowlisted files",
+    "ZIP exact allowlist and extracted bytes, without whole-repository inclusion"
+  ],
+  "checkGroupsPassed": 5,
+  "checkGroupsTotal": 5,
+  "transmitted": false,
+  "newRuntimeExecution": false,
+  "limits": [
+    "Original binary not included; recipient obtains and verifies official Linux release.",
+    "Only two unchanged synthetic positive fixtures, no adversarial script variants.",
+    "Package generated from saved traces; packaged stdin not independently executed this turn.",
+    "No private keys, signatures, real wallet data, experimental patch or unrelated repository files selected.",
+    "No Docker, compiler, VM, network calls, external messages, project startup, migration or broadcast."
+  ]
+}

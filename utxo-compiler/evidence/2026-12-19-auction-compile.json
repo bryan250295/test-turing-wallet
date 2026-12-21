@@ -1,0 +1,168 @@
+{
+  "recordedOn": "2026-12-19",
+  "executedAt": "2026-12-19T11:04:38.121Z",
+  "evidenceType": "original compiler execution; no VM or transaction verification",
+  "sourceURL": "https://docs.utxocompiler.com/boilerplate-contracts/auction",
+  "sourceSHA256": "99cde869ed7f548bdb10d5d5bb2079645c7b09e8eba96fe435e62dde7744a0c6",
+  "compilerSHA256": "30fd6514acb78ba944a9475865658b5796330942afcb97202c7b7d510ff2221c",
+  "imageID": "sha256:7829a57bb41b544e48275076de66d447e79be6cb16213f424cf71d3f9cb12d1c",
+  "arguments": [
+    "/contracts/auction.ct",
+    "--asa"
+  ],
+  "exitCode": 0,
+  "signal": null,
+  "error": null,
+  "warningCount": 32,
+  "errorCount": 0,
+  "diagnosticSummary": "Compilation completed with 32 warning(s)",
+  "artifactCreated": true,
+  "artifactParseError": null,
+  "artifactSHA256": "85cd052b12ec583d854782f06cafc584afa781c09dae05c3389fe21ff02f9227",
+  "abi": [
+    {
+      "type": "function",
+      "name": "main",
+      "index": 0,
+      "params": [
+        {
+          "name": "sig",
+          "type": "hex"
+        },
+        {
+          "name": "newBidder",
+          "type": "hex"
+        },
+        {
+          "name": "ctx",
+          "type": "CurrentTX"
+        },
+        {
+          "name": "pretx",
+          "type": "PreTX"
+        },
+        {
+          "name": "path",
+          "type": "number"
+        }
+      ]
+    }
+  ],
+  "constructorParams": [
+    {
+      "name": "auctionDeadline",
+      "type": "hex4"
+    },
+    {
+      "name": "auctioneer",
+      "type": "hex33"
+    },
+    {
+      "name": "bidder",
+      "type": "hex33"
+    }
+  ],
+  "unlock": {
+    "main": "<sig><newBidder><ctx.Outputs[0x00].Value><ctx.Outputs[0x00].LockingScript.SuffixData><ctx.Outputs[0x00].LockingScript.PartialHash><ctx.Outputs[0x00].LockingScript.Size><ctx.Outputs[0x51].Value><ctx.Outputs[0x51].LockingScript.SuffixData><ctx.Outputs[0x51].LockingScript.PartialHash><ctx.Outputs[0x51].LockingScript.Size><ctx.Outputs[0x52].Value><ctx.Outputs[0x52].LockingScript.SuffixData><ctx.Outputs[0x52].LockingScript.PartialHash><ctx.Outputs[0x52].LockingScript.Size><pretx.VLIO><pretx.Inputs[0x00].Data><pretx.Inputs[0x51].Data><pretx.Inputs[0x52].Data><pretx.UnlockingScriptHash><pretx.Outputs[0x00].Value><pretx.Outputs[0x00].LockingScript.SuffixData><pretx.Outputs[0x00].LockingScript.PartialHash><pretx.Outputs[0x00].LockingScript.Size><pretx.Outputs[0x51].Value><pretx.Outputs[0x51].LockingScript.SuffixData><pretx.Outputs[0x51].LockingScript.PartialHash><pretx.Outputs[0x51].LockingScript.Size><pretx.Outputs[0x52].Value><pretx.Outputs[0x52].LockingScript.SuffixData><pretx.Outputs[0x52].LockingScript.PartialHash><pretx.Outputs[0x52].LockingScript.Size><path>"
+  },
+  "structs": [
+    {
+      "name": "Script",
+      "type": "struct",
+      "fields": [
+        {
+          "name": "SuffixData",
+          "type": "string"
+        },
+        {
+          "name": "PartialHash",
+          "type": "string"
+        },
+        {
+          "name": "Size",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "Output",
+      "type": "struct",
+      "fields": [
+        {
+          "name": "Value",
+          "type": "number"
+        },
+        {
+          "name": "LockingScript",
+          "type": "Script"
+        }
+      ]
+    },
+    {
+      "name": "Input",
+      "type": "struct",
+      "fields": [
+        {
+          "name": "Data",
+          "type": "__compound__"
+        }
+      ]
+    },
+    {
+      "name": "PreTX",
+      "type": "struct",
+      "fields": [
+        {
+          "name": "VLIO",
+          "type": "string"
+        },
+        {
+          "name": "Inputs",
+          "type": "Input[3]"
+        },
+        {
+          "name": "UnlockingScriptHash",
+          "type": "string"
+        },
+        {
+          "name": "Outputs",
+          "type": "Output[3]"
+        }
+      ]
+    },
+    {
+      "name": "CurrentTX",
+      "type": "struct",
+      "fields": [
+        {
+          "name": "Outputs",
+          "type": "Output[3]"
+        }
+      ]
+    }
+  ],
+  "lock": {
+    "asm": "OP_1 OP_EQUAL OP_IF 1e OP_ROLL OP_DROP OP_6 OP_PUSH_META 20 OP_SPLIT OP_4 OP_SPLIT OP_SWAP OP_BIN2NUM OP_DUP OP_ROT OP_DROP OP_ROT OP_DROP OP_4 OP_MUL OP_NEGATE OP_12 OP_ADD OP_1 OP_SUB OP_PICK OP_1 OP_SPLIT OP_NIP 21 OP_SPLIT OP_DROP OP_TOALTSTACK OP_DUP OP_4 OP_MUL OP_NEGATE OP_12 OP_ADD OP_PICK OP_TOALTSTACK OP_DUP OP_4 OP_MUL OP_NEGATE OP_12 OP_ADD OP_3 OP_SUB OP_PICK OP_TOALTSTACK OP_4 OP_MUL OP_NEGATE OP_11 OP_ADD OP_2 OP_SUB OP_PICK OP_TOALTSTACK OP_0 OP_TOALTSTACK OP_DUP OP_NOT OP_NOTIF OP_PARTIAL_HASH OP_CAT OP_FROMALTSTACK OP_CAT OP_TOALTSTACK OP_ELSE OP_2DROP OP_2DROP OP_ENDIF OP_DUP OP_NOT OP_NOTIF OP_PARTIAL_HASH OP_CAT OP_FROMALTSTACK OP_CAT OP_TOALTSTACK OP_ELSE OP_2DROP OP_2DROP OP_ENDIF OP_DUP OP_NOT OP_NOTIF OP_PARTIAL_HASH OP_CAT OP_FROMALTSTACK OP_CAT OP_TOALTSTACK OP_ELSE OP_2DROP OP_2DROP OP_ENDIF OP_FROMALTSTACK OP_SHA256 OP_CAT OP_TOALTSTACK OP_0 OP_CAT OP_CAT OP_CAT OP_SHA256 OP_FROMALTSTACK OP_CAT OP_CAT OP_HASH256 OP_6 OP_PUSH_META 20 OP_SPLIT OP_DROP OP_EQUALVERIFY OP_8 OP_PICK OP_FROMALTSTACK OP_FROMALTSTACK OP_SWAP OP_TOALTSTACK OP_SWAP OP_EQUALVERIFY OP_9 OP_PICK OP_FROMALTSTACK OP_SWAP OP_EQUALVERIFY OP_10 OP_PICK OP_1 OP_SPLIT OP_NIP 21 OP_SPLIT OP_DROP OP_13 OP_ROLL OP_EQUALVERIFY OP_FROMALTSTACK OP_DUP OP_13 OP_PICK OP_BIN2NUM OP_SWAP OP_BIN2NUM OP_GREATERTHAN OP_1 OP_NUMEQUALVERIFY OP_7 OP_PICK OP_3 OP_SPLIT OP_SWAP 76a914 OP_EQUALVERIFY 14 OP_SPLIT 88ac OP_EQUALVERIFY OP_FROMALTSTACK OP_HASH160 OP_EQUALVERIFY OP_8 OP_PICK OP_SWAP OP_EQUALVERIFY OP_0 OP_TOALTSTACK OP_DUP OP_NOT OP_NOTIF OP_PARTIAL_HASH OP_CAT OP_FROMALTSTACK OP_CAT OP_TOALTSTACK OP_ELSE OP_2DROP OP_2DROP OP_ENDIF OP_DUP OP_NOT OP_NOTIF OP_PARTIAL_HASH OP_CAT OP_FROMALTSTACK OP_CAT OP_TOALTSTACK OP_ELSE OP_2DROP OP_2DROP OP_ENDIF OP_DUP OP_NOT OP_NOTIF OP_PARTIAL_HASH OP_CAT OP_FROMALTSTACK OP_CAT OP_TOALTSTACK OP_ELSE OP_2DROP OP_2DROP OP_ENDIF OP_FROMALTSTACK OP_SHA256 OP_7 OP_PUSH_META OP_EQUALVERIFY OP_ELSE 1d OP_ROLL OP_DROP OP_2DROP OP_2DROP OP_2DROP OP_2DROP OP_2DROP OP_2DROP OP_2DROP OP_2DROP OP_DROP OP_2DROP OP_2DROP OP_2DROP OP_2DROP OP_2DROP OP_2DROP OP_6 OP_PUSH_META 24 OP_SPLIT OP_NIP OP_4 OP_SPLIT OP_DROP ffffffff OP_EQUAL OP_0 OP_NUMEQUALVERIFY OP_2 OP_PUSH_META 00 OP_CAT OP_BIN2NUM <self.auctionDeadline4> 00 OP_CAT OP_BIN2NUM OP_GREATERTHANOREQUAL OP_1 OP_NUMEQUALVERIFY <self.auctioneer33> OP_CHECKSIGVERIFY OP_ENDIF OP_1 OP_RETURN ffff <self.bidder33>",
+    "hex": "518763011e7a7556ba01207f547f7c81767b757b7554958f5c93519479517f7701217f756b7654958f5c93796b7654958f5c935394796b54958f5b935294796b006b769164bb7e6c7e6b676d6d68769164bb7e6c7e6b676d6d68769164bb7e6c7e6b676d6d686ca87e6b007e7e7ea86c7e7eaa56ba01207f758858796c6c7c6b7c8859796c7c885a79517f7701217f755d7a886c765d79817c81a0519d5779537f7c0376a9148801147f0288ac886ca98858797c88006b769164bb7e6c7e6b676d6d68769164bb7e6c7e6b676d6d68769164bb7e6c7e6b676d6d686ca857ba8867011d7a756d6d6d6d6d6d6d6d756d6d6d6d6d6d56ba01247f77547f7504ffffffff87009d52ba01007e81<self.auctionDeadline4>01007e81a2519d<self.auctioneer33>ad68516a02ffff<self.bidder33>"
+  },
+  "compilerMetadata": {
+    "compiler_name": "utxo_compiler",
+    "compiler_version": "1.0.0",
+    "compiler_description": "AtomicProof Compiler.",
+    "build_timestamp": 1797678276,
+    "git_commit_hash": "c77cbc151677cb16ddf96ae71457ff8e1ad49210",
+    "git_branch": "test",
+    "source_file": "auction",
+    "compiler_capabilities": {
+      "ast_validation": false,
+      "bytecode_optimization": false,
+      "script_verification": false
+    }
+  },
+  "outputDirectory": "output/official-auction/2026-12-19T11-04-29-486Z",
+  "sourceUnmodified": true,
+  "releaseUnmodified": true,
+  "fillExecuted": false,
+  "vmExecuted": false,
+  "scope": "Two sequential --rm no-network read-only 1 CPU/128 MiB containers including release identity. Original --asa template compile only; no --fill, patched binary, source modifications, pull/build, project, Compose, migration, API, wallet, signing, debugger, deployment or broadcast."
+}

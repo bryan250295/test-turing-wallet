@@ -1,0 +1,28 @@
+{
+  "recordedOn": "2026-12-19",
+  "executedAt": "2026-12-19T11:34:31.768Z",
+  "sourceURL": "https://docs.utxocompiler.com/boilerplate-contracts/auction",
+  "sourceSHA256": "99cde869ed7f548bdb10d5d5bb2079645c7b09e8eba96fe435e62dde7744a0c6",
+  "compilerSHA256": "30fd6514acb78ba944a9475865658b5796330942afcb97202c7b7d510ff2221c",
+  "imageID": "sha256:7829a57bb41b544e48275076de66d447e79be6cb16213f424cf71d3f9cb12d1c",
+  "arguments": [
+    "--asa",
+    "--fill",
+    "/contracts/auction.ct"
+  ],
+  "exitCode": 1,
+  "error": null,
+  "warningCount": 0,
+  "artifactCreated": false,
+  "artifactSHA256": null,
+  "lockIsCompleteHex": false,
+  "remainingPlaceholders": [],
+  "syntheticPublicInputs": {
+    "auctionDeadline": "20a10700",
+    "auctioneer": "02ff52707be4b4462b37a3d64e778a628a244b399023694cd6a5c06f7dbb74583d",
+    "bidder": "03799ad5e21dde4a005d7707d95d3e907e5886392fb355839cae64eae081f6ccb8"
+  },
+  "outputDirectory": "output/auction-fill/2026-12-19T11-34-28-511Z",
+  "vmExecuted": false,
+  "scope": "Original documented --asa --fill invocation. No source or binary changes, project, migration, API, wallet, signing, deployment, broadcast, image pull/build. Two sequential disposable no-network 1 CPU/128 MiB containers."
+}

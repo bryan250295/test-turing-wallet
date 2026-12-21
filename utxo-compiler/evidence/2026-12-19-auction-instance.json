@@ -1,0 +1,158 @@
+{
+  "recordedOn": "2026-12-19",
+  "executedAt": "2026-12-19T11:37:02.762Z",
+  "evidenceType": "SDK instance substitution + local synthetic functional verification; not CLI --fill or node acceptance",
+  "officialSourceURL": "https://docs.utxocompiler.com/boilerplate-contracts/auction",
+  "instanceGuideURL": "https://docs.utxocompiler.com/how-to-deploy-and-call-a-contract#locking-script-and-instance-data",
+  "sourceSHA256": "99cde869ed7f548bdb10d5d5bb2079645c7b09e8eba96fe435e62dde7744a0c6",
+  "compilerSHA256": "30fd6514acb78ba944a9475865658b5796330942afcb97202c7b7d510ff2221c",
+  "artifactPath": "output/official-auction/2026-12-19T11-04-29-486Z/auction.json",
+  "artifactSHA256": "85cd052b12ec583d854782f06cafc584afa781c09dae05c3389fe21ff02f9227",
+  "sdk": "tbc-lib-js 1.0.31",
+  "sourceUnmodified": true,
+  "compilerUnmodified": true,
+  "layout": {
+    "scriptBytes": 354,
+    "mutableOffset": 320,
+    "prefixBytes": 320,
+    "prefixMultipleOf64": true,
+    "bidderPushBytes": 34,
+    "bidderBytes": 33,
+    "paddingBytes": 2,
+    "prefixSameForNextBidder": true,
+    "oldScriptSHA256": "975ca5f11d46bf34f75b23aef4914b57e41a4e2ada237af8105c20c2557979c6",
+    "newScriptSHA256": "513407a03e8bbc154e74efcc7691217bc54c81acb56fdd922fd88db3d283fa40"
+  },
+  "fixtureSummary": {
+    "deadline": 500000,
+    "oldValueRaw": 10000,
+    "newValueRaw": 12000,
+    "refundValueRaw": 10000,
+    "bidFundingRaw": 22000,
+    "bidOutputsRaw": 22000,
+    "fees": 0,
+    "syntheticOnly": true
+  },
+  "results": [
+    {
+      "name": "normal-bid-alice-10000-to-bob-12000-refund-10000",
+      "expectedAccepted": true,
+      "actualAccepted": true,
+      "matchesExpectation": true,
+      "error": "",
+      "flags": 870366,
+      "stoppedAtChunk": 260,
+      "executedChecks": [
+        {
+          "pc": 117,
+          "opcode": "OP_EQUALVERIFY"
+        },
+        {
+          "pc": 125,
+          "opcode": "OP_EQUALVERIFY"
+        },
+        {
+          "pc": 130,
+          "opcode": "OP_EQUALVERIFY"
+        },
+        {
+          "pc": 141,
+          "opcode": "OP_EQUALVERIFY"
+        },
+        {
+          "pc": 151,
+          "opcode": "OP_NUMEQUALVERIFY"
+        },
+        {
+          "pc": 158,
+          "opcode": "OP_EQUALVERIFY"
+        },
+        {
+          "pc": 162,
+          "opcode": "OP_EQUALVERIFY"
+        },
+        {
+          "pc": 165,
+          "opcode": "OP_EQUALVERIFY"
+        },
+        {
+          "pc": 169,
+          "opcode": "OP_EQUALVERIFY"
+        },
+        {
+          "pc": 212,
+          "opcode": "OP_EQUALVERIFY"
+        }
+      ],
+      "finalMainStackItems": 1,
+      "finalAltStackItems": 0
+    },
+    {
+      "name": "close-at-deadline-with-auctioneer-signature",
+      "expectedAccepted": true,
+      "actualAccepted": true,
+      "matchesExpectation": true,
+      "error": "",
+      "flags": 870366,
+      "stoppedAtChunk": 260,
+      "executedChecks": [
+        {
+          "pc": 243,
+          "opcode": "OP_NUMEQUALVERIFY"
+        },
+        {
+          "pc": 255,
+          "opcode": "OP_NUMEQUALVERIFY"
+        },
+        {
+          "pc": 257,
+          "opcode": "OP_CHECKSIGVERIFY"
+        }
+      ],
+      "finalMainStackItems": 1,
+      "finalAltStackItems": 0
+    },
+    {
+      "name": "close-before-deadline",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "matchesExpectation": true,
+      "error": "SCRIPT_ERR_NUMEQUALVERIFY",
+      "flags": 870366,
+      "stoppedAtChunk": 255,
+      "executedChecks": [
+        {
+          "pc": 243,
+          "opcode": "OP_NUMEQUALVERIFY"
+        },
+        {
+          "pc": 255,
+          "opcode": "OP_NUMEQUALVERIFY"
+        }
+      ],
+      "finalMainStackItems": 2,
+      "finalAltStackItems": 0
+    },
+    {
+      "name": "close-with-final-sequence",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "matchesExpectation": true,
+      "error": "SCRIPT_ERR_NUMEQUALVERIFY",
+      "flags": 870366,
+      "stoppedAtChunk": 243,
+      "executedChecks": [
+        {
+          "pc": 243,
+          "opcode": "OP_NUMEQUALVERIFY"
+        }
+      ],
+      "finalMainStackItems": 2,
+      "finalAltStackItems": 0
+    }
+  ],
+  "matchingCases": 4,
+  "totalCases": 4,
+  "outputDirectory": "output/auction-instance/2026-12-19T11-37-02-541Z",
+  "scope": "Only input 0 script verification, default flags; no whole-transaction/node validity, finality acceptance, funding-input signing, wallet, network, Docker, migration, debugger, deployment or broadcast. Synthetic ephemeral signing keys/signatures/transaction hex are not persisted."
+}

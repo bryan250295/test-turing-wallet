@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-18",
+  "evidenceType": "Official release ownership documentation, observed original compiler artifact and new local SDK symbolic traces",
+  "sourceURL": "https://docs.utxocompiler.com/boilerplate-contracts/coinToss",
+  "sourceSHA256": "e4358ca3277a25f7a0de1e5feef8ac5c280265a58034e92d21c58e4bde9c42c9",
+  "artifactSHA256": "c53489121632fb0df46c7da789238cbfdbbfa28e74b48d4ff8ca6526425bf9b9",
+  "grammar": "Official v1.0.0 release doc/GRAMMAR_SPECIFICATION.md sections 7.1–7.3",
+  "grammarSHA256": "104fbd58e8a8ec4339f5043d3f8e03f198dddebee383b5476e3a87f75c50984b",
+  "command": "node utxo-compiler/scripts/trace-official-coin-toss.mjs utxo-compiler/output/official-coin-toss/2026-12-18T06-11-26-647Z/coinToss.json",
+  "executedAt": "2026-12-18T07:40:55.513Z",
+  "sdk": "tbc-lib-js 1.0.31",
+  "interpreterSHA256": "38d172b13946b1c30de034a852616f732f80b91dad029aa232f654e6874092eb",
+  "flags": 870366,
+  "runtimeEvidence": "output/official-coin-toss/2026-12-18T06-11-26-647Z/trace-2026-12-18T07-40-55-513Z/results.json",
+  "total": 6,
+  "passed": 6,
+  "accepted": 3,
+  "rejected": 3,
+  "matchedCheckpoints": 86,
+  "preliminaryToolingFailure": "First run exited 1 before writing a result because the safe symbol registry omitted Hash256(bad-reveal). Added only a symbol label and reran. No official source/compiler change; not a contract failure.",
+  "teachingOutcome": "Stack is temporary execution data. Clone preserves a local variable for reuse; observed Alice copy uses OP_2 OP_PICK and Bob copy OP_OVER. Only selected signature branch executes; failures do not try the other signer. Variable consumption is not UTXO consumption.",
+  "scope": "Synthetic local SDK execution only, existing artifact unchanged, no recompilation, Docker, Compose, migration, chain API, wallet or broadcast. No secrets, private keys, signature values or full transactions saved. Not official debugger or deployment. Prior 36/36 is separate historical verification and not combined into 42 independent cases.",
+  "followUpReading": {
+    "date": "2026-12-18",
+    "evidenceType": "Read-only cross-check of existing traces and official release builtin documentation; no new VM run",
+    "officialReferences": ["doc/BUILTIN_FUNCTION_DOC.md VI.1 Equal", "doc/BUILTIN_FUNCTION_DOC.md XII.2 Or", "doc/GRAMMAR_SPECIFICATION.md section 4.2", "coinToss.ct lines 6–14"],
+    "checkedExistingPaths": ["true / false selects Bob", "false / false selects Alice", "false / true selects Bob"],
+    "checkedLockPCs": [12, 15, 16, 18, 19, 21, 24, 26],
+    "countsUnchanged": true,
+    "teachingChange": "Use full names for secrets, separate stack position from signer identity, explain Equal and inclusive Or before IF; both reveals plus the selected one signature are still required. Selection alone is not signature validation."
+  }
+}

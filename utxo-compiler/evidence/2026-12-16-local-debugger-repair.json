@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-16",
+  "evidenceType": "local experimental binary repair, native tests, actual isolated debugger regression and SDK comparison",
+  "status": "Local copy passes listed cases; NOT official release, installed default, full source recovery or consensus validation",
+  "officialCompilerSourceObtained": false,
+  "originalBinaryUnchanged": true,
+  "officialContractUnchanged": true,
+  "originalBinarySHA256": "30fd6514acb78ba944a9475865658b5796330942afcb97202c7b7d510ff2221c",
+  "candidateSHA256": "c3ece83a5227de8c4dba7e1a820610bb87233c630a4ad5da42fa1acd332861e2",
+  "candidate": "output/partial-hash-repair/2026-12-16T06-55-37-137Z/utxo_compiler.LOCAL-EXPERIMENTAL",
+  "patchScope": ["OP_PARTIAL_HASH nonempty aligned midstate path: restore SHA256 state rather than hash state bytes", "OP_BIN2NUM decode region: signed little-endian for up to 8 bytes, retaining original serializer"],
+  "liveDebuggerResults": {
+    "originalHash": "1/3",
+    "candidateHash": "3/3",
+    "originalNumeric": "1/9",
+    "candidateNumeric": "9/9",
+    "fullOfficialCounter": "4/4 expected outcomes",
+    "processes": 28,
+    "positiveFinalMainStack": ["01"],
+    "negativePCs": {"jump-1-to-4": 245, "forged-parent-state": 104, "false-current-output-description": 272}
+  },
+  "nativeCoreResults": {"sha256": "68/68", "signedNumeric": "18/18", "notDebuggerTests": true},
+  "freshSDKComparison": {"cases": "4/4", "vm": "tbc-lib-js 1.0.31", "flags": 870366},
+  "compiledOfficialScriptSHA256": "e90c6d8131e89b136c31bb757de9331573dae31633cdecd18a6e3b9c33bd4de9",
+  "cliGroupOrderWorkaround": "All-functions CLI appends prompt groups. Feed canonical ABI raw stack CurrentTX then PreTX and compare all 29 initial byte values before execution. Prompt-order bug itself NOT fixed.",
+  "containerLimits": {"cpu": 1, "memory": "128m", "network": "none", "sequential": true, "removedAfterExit": true},
+  "retainedFailedAttempts": ["Initial relocated-PHDR candidate exited 139 at startup, not delivered", "Hash-only candidate passed 3/3 hash vectors but full Counter exposed independent BIN2NUM bug", "Source-order prompt input failed parent check; canonical ABI stack workaround is explicit and checked"],
+  "manifest": "output/partial-hash-repair/2026-12-16T06-55-37-137Z/repair-manifest.json",
+  "runtimeEvidence": "output/partial-hash-repair/2026-12-16T06-55-37-137Z/runtime-2026-12-16T06-56-27-031Z/runtime-results.json",
+  "verifiedEvidence": "output/partial-hash-repair/2026-12-16T06-55-37-137Z/runtime-2026-12-16T06-56-27-031Z/verified-repair-results.json",
+  "limitations": ["Not official source; official build metadata remains unchanged, identify copy by path and SHA256", "Only aligned SHA256 resume covered; invalid non-aligned metadata keeps original behaviour", "BIN2NUM inputs over 8 bytes, other opcodes and original size decoding not repaired", "CLI group-order bug worked around, not fixed", "New native adapter has no C++ exception-unwind metadata; OOM not validated", "No production use, signing, broadcast, node acceptance, deployment or installation"],
+  "sources": ["https://docs.utxocompiler.com/downloads", "https://docs.utxocompiler.com/how-to-debug-a-contract", "https://github.com/TuringBitChain/TBCNODE/blob/6ddea88c57e9bc9390c1730657ac766b56c4a670/src/crypto/sha256.h", "https://github.com/TuringBitChain/TBCNODE/blob/6ddea88c57e9bc9390c1730657ac766b56c4a670/src/script/interpreter.cpp"]
+}

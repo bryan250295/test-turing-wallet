@@ -1,0 +1,43 @@
+#!/usr/bin/env node
+// Original release and official source only. Synthetic public instance inputs.
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {spawnSync} from 'node:child_process';
+import {createRequire} from 'node:module';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const require=createRequire(new URL('../../backend/package.json',import.meta.url));
+const tbc=require('tbc-lib-js');
+const lab=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const sourceSHA='99cde869ed7f548bdb10d5d5bb2079645c7b09e8eba96fe435e62dde7744a0c6';
+const compilerSHA='30fd6514acb78ba944a9475865658b5796330942afcb97202c7b7d510ff2221c';
+assert.equal(process.argv.length,2);
+const source=await readFile(path.join(lab,'contracts/official/auction.ct'));
+assert.equal(sha(source),sourceSHA);
+assert.equal(sha(await readFile(path.join(lab,'.cache/utxo_compiler-v1.0.0/bin/utxo_compiler'))),compilerSHA);
+const imageID='sha256:7829a57bb41b544e48275076de66d447e79be6cb16213f424cf71d3f9cb12d1c';
+const inspect=spawnSync('docker',['image','inspect','learningmaterials-utxo-compiler:1.0.0','--format','{{.Id}}'],{encoding:'utf8',timeout:15000});
+assert.equal(inspect.status,0,inspect.stderr);assert.equal(inspect.stdout.trim(),imageID);
+const output=path.join(lab,'output/auction-fill',new Date().toISOString().replace(/[:.]/g,'-'));
+await mkdir(output,{recursive:true});
+await writeFile(path.join(output,'source.snapshot.ct'),source);
+// Only random PUBLIC keys leave memory; no private key is printed or persisted.
+const inputs={auctionDeadline:'20a10700',auctioneer:tbc.PrivateKey.fromRandom().publicKey.toString(),bidder:tbc.PrivateKey.fromRandom().publicKey.toString()};
+const args=['--asa','--fill','/contracts/auction.ct'];
+const sandbox=['run','--rm','--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--cpus','1','--memory','128m','--pids-limit','32'];
+const identity=spawnSync('docker',[...sandbox,'--entrypoint','/usr/bin/sha256sum',imageID,'/opt/utxo-compiler/bin/utxo_compiler'],{encoding:'utf8',timeout:45000});
+assert.equal(identity.status,0);assert.equal(identity.stdout.trim().split(/\s+/)[0],compilerSHA);
+await writeFile(path.join(output,'compiler-identity.log'),identity.stdout+identity.stderr);
+const run=spawnSync('docker',[...sandbox,'--interactive','--user',`${process.getuid()}:${process.getgid()}`,'--mount',`type=bind,source=${path.join(lab,'contracts/official')},target=/contracts,readonly`,'--mount',`type=bind,source=${output},target=/output`,'--workdir','/output',imageID,...args],{input:Object.values(inputs).join('\n')+'\n',encoding:'utf8',timeout:55000,maxBuffer:4*1024*1024});
+const log=(run.stdout||'')+(run.stderr||'');
+await writeFile(path.join(output,'fill.log'),log);
+const artifactBytes=await readFile(path.join(output,'auction.json')).catch(e=>{if(e.code!=='ENOENT')throw e;return null;});
+const artifact=artifactBytes?JSON.parse(artifactBytes):null;
+const record={recordedOn:'2026-12-19',executedAt:new Date().toISOString(),sourceURL:'https://docs.utxocompiler.com/boilerplate-contracts/auction',sourceSHA256:sourceSHA,compilerSHA256:compilerSHA,imageID,arguments:args,exitCode:run.status,error:run.error?.message??null,warningCount:(log.match(/warning:/g)||[]).length,artifactCreated:!!artifact,artifactSHA256:artifactBytes?sha(artifactBytes):null,lockIsCompleteHex:artifact? /^(?:[0-9a-f]{2})+$/i.test(artifact.lock.hex):false,remainingPlaceholders:artifact?.lock.hex.match(/<[^>]+>/g)??[],syntheticPublicInputs:inputs,outputDirectory:path.relative(lab,output),vmExecuted:false,scope:'Original documented --asa --fill invocation. No source or binary changes, project, migration, API, wallet, signing, deployment, broadcast, image pull/build. Two sequential disposable no-network 1 CPU/128 MiB containers.'};
+assert.equal(sha(await readFile(path.join(lab,'contracts/official/auction.ct'))),sourceSHA);
+await writeFile(path.join(output,'results.json'),JSON.stringify(record,null,2)+'\n');
+await writeFile(path.join(lab,'evidence/2026-12-19-auction-fill.json'),JSON.stringify(record,null,2)+'\n');
+console.log(JSON.stringify(record,null,2));
+if(run.status!==0||!artifact)process.exitCode=1;

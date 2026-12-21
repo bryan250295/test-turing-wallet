@@ -1,0 +1,165 @@
+{
+  "date": "2026-12-15",
+  "kind": "local execution evidence; not network deployment",
+  "compilerArchiveSHA256": "09fe5ed89e8334413464395a4f1eb872f51ee87b0ea0d8cb9be187e1ce8d6490",
+  "compilerBinarySHA256": "30fd6514acb78ba944a9475865658b5796330942afcb97202c7b7d510ff2221c",
+  "compilerImageBinaryMatchesVerifiedArchive": true,
+  "compilerCommit": "c77cbc151677cb16ddf96ae71457ff8e1ad49210",
+  "isolation": {
+    "network": "none",
+    "cpus": 1,
+    "memoryMiB": 128,
+    "composeStarted": false,
+    "migrationRun": false
+  },
+  "compilation": {
+    "executedAt": "2026-12-15T09:45:55.285Z",
+    "results": [
+      {
+        "name": "tutorial-counter",
+        "sourceURL": "https://docs.utxocompiler.com/tutorials/tutorial-2-counter",
+        "sourceSHA256": "0f1ad6a6ec29dfe42aa9632223a8ac71df359b5f669f33d5ea335980ee7fe459",
+        "exitCode": 1,
+        "artifactCreated": false,
+        "diagnosticSummary": "Errors: 2\nWarnings: 31",
+        "warnings": 31,
+        "compileLogSHA256": "a5ecc9759e3b64a8216f86550e626a07803665cbb9464f99de638c258187dd50",
+        "compiler": null,
+        "abi": null
+      },
+      {
+        "name": "boilerplate-counter",
+        "sourceURL": "https://docs.utxocompiler.com/boilerplate-contracts/counter",
+        "sourceSHA256": "cbb4ea81732128ede3e19542b8e54d6fe5a6d9de39b2fa8cff44d7b35e33cfc9",
+        "exitCode": 0,
+        "artifactCreated": true,
+        "diagnosticSummary": null,
+        "warnings": 31,
+        "compileLogSHA256": "1830c2600e7da5f5349307720ed944acdcbf0508257ed300d449c14a16c45ba8",
+        "compiler": {
+          "compiler_name": "utxo_compiler",
+          "compiler_version": "1.0.0",
+          "compiler_description": "AtomicProof Compiler.",
+          "build_timestamp": 1797327954,
+          "git_commit_hash": "c77cbc151677cb16ddf96ae71457ff8e1ad49210",
+          "git_branch": "test",
+          "source_file": "boilerplate-counter",
+          "compiler_capabilities": {
+            "ast_validation": false,
+            "bytecode_optimization": false,
+            "script_verification": false
+          }
+        },
+        "abi": [
+          {
+            "type": "function",
+            "name": "getCountFromPreTX",
+            "index": 0,
+            "params": [
+              {
+                "name": "pretx",
+                "type": "PreTX"
+              }
+            ]
+          },
+          {
+            "type": "function",
+            "name": "verifyCurrentTX",
+            "index": 1,
+            "params": [
+              {
+                "name": "ctx",
+                "type": "CurrentTX"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "vm": {
+    "executedAt": "2026-12-15T09:58:30.337Z",
+    "contract": "official boilerplate (not Tutorial 2)",
+    "vm": "tbc-lib-js 1.0.31",
+    "codeSHA256": "e90c6d8131e89b136c31bb757de9331573dae31633cdecd18a6e3b9c33bd4de9",
+    "scope": "synthetic, unsigned, fee-free; no broadcast",
+    "results": [
+      {
+        "name": "increment-1-to-2",
+        "expectedAccepted": true,
+        "actualAccepted": true,
+        "error": "",
+        "matchesExpectation": true,
+        "flags": 870366,
+        "stoppedAtChunk": 278,
+        "equalityChecks": [
+          104,
+          231,
+          245,
+          272
+        ]
+      },
+      {
+        "name": "jump-1-to-4",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "error": "SCRIPT_ERR_EQUALVERIFY",
+        "matchesExpectation": true,
+        "flags": 870366,
+        "stoppedAtChunk": 245,
+        "equalityChecks": [
+          104,
+          231,
+          245
+        ]
+      },
+      {
+        "name": "forged-parent-state",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "error": "SCRIPT_ERR_EQUALVERIFY",
+        "matchesExpectation": true,
+        "flags": 870366,
+        "stoppedAtChunk": 104,
+        "equalityChecks": [
+          104
+        ]
+      },
+      {
+        "name": "false-current-output-description",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "error": "SCRIPT_ERR_EQUALVERIFY",
+        "matchesExpectation": true,
+        "flags": 870366,
+        "stoppedAtChunk": 272,
+        "equalityChecks": [
+          104,
+          231,
+          245,
+          272
+        ]
+      }
+    ]
+  },
+  "debugger": {
+    "executedAt": "2026-12-15T09:56:23.386Z",
+    "function": "getCountFromPreTX",
+    "processExit": 0,
+    "contextLoaded": true,
+    "executionError": "Error: Execution error: OP_VERIFY failed: value is false or zero",
+    "completed": false,
+    "scope": "built-in debugger observation only; independent of JS VM",
+    "sourceLine": 77,
+    "pc": 104
+  },
+  "limits": [
+    "Both official sources preserved unchanged except terminal LF",
+    "Fixtures are synthetic and unsigned; no wallet access or broadcast",
+    "Tutorial 2 has no artifact and was not VM-tested",
+    "Only the separate official boilerplate passed these four JS-VM fixtures",
+    "Built-in debugger did not validate the parent fixture; cause unconfirmed",
+    "Fixture Size uses canonical ScriptNum; default VM flags retained",
+    "No production security or network-acceptance claim"
+  ]
+}

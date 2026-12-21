@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-17",
+  "status": "Official source compiles with warnings; intended positive SDK VM cases NOT verified; no repair",
+  "sourceURL": "https://docs.utxocompiler.com/boilerplate-contracts/accumulatorMultiSig",
+  "source": "contracts/official/accumulatorMultiSig.ct",
+  "sourceSHA256": "52b288913433091a467432e5605e415e4c99f8207c684d4719cbbf5cce2fa31a",
+  "compilerSHA256": "30fd6514acb78ba944a9475865658b5796330942afcb97202c7b7d510ff2221c",
+  "artifactSHA256": "d5bc76ba40cd08f6e3901c281a94848486b48a6981fcbde6557c89510497fd3a",
+  "compile": {"executedAt": "2026-12-17T11:48:36.568Z", "arguments": ["accumulatorMultiSig.ct", "--asa"], "exitCode": 0, "warnings": 6, "record": "output/official-multisig/2026-12-17T11-48-30-316Z/compile-results.json"},
+  "abi": {"main": ["sigs: hex[3]", "pubKeys: hex[3]", "masks: bool[3]"], "expandedItems": 9, "pushOrder": ["sig0", "sig1", "sig2", "pub0", "pub1", "pub2", "mask0", "mask1", "mask2"], "instancePlaceholders": ["self.addr0", "self.addr1", "self.addr2", "self.threshold"]},
+  "runtime": {"sdk": "tbc-lib-js 1.0.31", "flags": 870366, "adapterVersion": 2, "scenarios": 29, "intendedPositives": 12, "acceptedIntendedPositives": 0, "actualAccepted": 0, "acceptanceBooleanMatches": 17, "booleanMatchesAreNotGuardVerification": true, "exitCode": 1, "record": "output/official-multisig/2026-12-17T11-48-30-316Z/diagnosis-2026-12-17T11-50-58-501Z/results.json"},
+  "observedTrace": {"case": "threshold-3-masks-111", "firstSignatureCheck": {"chunk": 15, "result": true}, "totalStoredInAltStack": {"chunk": 19, "value": 1}, "cleanup": {"chunk": 20, "opcode": "OP_DROP", "removed": "next mask value, inferred from verified ABI stack positions"}, "failure": {"chunk": 42, "opcode": "OP_CHECKSIG", "topArguments": ["sig[0]", "sig[1]"], "error": "SCRIPT_ERR_PUBKEYTYPE"}, "scope": "Observed mismatch in this original artifact and SDK fixture; not full compiler-source root cause or production claim"},
+  "firstAdapterAttempt": {"record": "output/official-multisig/2026-12-17T11-48-30-316Z/diagnosis-2026-12-17T11-49-56-160Z/results.json", "localError": "Threshold small integers used non-minimal data push; all-unselected cases stopped at chunk 83 MINIMALDATA", "correction": "Only local instantiation changed to OP_1..OP_3; official source and artifact unchanged. Final unselected cases reach threshold rejection at chunk 86. Do not attribute adapter error to official compiler or count both runs as unique tests."},
+  "scope": "Two sequential 1 CPU/128 MiB no-network disposable compiler containers using an existing image; local SDK synthetic version-10 transactions with 10000 input/9000 output raw units and ephemeral keys only. No source/binary modifications, experimental debugger, project Compose, migration, real wallet, API or broadcast. No network acceptance, finality or production safety verified."
+}

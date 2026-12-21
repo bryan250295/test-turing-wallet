@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-18",
+  "evidenceType": "Research finding from official web-page text; no compiler, VM or deployment verification",
+  "sourceURL": "https://docs.utxocompiler.com/boilerplate-contracts/clone",
+  "sourceTextLines": "99–225 in this web-tool page rendering",
+  "supportingSourceURL": "https://docs.utxocompiler.com/bitcoin-basics",
+  "supportingSections": ["Output / Input", "How Contract State Exists in the UTXO Model", "Transaction Verification and the pretx Parameter"],
+  "sourceCapture": "Official web-tool page text read. Direct HTTPS curl attempt exited 1 because DNS could not resolve docs.utxocompiler.com. No byte-exact local source snapshot obtained; no source SHA-256 claimed.",
+  "documentedGoal": "Require a continuation output with the same value and script identity",
+  "observedSourceChecks": ["Reconstruct parent txid and compare to BVM.unlockingInput reference", "Read old output Value, PartialHash and Size", "For same-Size candidates require PartialHash and Value equality", "Rebuild described new outputs and compare digest with BVM.outputsHash", "Temporary decrementing counter expresses a matching-continuation requirement"],
+  "importantLimitations": ["Complete byte-for-byte script identity not verified", "Same-Size mismatching candidates are immediate rejection points, not silently skipped", "Function name getCountFromPreTX does not establish a count increment", "Three-slot arrays are example structure, not a chain-wide limit", "No inherited Coin Toss secret branch or explicit CheckSig rule in this example"],
+  "compilerExecuted": false,
+  "artifactCreated": false,
+  "vmExecuted": false,
+  "newRuntimeCases": 0,
+  "scope": "Learning diagrams and report only. No official source edit, custom contract extension, Docker, Compose, migration, chain API, wallet or broadcast. No previous Counter/Coin Toss results counted as Clone verification."
+}

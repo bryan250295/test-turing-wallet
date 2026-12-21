@@ -1,0 +1,30 @@
+{
+  "category": "official source research; original release compilation; failed intended-positive SDK VM diagnosis",
+  "sourceURL": "https://docs.utxocompiler.com/boilerplate-contracts/atomicSwap",
+  "accessedAt": "2026-12-16",
+  "source": "contracts/official/atomicSwap.ct",
+  "sourceSHA256": "3d3fd38df05ac1c6d4fc2abf74b9ad2cc52a65442691007d576db471a110d764",
+  "compilerSHA256": "30fd6514acb78ba944a9475865658b5796330942afcb97202c7b7d510ff2221c",
+  "artifactSHA256": "bbe4f7acf4a90cb97ac9e1f8b0520e6dbeec1464122b3dca5eb754ec7d03cb54",
+  "compilation": {
+    "executedAt": "2026-12-16T08:54:09.855Z", "exitCode": 0,
+    "details": "output/atomic-swap/2026-12-16T08-54-03-782Z/compile-results.json"
+  },
+  "diagnosis": {
+    "details": "output/atomic-swap/2026-12-16T08-54-03-782Z/diagnosis-2026-12-16T09-03-15-931Z/results.json",
+    "exitCode": 1, "executedScenarios": 8, "intendedPositives": 4, "acceptedIntendedPositives": 0,
+    "sdk": "tbc-lib-js 1.0.31", "flags": 870366,
+    "claimIssue": "After correct hash/signature checks, empty final stack: SCRIPT_ERR_EVAL_FALSE_NO_RESULT.",
+    "refundIssue": "Slice(36,40) compiles to splitting 36 bytes then 40 from a 40-byte input record, leaving only 4: SCRIPT_ERR_INVALID_SPLIT_RANGE at chunk 17.",
+    "validatedNegativeChecks": ["wrong preimage: EQUALVERIFY at chunk 6", "wrong signer: SIG_NULLFAIL at chunk 8"],
+    "unreachedGuards": ["refund sequence comparison", "refund timeout comparison", "refund sender signature"]
+  },
+  "status": "Original preserved, no compatibility changes made. Local toolchain reproduction, not a confirmed all-version or network defect. Not deployment-ready.",
+  "scope": "Synthetic signed transactions and random in-memory test keys/preimage, none saved. No real wallet, broadcast, Compose, migration, API, experimental debugger or binary patch. Limited original-compiler Docker only. Not a complete two-chain swap test.",
+  "sources": [
+    "https://docs.utxocompiler.com/overview",
+    "https://docs.utxocompiler.com/boilerplate-contracts/atomicSwap",
+    "https://docs.utxocompiler.com/references/builtin-functions",
+    "https://github.com/TuringBitChain/tbc-lib-js/blob/main/lib/script/interpreter.js"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "recordedOn": "2026-12-19",
+  "capturedAt": "2026-12-19T10:37:05.075Z",
+  "evidenceType": "official-source capture and static research; not compiler or VM verification",
+  "sourceURL": "https://docs.utxocompiler.com/boilerplate-contracts/auction",
+  "httpStatus": 200,
+  "effectiveURL": "https://docs.utxocompiler.com/boilerplate-contracts/auction",
+  "rawHTML": "output/official-auction-source/2026-12-19T10-37-05-040Z/auction.html",
+  "htmlSHA256": "1082c878fb56e24f37b6b740a4e43622557d23201c45f4c3b3c0f8da3a3ca4ed",
+  "sourcePath": "contracts/official/auction.ct",
+  "sourceSHA256": "99cde869ed7f548bdb10d5d5bb2079645c7b09e8eba96fe435e62dde7744a0c6",
+  "sourceBytes": 7073,
+  "sourceLines": 158,
+  "codeBlocks": 2,
+  "selectedContractBlocks": 1,
+  "blockHeadings": [
+    "utxo_compiler --asa --fill auction.ct",
+    "# Each bid moves the auction state forward and stores the new bidder in the next script suffix."
+  ],
+  "normalization": "Decode HTML markup/entities; normalize LF and one final LF only. Preserve source comments, indentation and rules.",
+  "sourceUnmodified": true,
+  "compilerExecuted": false,
+  "vmExecuted": false,
+  "networkDeployed": false,
+  "scope": "Downloaded public documentation only. No downloaded scripts executed, Docker, compiler, VM, chain API, wallet, signing, migration, deployment or broadcast."
+}

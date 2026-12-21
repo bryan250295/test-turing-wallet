@@ -1,0 +1,6 @@
+Contract P2PKH:
+    def verify(sig: hex, pubKey: hex):
+        pubKey_copy = pubKey.Clone()
+        pubKeyHash = Hash160(pubKey_copy)
+        EqualVerify(pubKeyHash, self.pubKeyHash)
+        result = CheckSig(sig, pubKey)

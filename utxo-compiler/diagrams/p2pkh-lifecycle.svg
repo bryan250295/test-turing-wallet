@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="740" viewBox="0 0 1440 740" role="img" aria-labelledby="title description">
+  <title id="title">P2PKH 全景：Compiler、Alice 转账、Bob 花费与 Alice 的花费分支</title>
+  <desc id="description">开发者编写规则，Compiler 生成可复用脚本模板，SDK 填入 Alice 与 Bob 的公钥哈希。Alice 用私钥签署引用自己旧 UTXO U0 的交易 TX1，节点检查公钥哈希、签名和其他交易规则。失败则拒绝；通过则 U0 已花费，并产生给 Bob 的 U1 和 Alice 的找零 U2。若 U1 尚未花费，Bob 可提供自己的签名和公钥申请花费；Alice 仅提供自己的签名和公钥尝试花 U1，会因公钥哈希不匹配被拒绝。Alice 可申请花费自己的找零 U2。后续交易也都必须通过节点检查；每个输出只能成功花费一次。图中金额为教学示意，不是链上实验。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 4 L0 8 Z" fill="#45627e"/></marker>
+    <marker id="green-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 4 L0 8 Z" fill="#238363"/></marker>
+    <marker id="red-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 4 L0 8 Z" fill="#b64b56"/></marker>
+    <style>
+      text { font-family:"PingFang SC","Microsoft YaHei",Arial,sans-serif; fill:#172d44; font-size:20px; }
+      .heading { font-size:21px; font-weight:700; }
+      .secondary { font-size:18px; fill:#51677c; }
+      .label { font-size:18px; font-weight:600; }
+      .node { fill:#f4f8fc; stroke:#b9cee1; stroke-width:1.5; }
+      .tool { fill:#eef4ff; stroke:#adc6e5; stroke-width:1.5; }
+      .utxo { fill:#eaf7f1; stroke:#9acdb7; stroke-width:1.5; }
+      .decision { fill:#fff6db; stroke:#d7b75b; stroke-width:1.5; }
+      .pass { fill:#eaf7f1; stroke:#92c8b1; stroke-width:1.5; }
+      .fail { fill:#fff0f2; stroke:#dba4ad; stroke-width:1.5; }
+      .note { fill:#f4f6f8; stroke:#d0dbe5; stroke-width:1.5; }
+      .line { fill:none; stroke:#45627e; stroke-width:2; marker-end:url(#arrow); }
+      .supply { fill:none; stroke:#6c85a7; stroke-width:2; stroke-dasharray:6 5; marker-end:url(#arrow); }
+      .yes { fill:none; stroke:#238363; stroke-width:2; marker-end:url(#green-arrow); }
+      .no { fill:none; stroke:#b64b56; stroke-width:2; marker-end:url(#red-arrow); }
+      .yes-label { fill:#1c7658; font-size:18px; font-weight:700; }
+      .no-label { fill:#a23f4b; font-size:18px; font-weight:700; }
+    </style>
+  </defs>
+
+  <!-- Reusable development artifacts, not a mandatory runtime dependency. -->
+  <rect class="tool" x="15" y="12" width="210" height="68" rx="10"/>
+  <text x="120" y="40" text-anchor="middle" class="heading">开发者：.ct 规则</text>
+  <text x="120" y="65" text-anchor="middle" class="secondary">检查公钥哈希与签名</text>
+  <path class="line" d="M225 46 H265"/>
+  <rect class="tool" x="265" y="12" width="210" height="68" rx="10"/>
+  <text x="370" y="42" text-anchor="middle" class="heading">UTXO Compiler</text>
+  <text x="370" y="66" text-anchor="middle" class="secondary">把规则编译为机器指令</text>
+  <path class="line" d="M475 46 H515"/>
+  <rect class="tool" x="515" y="12" width="235" height="68" rx="10"/>
+  <text x="632" y="42" text-anchor="middle" class="heading">可复用的脚本模板</text>
+  <text x="632" y="66" text-anchor="middle" class="secondary">不是资金，也不是签名</text>
+  <path class="line" d="M750 46 H790"/>
+  <rect class="tool" x="790" y="12" width="635" height="68" rx="10"/>
+  <text x="1107" y="41" text-anchor="middle" class="heading">SDK 填入目标公钥哈希，生成 locking script</text>
+  <text x="1107" y="66" text-anchor="middle" class="secondary">Bob 输出用 H_B；Alice 找零用 H_A；无需 Bob 此时签名</text>
+  <text x="15" y="111" class="secondary">开发阶段：模板可重复使用；普通钱包也可直接生成标准脚本，不必每笔交易运行 Compiler。</text>
+  <path class="supply" d="M1107 80 V127 H470 V155"/>
+  <text x="690" y="121" class="secondary">为 TX1 的新输出提供脚本</text>
+
+  <!-- Alice spends an existing output to fund TX1. -->
+  <rect class="utxo" x="15" y="155" width="235" height="94" rx="12"/>
+  <text x="132" y="183" text-anchor="middle" class="heading">Alice 原始 UTXO：U0</text>
+  <text x="132" y="210" text-anchor="middle">10 TBC + 锁定 H_A</text>
+  <text x="132" y="235" text-anchor="middle" class="secondary">旧输出：当前尚未花费</text>
+  <path class="line" d="M250 202 H295"/>
+  <rect class="node" x="295" y="155" width="350" height="94" rx="10"/>
+  <text x="470" y="180" text-anchor="middle" class="heading">Alice 钱包组装并签署 TX1</text>
+  <text x="470" y="207" text-anchor="middle">input 引用 U0；提供 sig_A + pub_A</text>
+  <text x="470" y="234" text-anchor="middle" class="secondary">私钥签署 TX1；分配 3 / 6.99 TBC</text>
+  <path class="line" d="M645 202 H680"/>
+  <polygon class="decision" points="800,143 920,202 800,261 680,202"/>
+  <text x="800" y="194" text-anchor="middle" class="heading">节点检查</text>
+  <text x="800" y="221" text-anchor="middle">全部通过？</text>
+  <path class="no" d="M920 202 H990"/>
+  <text x="944" y="190" class="no-label">否</text>
+  <rect class="fail" x="990" y="163" width="435" height="78" rx="12"/>
+  <text x="1207" y="194" text-anchor="middle" class="heading">拒绝 TX1，不创建它的新输出</text>
+  <text x="1207" y="222" text-anchor="middle" class="secondary">这次失败不会消耗 U0</text>
+
+  <!-- Accepted TX1 has one input and two new outputs. -->
+  <path class="yes" d="M800 261 V278 H132 V309"/>
+  <path class="yes" d="M800 278 H577 V309"/>
+  <path class="yes" d="M800 278 H1207 V309"/>
+  <text x="816" y="299" class="yes-label">是：接受 TX1</text>
+  <rect class="note" x="15" y="309" width="285" height="79" rx="12"/>
+  <text x="157" y="339" text-anchor="middle" class="heading">U0 已花费，不能再次使用</text>
+  <text x="157" y="366" text-anchor="middle" class="secondary">不是在原 U0 中扣掉 3 TBC</text>
+  <rect class="utxo" x="375" y="309" width="405" height="79" rx="12"/>
+  <text x="577" y="339" text-anchor="middle" class="heading">新输出 U1：TX1:0 → Bob</text>
+  <text x="577" y="366" text-anchor="middle">3 TBC + 锁定 H_B（尚未花费）</text>
+  <rect class="utxo" x="990" y="309" width="435" height="79" rx="12"/>
+  <text x="1207" y="339" text-anchor="middle" class="heading">新输出 U2：TX1:1 → Alice 找零</text>
+  <text x="1207" y="366" text-anchor="middle">6.99 TBC + 锁定 H_A（尚未花费）</text>
+
+  <!-- Two alternative spend attempts against U1, plus independent spending of U2. -->
+  <path class="line" d="M577 388 V417 H455 V442"/>
+  <path class="line" d="M577 417 H805 V442"/>
+  <text x="365" y="409" class="secondary">U1 未花费时，比较两种独立尝试</text>
+  <path class="line" d="M1207 388 V415 H1245 V442"/>
+  <rect class="node" x="305" y="442" width="300" height="69" rx="10"/>
+  <text x="455" y="470" text-anchor="middle" class="heading">Bob 要花 U1：组装 TX2</text>
+  <text x="455" y="497" text-anchor="middle">Bob 私钥签名：sig_B + pub_B</text>
+  <rect class="node" x="655" y="442" width="300" height="69" rx="10"/>
+  <text x="805" y="470" text-anchor="middle" class="heading">Alice 尝试花 Bob 的 U1</text>
+  <text x="805" y="497" text-anchor="middle">只带自己的 sig_A + pub_A</text>
+  <rect class="node" x="1070" y="442" width="355" height="69" rx="10"/>
+  <text x="1247" y="470" text-anchor="middle" class="heading">Alice 要花自己的找零 U2</text>
+  <text x="1247" y="497" text-anchor="middle">Alice 私钥签名：sig_A + pub_A</text>
+  <path class="line" d="M455 511 V521"/>
+  <path class="line" d="M805 511 V521"/>
+  <path class="line" d="M1245 511 V521"/>
+  <polygon class="decision" points="455,521 585,569 455,617 325,569"/>
+  <polygon class="decision" points="805,521 935,569 805,617 675,569"/>
+  <polygon class="decision" points="1245,521 1390,569 1245,617 1100,569"/>
+  <text x="455" y="576" text-anchor="middle">节点检查通过？</text>
+  <text x="805" y="576" text-anchor="middle">节点检查通过？</text>
+  <text x="1245" y="576" text-anchor="middle">节点检查通过？</text>
+  <path class="yes" d="M455 617 V655"/>
+  <text x="468" y="643" class="yes-label">是</text>
+  <path class="yes" d="M1245 617 V655"/>
+  <text x="1258" y="643" class="yes-label">是</text>
+  <path class="no" d="M805 617 V655"/>
+  <text x="838" y="628" class="no-label">否：哈希不匹配</text>
+  <path class="no" d="M585 569 H621 V636 H790 V655"/>
+  <text x="593" y="557" class="no-label">否</text>
+  <path class="no" d="M1100 569 H1000 V636 H820 V655"/>
+  <text x="1040" y="557" class="no-label">否</text>
+  <rect class="pass" x="305" y="655" width="300" height="70" rx="12"/>
+  <text x="455" y="684" text-anchor="middle" class="heading">接受 TX2：U1 已花费</text>
+  <text x="455" y="711" text-anchor="middle" class="secondary">创建 TX2 的下一批新输出</text>
+  <rect class="fail" x="655" y="655" width="340" height="70" rx="12"/>
+  <text x="825" y="684" text-anchor="middle" class="heading">拒绝该花费尝试</text>
+  <text x="825" y="711" text-anchor="middle" class="secondary">失败本身不会消耗目标 UTXO</text>
+  <rect class="pass" x="1070" y="655" width="355" height="70" rx="12"/>
+  <text x="1247" y="684" text-anchor="middle" class="heading">接受该交易：U2 已花费</text>
+  <text x="1247" y="711" text-anchor="middle" class="secondary">创建给下一位 / 找零的新输出</text>
+
+  <!-- Shared definition of every decision avoids implying signatures alone suffice. -->
+  <rect class="note" x="15" y="442" width="250" height="283" rx="10"/>
+  <text x="32" y="473" class="heading">每个菱形都检查</text>
+  <text x="32" y="507">① 公钥哈希匹配旧锁</text>
+  <text x="32" y="539">② 签名对该交易有效</text>
+  <text x="32" y="571">③ 输入未花费等规则</text>
+  <text x="32" y="616" class="heading">实线：交易 / 状态流程</text>
+  <text x="32" y="647" class="heading">虚线：脚本模板供应</text>
+  <text x="32" y="684" class="secondary">每个输出只能成功花费一次</text>
+  <text x="32" y="711" class="secondary">私钥始终留在各自钱包中</text>
+</svg>

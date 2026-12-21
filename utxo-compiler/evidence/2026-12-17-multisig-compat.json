@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-17",
+  "identity": "User-authorized LOCAL source compatibility adaptation, NOT official patch or general compiler repair",
+  "source": "contracts/compat/accumulator-multisig-minimal.ct",
+  "sourceSHA256": "1a590d2f4366b0daa8ae654d4c0edf7b1bb97d6a0847791eea5fd8d54e4c9008",
+  "originalSourceSHA256": "52b288913433091a467432e5605e415e4c99f8207c684d4719cbbf5cce2fa31a",
+  "compilerSHA256": "30fd6514acb78ba944a9475865658b5796330942afcb97202c7b7d510ff2221c",
+  "artifactSHA256": "0bd6cb22eedf1ca74c8e4f671e295468f55e934ec18b7f7734b962921d52cbac",
+  "sourceChanges": ["Defer SetMain(total) until after hash/signature condition, load separately in true/false branches", "Keep(total) after each inner SetAlt(total) to preserve cross-scope ownership", "Push(1) only after final threshold NumEqualVerify succeeds"],
+  "unchanged": ["Official source and official v1.0.0 compiler binary", "Three array arguments and nine-item unlock ABI", "Four instance placeholders", "Selection, hash, signature and threshold predicates; no new business semantics"],
+  "compile": {"executedAt": "2026-12-17T12:43:34.543Z", "exitCode": 0, "warnings": 10, "record": "output/multisig-compat/2026-12-17T12-43-30-998Z/compile-results.json"},
+  "runtime": {"executedAt": "2026-12-17T12:43:51.191Z", "sdk": "tbc-lib-js 1.0.31", "flags": 870366, "scenarios": 208, "passed": 208, "accepted": 52, "rejectedWithExpectedError": 156, "thresholdRejections": 148, "signatureRejections": 8, "matrixCases": 192, "matrix": "3 thresholds * 8 masks * 8 valid/empty signature combinations", "extraCases": 16, "expectedCountsChecked": true, "successfulFinalStack": "Exactly one item 01; alt stack empty", "threeOfThreeAltCounts": [0, 1, 2, 3], "exitCode": 0, "record": "output/multisig-compat/2026-12-17T12-43-30-998Z/runtime-2026-12-17T12-43-51-189Z/results.json"},
+  "intermediateAttempts": [
+    {"directory": "output/multisig-compat/2026-12-17T12-39-53-436Z", "sourceSHA256": "b5de69bc67ac152681c2980ce351c23727188a68578cb0dd8fa0afa821621e19", "result": "Moved SetAlt outside inner branch; compilation exit 1, one error/one warning: total not found in symbol table"},
+    {"directory": "output/multisig-compat/2026-12-17T12-40-35-874Z", "sourceSHA256": "1f013c0b5efa77fbc6ea55150213689c5b4d46b176e443576ec9daca17b00c88", "result": "Keep plus Push only; compilation exit 0, ten warnings; runtime 140/208, nineteen accepted vs fifty-two expected", "runtime": "runtime-2026-12-17T12-43-06-831Z/results.json"}
+  ],
+  "officialReferences": ["https://docs.utxocompiler.com/boilerplate-contracts/accumulatorMultiSig", "https://docs.utxocompiler.com/references/builtin-functions", "https://docs.utxocompiler.com/advanced/altstack-and-multi-function"],
+  "scope": "Offline synthetic version-10 signed transactions only, 10000 input/9000 output raw units; keys remain in memory, no raw signed transactions persisted. Original compiler, limited no-network disposable containers. No real wallet, API, broadcast, Compose, migration, debugger or binary patch. Default SDK NULLFAIL can abort nonempty bad selected signatures even when other signatures suffice. Original 0/12 history preserved, not rerun this turn. No deployment, node acceptance, production safety or full compiler-source root cause claim."
+}

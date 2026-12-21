@@ -1,0 +1,35 @@
+{
+  "executedAt": "2026-12-16T08:07:44.915Z",
+  "category": "official documentation research and fresh local SDK VM replay of existing synthetic fixtures",
+  "details": "output/counter-abi/2026-12-16T08-07-44-692Z/results.json",
+  "fieldMap": "output/counter-abi/2026-12-16T08-07-44-692Z/field-map.md",
+  "source": "contracts/official/boilerplate-counter.ct",
+  "sourceSHA256": "cbb4ea81732128ede3e19542b8e54d6fe5a6d9de39b2fa8cff44d7b35e33cfc9",
+  "codeSHA256": "e90c6d8131e89b136c31bb757de9331573dae31633cdecd18a6e3b9c33bd4de9",
+  "artifactSHA256": "6b70314476b288bd2956cdfd1dd3e7d784bd06adae28cf01f4cbeea5ea6775b1",
+  "sdk": "tbc-lib-js 1.0.31",
+  "flags": 870366,
+  "mappingChecks": { "passed": 5, "total": 5 },
+  "parameterGroups": { "PreTX": 17, "CurrentTX": 12, "pushOrder": ["CurrentTX", "PreTX"] },
+  "vmReplay": {
+    "passed": 6, "total": 6,
+    "cases": [
+      { "name": "increment-1-to-2", "accepted": true },
+      { "name": "jump-1-to-4", "accepted": false, "chunk": 245, "error": "SCRIPT_ERR_EQUALVERIFY" },
+      { "name": "forged-parent-state", "accepted": false, "chunk": 104, "error": "SCRIPT_ERR_EQUALVERIFY" },
+      { "name": "false-current-output-description", "accepted": false, "chunk": 272, "error": "SCRIPT_ERR_EQUALVERIFY" },
+      { "name": "wrong-function-group-order", "accepted": false, "chunk": 104, "error": "SCRIPT_ERR_EQUALVERIFY" },
+      { "name": "omitted-empty-array-slots", "accepted": false, "chunk": 25, "error": "SCRIPT_ERR_INVALID_SPLIT_RANGE", "suppliedPushes": 11 }
+    ]
+  },
+  "scope": "Original official boilerplate artifact and existing synthetic unsigned, fee-free fixture transactions. Old files checked unchanged. No new compile, Docker, debugger, experimental binary, API, wallet, signing, broadcast or migration. Not a universal ABI encoder or network acceptance test.",
+  "sourcesAccessed": "2026-12-16",
+  "documentation": [
+    "https://docs.utxocompiler.com/tutorials/tutorial-2-counter",
+    "https://docs.utxocompiler.com/boilerplate-contracts/counter",
+    "https://docs.utxocompiler.com/how-to-deploy-and-call-a-contract",
+    "https://docs.utxocompiler.com/references/builtin-objects",
+    "https://github.com/TuringBitChain/tbc-lib-js/blob/main/lib/transaction/transaction.js",
+    "https://github.com/TuringBitChain/tbc-lib-js/blob/main/lib/script/interpreter.js"
+  ]
+}

@@ -16,7 +16,7 @@
     p { margin-bottom:3mm; } .eyebrow,.section-label { color:var(--blue); font-size:8.4pt; font-weight:850; letter-spacing:.14em; text-transform:uppercase; }
     .cover { color:#fff; background:radial-gradient(circle at 83% 18%,rgba(66,184,219,.4),transparent 31%),radial-gradient(circle at 13% 86%,rgba(77,116,206,.33),transparent 36%),linear-gradient(145deg,#07172b 0%,#0d2846 54%,#0a4264 100%); }
     .cover::after { content:""; position:absolute; width:150mm; height:150mm; right:-58mm; bottom:-51mm; border:1px solid rgba(255,255,255,.16); border-radius:50%; box-shadow:0 0 0 20mm rgba(255,255,255,.025),0 0 0 42mm rgba(255,255,255,.018); }
-    .brand-line { display:flex; align-items:center; gap:3mm; margin-bottom:38mm; font-size:11pt; font-weight:750; letter-spacing:.04em; }
+    .brand-line { display:flex; align-items:center; gap:3mm; margin-bottom:23mm; font-size:11pt; font-weight:750; letter-spacing:.04em; }
     .brand-mark { display:grid; place-items:center; width:9mm; height:9mm; border-radius:2.5mm; color:var(--navy); background:#66d4f1; font-weight:900; }
     .cover-subtitle { max-width:155mm; margin-bottom:14mm; color:#cce4f2; font-size:13pt; line-height:1.55; }
     .cover-meta { display:grid; grid-template-columns:1fr 1fr; gap:6mm; max-width:151mm; padding-top:7mm; border-top:1px solid rgba(255,255,255,.24); }
@@ -53,6 +53,62 @@
     .guide-state b { flex-shrink:0; color:var(--navy); font-size:18pt; }
     .guide-qa { margin-top:3mm; padding:2.5mm 4mm; border-left:1mm solid #4cb7ce; background:#eef8fb; font-size:9pt; }
     .guide-qa p { margin-bottom:2mm; } .guide-qa p:last-child { margin-bottom:0; }
+    .page.overview { width:297mm; min-height:210mm; padding:10mm 13mm 13mm; page:overview; }
+    .overview h2 { margin-bottom:2mm; font-size:18pt; }
+    .overview .eyebrow { margin-bottom:2mm; }
+    .overview-intro { margin-bottom:2mm; font-size:9pt; }
+    .lifecycle-chart { display:block; width:100%; height:auto; }
+    .overview-note { margin:2mm 0 0; font-size:8pt; color:var(--muted); }
+    #counter-abi-stack-order { font-size:9pt; line-height:1.35; }
+    #counter-abi-stack-order .guide-diagram { padding:2mm; }
+    #counter-abi-stack-order .guide-step { padding:1.5mm 3mm; }
+    #counter-abi-stack-order .guide-step p { font-size:8.5pt; }
+    #counter-abi-stack-order .guide-arrow { font-size:11pt; padding:.5mm 0; }
+    #counter-abi-stack-order th,#counter-abi-stack-order td { padding:1.2mm 2.5mm; }
+    #atomic-swap-diagnosis { font-size:9.3pt; line-height:1.35; }
+    #atomic-swap-diagnosis .guide-step { padding:1.5mm 3mm; }
+    #atomic-swap-diagnosis .guide-step p { font-size:8.5pt; }
+    #atomic-swap-diagnosis .guide-arrow { padding:.5mm 0; font-size:11pt; }
+    #atomic-swap-diagnosis th,#atomic-swap-diagnosis td { padding:1.2mm 2.5mm; }
+    #timed-commit-alice-bob-examples .guide-diagram { margin:2mm 0; padding:2mm; }
+    #timed-commit-alice-bob-examples .guide-step { padding:1.5mm 3mm; }
+    #timed-commit-alice-bob-examples .guide-step strong { font-size:9.5pt; }
+    #timed-commit-alice-bob-examples .guide-step p { font-size:8.6pt; }
+    #timed-commit-alice-bob-examples .guide-arrow { padding:.4mm 0; font-size:11pt; }
+    #coin-toss-stack-clone .stack-item { padding:1.5mm 3mm; border:1px solid #bed2e5; background:#fff; font-size:9pt; }
+    #coin-toss-stack-clone .guide-step,#coin-toss-stack-traces .guide-step { padding:1.5mm 3mm; }
+    #coin-toss-stack-clone .guide-step p,#coin-toss-stack-traces .guide-step p { font-size:8.5pt; }
+    #coin-toss-stack-clone .guide-arrow,#coin-toss-stack-traces .guide-arrow { font-size:10pt; padding:.6mm 0; }
+    #clone-positive-runtime-diagnosis h2 { margin-bottom:3mm; }
+    #clone-positive-runtime-diagnosis .section-label { margin:2mm 0 1.5mm; }
+    #clone-positive-runtime-diagnosis .guide-diagram { margin:2mm 0; padding:2mm; }
+    #clone-positive-runtime-diagnosis .guide-step { padding:1.5mm 3mm; }
+    #clone-positive-runtime-diagnosis .guide-step strong { font-size:9.3pt; }
+    #clone-positive-runtime-diagnosis .guide-step p { font-size:8.6pt; }
+    #clone-positive-runtime-diagnosis .guide-arrow { padding:.5mm 0; font-size:10.5pt; }
+    #auction-source-learning .guide-diagram { margin:2mm 0; padding:2mm; }
+    #auction-source-learning .guide-step { padding:1.5mm 3mm; }
+    #auction-source-learning .guide-step strong { font-size:9.3pt; }
+    #auction-source-learning .guide-step p { font-size:8.6pt; }
+    #auction-source-learning .guide-arrow { font-size:10.5pt; padding:.5mm 0; }
+    #auction-source-learning .section-label { margin:2.5mm 0 1.5mm; }
+    #auction-original-compilation-abi h2 { margin-bottom:3mm; }
+    #auction-original-compilation-abi .callout { padding:2.5mm 4mm; margin-bottom:2mm; }
+    #auction-original-compilation-abi .guide-diagram { margin:2mm 0; padding:2mm; }
+    #auction-original-compilation-abi .guide-step { padding:1.5mm 3mm; }
+    #auction-original-compilation-abi .guide-step strong { font-size:9.3pt; }
+    #auction-original-compilation-abi .guide-step p { font-size:8.6pt; }
+    #auction-original-compilation-abi .guide-arrow { padding:.5mm 0; font-size:10.5pt; }
+    #auction-original-compilation-abi th,#auction-original-compilation-abi td { padding:1.2mm 2.5mm; }
+    #auction-original-compilation-abi pre { padding:2mm 4mm; }
+    #auction-instance-functional .guide-diagram { margin:2mm 0; padding:2mm; }
+    #auction-instance-functional .guide-step { padding:1.5mm 3mm; }
+    #auction-instance-functional .guide-step strong { font-size:9.3pt; }
+    #auction-instance-functional .guide-step p { font-size:8.6pt; }
+    #auction-instance-functional .guide-arrow { padding:.5mm 0; font-size:10pt; }
+    #auction-instance-functional th,#auction-instance-functional td { padding:1.5mm 2.5mm; }
+    #ordinal-lock-source-learning .guide-step p strong { display:inline; margin:0; color:inherit; font-size:inherit; }
+    @page overview { size:A4 landscape; margin:0; }
     @media print { html,body { background:#fff; } .page { margin:0; box-shadow:none; } @page { size:A4; margin:0; } }
   </style>
 </head>
@@ -61,25 +117,66 @@
     <div class="brand-line"><span class="brand-mark">T</span> TBC DEVNET · ENGINEERING &amp; RESEARCH</div>
     <p class="eyebrow" style="color:#83cce4;">Living weekly project report</p>
     <h1>新一周项目进度、学习与验证报告</h1>
-    <p class="cover-subtitle">14 Dec 将 P2PKH 与 Counter 的对话解说整理成白话图解、指令对照及可复习笔记。先看原理，再看证据：13 Dec 的编译与离线 VM 结果保留为周期前准备，不重复计为本周实验成果。</p>
+    <p class="cover-subtitle">14 Dec 修复 TBC 显示误差，待浏览器验收。15–17 Dec 完成 Counter / ABI 与兼容实验，待官方复核。18 Dec Timed Commit 兼容 100/100、原版 0/8；Coin Toss 36/36、轨迹 6/6。Clone 两个身份反例及工具差异未修复，复核材料已准备。19 Dec Auction 编译成功（32 warnings），静态 5/5、SDK 8/8，--fill 不兼容。20 Dec 开始 Ordinal Lock 原文学习，未编译 / VM。均非链上验收；13 Dec 仅周期前准备。</p>
     <div class="cover-meta">
       <div><small>Reporting period</small><strong>14–20 December 2026</strong></div>
       <div><small>Opened early</small><strong>12 December 2026</strong></div>
-      <div><small>Current status</small><strong>本期：白话图解与学习材料整理</strong></div>
-      <div><small>Updated through</small><strong>14 December 2026</strong></div>
+      <div><small>Current status</small><strong>Ordinal Lock 原文学习 · 待编译</strong></div>
+      <div><small>Updated through</small><strong>20 December 2026</strong></div>
     </div>
-    <p style="margin-top:8mm; color:#cce4f2; font-size:10pt;">阅读顺序：02 P2PKH 图解 → 03 既有实验依据<br>04 Counter 图解 → 05 既有实验依据</p>
+    <p style="margin-top:6mm; color:#cce4f2; font-size:9.2pt;">阅读顺序：02 Compiler 的职责<br>03 P2PKH 原理 → 04 Alice / Bob 全景流程图（横向）<br>05 P2PKH 既有实验依据 → 06 官方 Counter 图解<br>07 UTXO 精度修复与回归 → 08 .ct 源码与 Compiler<br>09 官方资料问答 → 10 现有输出脚本只读检查<br>11 官方 Counter 本地实测 → 12 debugger 差异定位<br>13 Tutorial 2 最小兼容版 → 14 debugger 原因与修复阻塞<br>15 二进制人工局部还原 → 16 独立实验补丁与真实回归<br>17 ABI、实例数据与解锁参数：官方 P2PKH 离线练习<br>18 Counter 数据来源与字段 → 19 压栈顺序与拒绝验证<br>20 Atomic Swap 分支规则 → 21 原版诊断 → 22 本地兼容修复<br>23 MultiSig 门槛 → 24 Counter 对比 / 联名类比 → 25 转给 Max<br>26 MultiSig 编译与 ABI → 27 原版失败轨迹<br>28 独立兼容源码修复 → 29 回归 208/208 与执行边界<br>30 Timed Commit 分支与时间边界 → 31 原版 0/8 失败定位<br>32 路线选择与秘密准备问答 → 33 兼容版修复与 100/100</p>
+    <p style="margin:0; color:#cce4f2; font-size:9.2pt;">34 Alice / Bob 三种情境 → 35 秘密准备、分享与外观</p>
+    <p style="margin:0; color:#cce4f2; font-size:9.2pt;">36 Coin Toss 双方揭示与分支 → 37 条件例子、边界及独立验证</p>
+    <p style="margin:0; color:#cce4f2; font-size:9.2pt;">38 栈与 Clone 数据复用 → 39 Alice / Bob 逐指令分支轨迹</p>
+    <p style="margin:0; color:#cce4f2; font-size:9.2pt;">40 完整名字跟读：Equal → Or → if → 验签</p>
+    <p style="margin:0; color:#cce4f2; font-size:9.2pt;">41–48 Clone：规则、ABI、身份反例、对照与正例差异定位</p>
+    <p style="margin:0; color:#cce4f2; font-size:9.2pt;">49–52 Auction：规则、ABI、实例填值、金额回归 8/8</p>
+    <p style="margin:0; color:#cce4f2; font-size:9.2pt;">53 Ordinal Lock：固定价购买 / 卖方取消（源码学习）</p>
     <div class="page-footer">Living report · 14–20 Dec 2026 · Opened 12 Dec 2026</div><div class="page-number">01</div>
+  </section>
+  <section class="page guide">
+    <p class="eyebrow">Research finding · conceptual explanation · 14 Dec 2026</p>
+    <h2>Compiler 负责 output 里的“花费规则”</h2>
+    <p><strong>一个输出 = 金额 + locking script（锁定脚本）。</strong>Compiler 把“怎样才能花费”的规则翻译成脚本；输入选择、金额分配和输出数量由钱包 / SDK 决定。每个输出以 TXID + output index 单独定位，尚未花费时称为 UTXO。</p>
+    <div class="callout"><strong>本期研究与学习：</strong>核对官方 Overview、交易基础、部署、测试与 debugger 文档，并对照既有项目代码。下图是职责示意；本次没有新增编译、VM 测试、网络查询或广播。</div>
+    <div class="guide-diagram" role="img" aria-label="开发者写 Bob 的花费条件，Compiler 翻译成脚本模板，SDK 实例化后放进交易 A 的 output 0。该交易还可有 Alice 的找零输出。以后节点执行旧输出的脚本，不是重新运行 Compiler。">
+      <div class="guide-step"><strong>① 开发者写 .ct：“公钥匹配，而且签名有效”</strong><p>定义规则；不决定这笔交易有多少个输出或分配多少币。</p></div>
+      <div class="guide-arrow">↓ Compiler：把规则翻译成机器指令</div>
+      <div class="guide-step"><strong>② 本地 JSON：脚本模板 + ABI + 解锁参数模板</strong><p>SDK 填入 Bob 的公钥哈希，得到该实例的完整锁定脚本。</p></div>
+      <div class="guide-arrow">↓ 钱包 / SDK 构造交易 A（示意输入合计 10 TBC）</div>
+      <div class="guide-pair">
+        <div class="guide-step"><strong>output #0：3 TBC</strong><p>+ Bob 的锁定脚本<br>规定 Bob 以后怎样花费。</p></div>
+        <div class="guide-step"><strong>output #1：6.99 TBC</strong><p>+ Alice 的找零脚本<br>另一个独立的输出。</p></div>
+      </div>
+      <p class="guide-note" style="margin:2mm 0 0;">示意手续费为输入减输出的 0.01 TBC，不是实际费率建议。Compiler 不分配这些金额。</p>
+      <div class="guide-arrow">↓ 以后有人花费 A:0</div>
+      <div class="guide-step"><strong>③ 节点执行脚本：签名 + 公钥是否满足旧输出的条件？</strong><p>满足脚本及整笔交易规则，才可接受；节点不需要重新编译 .ct。</p></div>
+    </div>
+    <p class="section-label">Create / verify / read · 不同动作，不同职责</p>
+    <table>
+      <thead><tr><th style="width:37%;">你想做什么？</th><th>谁负责？</th></tr></thead>
+      <tbody>
+        <tr><td>编译花费规则</td><td>Compiler：.ct → 字节码、ABI、实例占位符。</td></tr>
+        <tr><td>Create：构造新输出</td><td>钱包 / SDK：把金额和脚本放进交易；编译本身不创建网络 UTXO。</td></tr>
+        <tr><td>Verify：本地试跑</td><td>Debugger / SDK VM：用参数和交易上下文执行脚本。</td></tr>
+        <tr><td>Verify：网络接受</td><td>节点：检查真实输入、脚本及其他规则；本地通过不能代替。</td></tr>
+        <tr><td>Read：读取地址 UTXO</td><td>节点 / 索引 API + 钱包或页面，不是 Compiler 的主要职责。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-qa"><p><strong>没有这个 Compiler 就不能转账吗？</strong>不是。钱包 / SDK 可直接生成标准脚本；Compiler 让自定义规则较易编写。一个编译模板也可用于多个实例，不必每个输出重新编译。</p><p><strong>编译后币变多或旧输出被改写了吗？</strong>都没有。它只生成规则产物；花费旧输出仍须满足原条件。编译成功也不等于本地测试通过或网络接受。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">项目对应：<code>run-lab.mjs</code> 调用编译器；<code>verify-spend.mjs</code> 使用 SDK VM；<code>wallet/src/services/utxos.ts</code> 查询 API。本页为 14 Dec 代码核对；15 Dec 编译 / VM / debugger 实测另见第 11–12 页，没有测试网部署。</p>
+    <p class="guide-note">资料核对 14 Dec 2026：<a href="https://docs.utxocompiler.com/overview">Overview</a> · <a href="https://docs.utxocompiler.com/bitcoin-basics">Bitcoin Basics</a> · <a href="https://docs.utxocompiler.com/how-to-deploy-and-call-a-contract">Deploy / Call</a> · <a href="https://docs.utxocompiler.com/how-to-test-a-contract">Testing</a> · <a href="https://docs.utxocompiler.com/how-to-debug-a-contract">Debugger</a>。<a href="../utxo-compiler/README.md">完整分工说明与图解</a>。本页是文档研究，不是新的运行测试。</p>
+    <div class="page-footer">Research &amp; learning · 14 Dec 2026 · Compiler responsibilities</div><div class="page-number">02</div>
   </section>
   <section class="page guide">
     <p class="eyebrow">Learning material · visual explanation · 14 Dec 2026</p>
     <h2>P2PKH：谁可以花费这笔币？</h2>
-    <p>P2PKH = Pay to Public Key Hash（支付给公钥哈希）。它是一种锁定模式，不是页面或代币：<strong>花费时，必须提供匹配的公钥与有效的交易签名。</strong></p>
-    <div class="callout"><strong>本期完成 · 学习材料整理：</strong>将对话解说补成图解与指令对照，方便复习和口述。下图为概念说明，不是交易截图；13 Dec 的 3/3 VM 实验另列第 03 页，今天未重跑。</div>
+    <p>P2PKH = Pay to Public Key Hash（支付给公钥哈希）。输出里的脚本叫 <strong>locking script / scriptPubKey</strong>，不是 header；花费时，输入提供 <strong>unlocking script / scriptSig</strong>。本例要求匹配的公钥与有效交易签名。</p>
+    <div class="callout"><strong>本期完成 · 学习材料整理：</strong>将对话解说补成图解与指令对照，方便复习和口述。Alice / Bob 创建、花费及拒绝分支的全景流程见第 04 页；13 Dec 的 3/3 VM 实验依据见第 05 页，今天未重跑。</div>
     <div class="guide-diagram" role="img" aria-label="Bob 提供交易签名和公钥，先检查公钥哈希，再检查交易签名，两项都通过才能满足 P2PKH 花费条件。">
-      <div class="guide-step"><strong>Alice 创建给 Bob 的 UTXO</strong><p>锁定条件里存放：Bob 的公钥哈希。</p></div>
+      <div class="guide-step"><strong>创建阶段：Alice 创建给 Bob 的输出</strong><p>Compiler 编译规则；SDK 将 Bob 的公钥哈希填入模板。此时不需要 Bob 的签名；Alice 自己的资金输入由 Alice 解锁。</p></div>
       <div class="guide-arrow">↓</div>
-      <div class="guide-step"><strong>Bob 要花费：钱包提供「签名 + 公钥」</strong><p>钱包用私钥签署当前交易；私钥留在钱包，不作为解锁数据公开。</p></div>
+      <div class="guide-step"><strong>花费阶段：Bob 的钱包提供「signature + public key」</strong><p>钱包用 Bob 的私钥签署这笔新的花费交易。签名此时才生成；私钥留在钱包，不作为解锁数据公开。</p></div>
       <div class="guide-arrow">↓</div>
       <div class="guide-pair">
         <div class="guide-step"><strong>① 公钥是否匹配？</strong><p>对提供的公钥做 Hash160，结果必须等于 UTXO 锁定的哈希。</p></div>
@@ -105,9 +202,18 @@
     <pre>解锁数据：&lt;交易签名&gt; &lt;Bob 的公钥&gt;
 锁定字节：76 a9 14 &lt;20 字节公钥哈希&gt; 88 ac</pre>
     <p class="guide-note"><code>14</code> 是十六进制的 20，表示压入后面的 20 字节；这里保留哈希占位符，不是一笔完整交易。</p>
-    <div class="guide-qa"><p><strong>一句话记住：</strong>公钥哈希对上，签名也有效，才满足 P2PKH 的花费条件。私钥不需要公开。</p><p><strong>想看 sample？</strong><a href="../utxo-compiler/contracts/p2pkh.ct">p2pkh.ct 合约源码</a> · <a href="../utxo-compiler/README.md">白话问答、源码与编译笔记</a></p></div>
-    <p class="guide-note" style="margin-top:3mm;">资料依据：<a href="https://docs.utxocompiler.com/tutorials/tutorial-1-p2pkh">UTXO Compiler P2PKH 教程</a>（前次核对 13 Dec）及本项目既有编译产物。P2PKH 是通用 UTXO 模式，不是 TBC 独有；本图不代表链上部署。</p>
-    <div class="page-footer">Learning material · 14 Dec 2026 · P2PKH explained</div><div class="page-number">02</div>
+    <div class="guide-qa"><p><strong>一句话记住：</strong>先锁定公钥哈希，后用签名 + 公钥解锁；签名不是生成锁定脚本的原料，也不是固定密码。这里讲的是 P2PKH，不是所有合约都用相同条件。</p><p><strong>想看 sample？</strong><a href="../utxo-compiler/contracts/p2pkh.ct">p2pkh.ct 合约源码</a> · <a href="../utxo-compiler/README.md">术语、两个时间点与白话问答</a></p></div>
+    <p class="guide-note" style="margin-top:3mm;">资料依据：<a href="https://docs.utxocompiler.com/tutorials/tutorial-1-p2pkh">P2PKH 教程</a> · <a href="https://docs.utxocompiler.com/how-to-deploy-and-call-a-contract">部署 / 调用流程</a>（14 Dec 再核对）及本项目既有产物。P2PKH 不是 TBC 独有；本次是概念学习，不是新的编译、测试或链上部署。</p>
+    <div class="page-footer">Learning material · 14 Dec 2026 · P2PKH explained</div><div class="page-number">03</div>
+  </section>
+  <section class="page overview" id="p2pkh-signature-timing">
+    <p class="eyebrow">Learning material · integrated P2PKH flowchart · 14 Dec 2026</p>
+    <h2>全景流程：Alice 怎样转出，Bob / Alice 怎样再花费？</h2>
+    <p class="overview-intro"><strong>H_A / H_B</strong> = Alice / Bob 的公钥哈希；<strong>sig / pub</strong> = 该交易的签名 / 公钥。Compiler 只编译规则；钱包构造并签名；节点执行旧输出的锁定脚本。图中给 Bob 创建输出时不需要 Bob 签名。</p>
+    <img class="lifecycle-chart" src="../utxo-compiler/diagrams/p2pkh-lifecycle.svg" alt="全景流程图：Compiler 提供可复用模板，Alice 签名花费 U0，节点判断后生成 Bob 的 U1 和 Alice 的找零 U2。Bob 可以按规则花 U1；Alice 只凭自己的签名花 U1 会被拒绝；Alice 可按规则花自己的 U2。" />
+    <p class="overview-note"><strong>读图边界：</strong>U1 的 Bob / Alice 分支是“同一个输出尚未花费时”的独立尝试，不是可重复花费；一旦有有效交易消耗它，再花费会被拒绝。TX1 示意手续费 = 10 − 3 − 6.99 = 0.01 TBC，不是费率建议。每笔新交易都需重新按签名规则生成自己的签名。</p>
+    <p class="overview-note"><strong>证据类型：</strong>14 Dec 文档学习与教学图，不是新的编译、VM 测试或链上交易。依据：<a href="https://docs.utxocompiler.com/tutorials/tutorial-1-p2pkh">P2PKH 教程</a> · <a href="https://docs.utxocompiler.com/how-to-deploy-and-call-a-contract">部署 / 调用</a> · <a href="https://docs.utxocompiler.com/bitcoin-basics">交易基础</a>。<a href="../utxo-compiler/README.md">学习笔记与文字流程</a>。</p>
+    <div class="page-footer">Learning material · 14 Dec 2026 · P2PKH lifecycle &amp; spend decisions</div><div class="page-number">04</div>
   </section>
   <section class="page">
     <p class="eyebrow">Period opening · 12 Dec 2026 · Updated 13 Dec 2026</p>
@@ -133,68 +239,1436 @@
       </tbody>
     </table>
     <div class="card"><h3>Reusable learning material</h3><p class="small">新增 <code>utxo-compiler/</code>：正反 .ct 示例、固定版本编译脚本与离线花费验证脚本。实验密钥仅在内存中生成；合成交易没有广播。学习说明：<a href="../utxo-compiler/README.md">UTXO Compiler 学习实验</a>。</p></div>
-    <p class="small muted" style="margin-top:4mm;"><strong>Current limitation：</strong>正例编译有 1 条结果变量未使用警告，已记录；已安装 JS VM 的离线结果不能代替测试网节点验证。编译器调试器与链上部署尚未执行。</p>
-    <div class="decision-box"><h3>Learning continuation · completed locally</h3><p>Counter 状态延续实验已完成本地编译与 VM 正反例；白话图解见第 04 页，既有实验依据见第 05 页。不等同于测试网部署。</p></div>
+    <p class="small muted" style="margin-top:4mm;"><strong>13 Dec 实验限制：</strong>正例编译有 1 条结果变量未使用警告；已安装 JS VM 的离线结果不能代替测试网节点验证。当日未执行内置 debugger 或链上部署。</p>
+    <div class="decision-box"><h3>Learning continuation · official sources only</h3><p>官方 Counter 的旧状态证明与新输出约束见第 06 页。15 Dec 后续本地实测另见第 11 页，区分 Tutorial 2 编译失败、boilerplate 的 JS VM 结果及 debugger 未通过；不算作 13 Dec 成果。</p></div>
     <p class="small muted" style="margin-top:4mm;">Research sources accessed 13 Dec 2026: <a href="https://docs.utxocompiler.com/downloads">Downloads / checksums</a> · <a href="https://docs.utxocompiler.com/tutorials/tutorial-1-p2pkh">P2PKH tutorial</a> · <a href="https://docs.utxocompiler.com/how-to-test-a-contract">Testing guide</a>. Automated evidence: local compiler + tbc-lib-js 1.0.31 VM. No on-chain observation claimed.</p>
-    <div class="page-footer">Pre-period preparation · 13 Dec 2026 · UTXO Compiler</div><div class="page-number">03</div>
+    <div class="page-footer">Pre-period preparation · 13 Dec 2026 · UTXO Compiler</div><div class="page-number">05</div>
   </section>
   <section class="page guide">
-    <p class="eyebrow">Learning material · visual explanation · 14 Dec 2026</p>
-    <h2>Counter：旧 UTXO → 新状态 UTXO</h2>
-    <p>Counter 就是<strong>计数器</strong>：0 → 1 → 2 → 3 → …。在 UTXO 合约里，不是原地修改同一个变量，而是<strong>花费旧输出，再创建状态加 1 的新输出。</strong></p>
-    <div class="callout"><strong>本期完成 · 学习材料整理：</strong>用状态变化图解释旧输出、新输出与交易之间的关系。图中 A / B / C 是示意名称；16/16 的离线结果仍属于 13 Dec，另列第 05 页，今天未重跑。</div>
-    <div class="guide-diagram" role="img" aria-label="交易花费 count 为 1 的旧 UTXO A，检查父状态、加一、代码与金额以及真实输出后，创建 count 为 2 的新 UTXO B。A 变为已花费，B 可在下一笔合规交易中延续为 count 为 3 的输出 C。">
-      <div class="guide-step guide-state"><div><strong>旧 UTXO A · 尚未花费</strong><p>合约代码 + 当前状态</p></div><b>count = 1</b></div>
-      <div class="guide-arrow">↓ 交易 T 花费 A</div>
-      <div class="guide-step"><strong>合约不只计算「1 + 1」，还检查四件事</strong><p>① 旧状态确实来自 A，不是调用者伪造。<br>② 新值必须等于旧值 +1。<br>③ 新输出继续使用相同代码，且本例金额不变。<br>④ 声称的新输出，必须与交易实际输出一致。</p></div>
-      <div class="guide-arrow">↓ 全部通过</div>
-      <div class="guide-step guide-state"><div><strong>新 UTXO B · 尚未花费</strong><p>相同合约代码 + 新状态</p></div><b>count = 2</b></div>
-      <p class="guide-note" style="margin:2mm 0 0;">此时 A 已花费，不能再次花费；A 的历史记录仍存在，不是被删除。</p>
-      <div class="guide-arrow">↓ 下一笔符合规则的交易</div>
-      <div class="guide-step guide-state"><div><strong>花费 B，再创建 UTXO C</strong><p>同样的规则继续约束下一状态</p></div><b>count = 3</b></div>
+    <p class="eyebrow">Official tutorial explained · revised 15 Dec 2026</p>
+    <h2>官方 Counter：先验证旧状态，再验证新输出</h2>
+    <p>官方教程将 Counter 定义为<strong>交易级状态验证示例</strong>：确认旧 count 的真实来源，再检查匹配模板的新输出 count 必须为旧值 +1，并绑定交易实际输出。它不是普通转账的内置计数服务。</p>
+    <div class="callout"><strong>官方文档解读，非运行结果：</strong>本页对应 Tutorial 2 的两个验证函数、父交易证明、计数递增与实际输出哈希约束。本轮实际编译和 VM 结果另见第 11 页：Tutorial 2 与官方 boilerplate 不能混称同一个版本。</div>
+    <div class="guide-diagram" role="img" aria-label="官方 Counter：getCountFromPreTX 提取真实旧状态并验证父交易，verifyCurrentTX 检查匹配模板新输出的 count 为旧值加一，然后验证实际输出哈希并确认有效推进分支。">
+      <div class="guide-step guide-state"><div><strong>正在花费的旧输出</strong><p>以下用旧 count 为 1 示意官方递增规则。</p></div><b>count = 1</b></div>
+      <div class="guide-arrow">↓ getCountFromPreTX(pretx)</div>
+      <div class="guide-step"><strong>① 验证旧状态来源</strong><p>定位旧输出、提取 count；重建父交易 TXID，必须匹配当前 input 引用的父交易。</p></div>
+      <div class="guide-arrow">↓ verifyCurrentTX(ctx)</div>
+      <div class="guide-step"><strong>② 检查匹配模板的新输出</strong><p>核对脚本相关信息，并要求新 count = 旧 count +1；示意为 1 → 2。</p></div>
+      <div class="guide-arrow">↓ EqualVerify(outputs_data, BVM.outputsHash)</div>
+      <div class="guide-step"><strong>③ 输出描述必须对应真实交易输出</strong><p>重建输出数据的哈希，与 BVM.outputsHash 比较；不是只相信调用者填的数字。</p></div>
+      <div class="guide-arrow">↓ 确认存在有效的状态推进分支</div>
+      <div class="guide-pass"><strong>相关脚本条件通过</strong>整笔交易仍须满足其他网络规则。此图解释官方代码，不是本次执行结果，也不额外声称唯一延续输出。</div>
     </div>
     <p class="section-label">Right vs wrong · 为什么不能随便改数字？</p>
     <table>
-      <thead><tr><th style="width:43%;">尝试的变化</th><th>本例的约束</th></tr></thead>
+      <thead><tr><th style="width:43%;">官方描述的检查</th><th>白话含义</th></tr></thead>
       <tbody>
         <tr><td>真实旧状态 1 → 新状态 2</td><td>若其他约束都满足，脚本接受。</td></tr>
         <tr><td>真实旧状态 1 → 直接变成 100</td><td>拒绝：不是旧值 +1。</td></tr>
         <tr><td>旧状态明明是 1，却声称是 99</td><td>拒绝：父交易证明与实际 input 对不上。</td></tr>
         <tr><td>声称新状态是 2，实际输出却是 3</td><td>拒绝：新输出哈希不匹配。</td></tr>
-        <tr><td>新输出换成另一段合约代码</td><td>拒绝：没有延续原来的代码身份。</td></tr>
       </tbody>
     </table>
-    <div class="guide-qa"><p><strong>数字加 1，币也变多了吗？</strong>没有。count 是状态，不是 TBC 余额；本例合约金额保持不变。</p><p><strong>谁都可以递增吗？</strong>本例没有所有者签名，任何人都可提出符合规则的递增交易；权限控制需要另行设计。</p><p><strong>为什么要学它？</strong>P2PKH 教「谁可以花费」；Counter 教「花费之后，状态必须怎样改变」。</p></div>
-    <p class="guide-note" style="margin-top:3mm;">资料依据：<a href="https://docs.utxocompiler.com/tutorials/tutorial-2-counter">UTXO Compiler Counter 教程</a>（前次核对 13 Dec）、SDK 源码与本项目受限教学实现。<a href="../utxo-compiler/COUNTER.md">完整白话笔记与实验限制</a>。本图不是完整官方模板或链上证明。</p>
-    <div class="page-footer">Learning material · 14 Dec 2026 · Counter explained</div><div class="page-number">04</div>
+    <div class="guide-qa"><p><strong>count 是否等于付款次数？</strong>官方示例没有这样定义，也没有规定收款人自动从 0 开始；它是这个合约所验证的状态。</p><p><strong>结构和权限：</strong>官方 Struct 使用 Input[3] / Output[3] 槽位。权限签名属于文档列出的可扩展方向，不是原示例已有的功能。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">资料核对 15 Dec 2026：<a href="https://docs.utxocompiler.com/tutorials/tutorial-2-counter">官方 Counter 教程 · Contract Structure / Key Function Analysis</a>。<a href="../utxo-compiler/OFFICIAL-COUNTER.md">逐项对应代码与实际执行记录</a>。本页为机制图，不是链上验证证明。</p>
+    <div class="page-footer">Official-source learning · 15 Dec 2026 · Counter explained</div><div class="page-number">06</div>
   </section>
-  <section class="page">
-    <p class="eyebrow">UTXO Compiler · Counter · executed 13 Dec 2026</p>
-    <h2>Counter：花费旧状态，创建受约束的新状态</h2>
-    <div class="callout"><strong>Pre-period preparation · 13 Dec 2026：</strong>独立编写受限 Counter 合约，完成真实编译与 <strong>16/16 个离线 VM 场景</strong>。这些结果不计入 14–20 Dec 完成或验证数量；未进行链上部署。</div>
-    <p class="section-label">Learning outcome · state transition</p>
-    <p>状态不是原地改写：交易花费旧的 Counter UTXO，再创建 count + 1 的新输出。合约必须绑定旧状态的来源与交易的真实新输出，不能只相信调用参数。</p>
-    <div class="flow">
-      <div><strong>1 · Parent proof</strong>重建旧交易 TXID<br>绑定当前 outpoint</div>
-      <div><strong>2 · Increment</strong>规范 8-byte 状态<br>只允许 count + 1</div>
-      <div><strong>3 · Continuity</strong>代码身份不变<br>输出金额不变</div>
-      <div><strong>4 · Actual output</strong>新输出哈希匹配<br>BVM.outputsHash</div>
+  <section class="page guide" id="utxo-native-precision-diagnosis">
+    <p class="eyebrow">Completed fix · automated verification · 14 Dec 2026</p>
+    <h2>UTXO 原生 TBC 已统一为 6 位标准单位</h2>
+    <div class="callout"><strong>已修复，待浏览器刷新验收：</strong>旧代码用 8 位显示，造成截图中 2.14992102 / 214.992102 TBC 的 100 倍差异。单笔、资产汇总和展开详情现在共用 6 位单位；Raw units 与 TUSD / FT 的 metadata 精度保持不变。</div>
+    <p><strong>Raw units 是原始整数；Standard 是按资产精度移动小数点后的显示。</strong>本次错误发生在显示换算，不是证明资产减少。TUSD / FT 各自按其 token metadata 的 decimal 显示，不能一律改成 TBC 的精度。</p>
+    <div class="guide-diagram" role="img" aria-label="同一组原始整数总数 214992102，错误除以一亿显示 2.14992102 TBC，正确除以一百万显示 214.992102 TBC；原始整数未改变。">
+      <div class="guide-step"><strong>同一份 raw 总数：214,992,102</strong><p>按截图三行金额及现有格式化逻辑重建输入；不是本次重新请求钱包 / 链上 API。</p></div>
+      <div class="guide-arrow">↓ 选择显示精度，不改变原始整数</div>
+      <div class="guide-pair">
+        <div class="guide-fail"><strong>修复前：÷ 100,000,000</strong>按 8 位显示 → 2.14992102 TBC<br>比正确标准单位小 100 倍。</div>
+        <div class="guide-pass"><strong>修复后：÷ 1,000,000</strong>按 6 位显示 → 214.992102 TBC<br>重建输入的回归测试已通过。</div>
+      </div>
     </div>
-    <p class="section-label">Automated verification · local compiler + tbc-lib-js 1.0.31</p>
+    <p class="section-label">Evidence · screenshot / source / reproduction</p>
     <table>
-      <thead><tr><th style="width:62%;">场景</th><th>实际结果</th></tr></thead>
+      <thead><tr><th style="width:29%;">证据类型</th><th>实际发现与边界</th></tr></thead>
       <tbody>
-        <tr><td>正常 1→2，再花费该合成输出做 2→3；0→1；999999→1000000</td><td>4 个接受，符合预期</td></tr>
-        <tr><td>超出上限；旧状态负零编码；不递增；跳号；伪造旧状态；声称状态与实际输出不符</td><td>6 个拒绝，符合预期</td></tr>
-        <tr><td>替换代码；改变金额；额外输入或输出；非零输出索引；错误父交易 TXID</td><td>6 个拒绝，符合预期</td></tr>
-        <tr><td>编译产物 ABI / 状态后缀检查；P2PKH 回归</td><td>断言通过；第一节 VM 仍 3/3</td></tr>
+        <tr><td>用户提供的 UI 截图</td><td>3 个原生 TBC 输出；TBC 总数相差 100 倍。TUSD 两侧均显示 13.996297。不是本次 live 浏览器操作。</td></tr>
+        <tr><td>代码修复 / 调用核对</td><td><code>utxoAmounts.ts</code> 三处原生精度统一引用 <code>NATIVE_TBC_DECIMALS = 6</code>。<code>UtxoPage</code> 的汇总、单行和展开详情均使用这些 helper；与现有历史页的 6 位单位一致。</td></tr>
+        <tr><td>官方定义核对</td><td>TBCNODE 固定版本的 <code>amount.h</code> 同时定义 <code>COIN = 100000000</code> 与 <code>TBCCOIN = 1000000</code>；TBC 标准单位应采用后者。</td></tr>
+        <tr><td>先失败，后通过 · 14 Dec</td><td>旧 6 项测试首项错误接受 8 位结果；修正预期并新增 4 项后，修复前 4 失败 / 6 通过，修复后金额测试 <strong>10/10 通过</strong>，确认回归能抓住原问题。</td></tr>
+        <tr><td>定向自动化 · 14 Dec</td><td>金额 10 + UTXO service 5 + 交易格式 4 = <strong>19/19 通过</strong>；<code>npm run typecheck</code> 通过。覆盖 1 TBC、最小单位、零值、截图三笔汇总、超安全整数、raw 不变，以及 2 / 6 / 8 位 token。</td></tr>
       </tbody>
     </table>
-    <div class="card"><h3>Reusable lesson · compile success ≠ VM acceptance</h3><p class="small">调试中发现非最小字节 push 与 OP_SIZE 遗留栈项；改用 OP_8 与完整规范状态后缀比较后，默认 VM flags 下通过。没有关闭 MINIMALDATA / CLEANSTACK。Counter 最终仍有 3 条未使用结果 / 参数警告，已明确保留。</p></div>
-    <p class="small muted" style="margin-top:4mm;"><strong>Current limitation：</strong>单输入、单输出、父输出索引 0、父交易 version 10、状态 0–1000000、金额不变；无所有者签名，任何人可按规则递增。合成交易零手续费，起始父交易并非链上 UTXO。本地脚本验证不能代替节点接受性或生产审计。</p>
-    <div class="decision-box"><h3>Next learning step · planned / unverified</h3><p>研究独立手续费输入和找零输出，同时继续约束状态与合约金额；先补离线正反例。官方完整多输入 / 输出 ABI、debugger 与测试网部署尚未执行。</p></div>
-    <p class="small muted" style="margin-top:4mm;">Learning material: <a href="../utxo-compiler/COUNTER.md">Counter 实验说明</a> · <code>contracts/counter.ct</code> · <code>scripts/verify-counter.mjs</code>。Research accessed 13 Dec 2026: <a href="https://docs.utxocompiler.com/tutorials/tutorial-2-counter">Counter tutorial</a> · <a href="https://docs.utxocompiler.com/boilerplate-contracts/counter">Official boilerplate</a>。本例为独立受限教学实现，不是官方完整示例的验证报告。</p>
-    <div class="page-footer">Pre-period preparation · 13 Dec 2026 · Counter offline lab</div><div class="page-number">05</div>
+    <pre>node --import ./backend/node_modules/tsx/dist/loader.mjs --test
+  wallet/src/utils/utxoAmounts.test.ts
+  wallet/src/services/utxos.test.ts wallet/src/utils/transactions.test.ts
+cd wallet &amp;&amp; npm run typecheck</pre>
+    <div class="guide-qa"><p><strong>当前限制 / 下一步：</strong>定向测试使用本地重建输入与 mock，不是实时余额核对；未跑完整仓库 suite 或浏览器端验收。刷新 /utxo 后检查 Standard、Raw units 及展开详情；余额若变化，应按最新输出核对，不能固定要求仍等于截图数值。</p><p><strong>范围：</strong>只改显示换算，不改原始金额、查询、转账或数据库；不需要 migration。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">来源核对 14 Dec 2026：<a href="https://github.com/TuringBitChain/TBCNODE/blob/6ddea88c57e9bc9390c1730657ac766b56c4a670/src/amount.h#L133-L136">TBCNODE 固定版本 amount.h</a>。本地依据：<a href="../wallet/src/utils/utxoAmounts.ts">显示格式化代码</a> · <a href="../wallet/src/utils/utxoAmounts.test.ts">现有测试</a> · <a href="../wallet/src/utils/transactions.ts">交易历史单位</a>。未读取或记录完整钱包地址、私钥等敏感数据。</p>
+    <div class="page-footer">Completed fix &amp; regression · 14 Dec 2026 · Native TBC precision</div><div class="page-number">07</div>
+  </section>
+  <section class="page guide" id="contract-source-explained">
+    <p class="eyebrow">Research finding · source vs compiler · 14 Dec 2026</p>
+    <h2>.ct 是合约源码，不是 Compiler 本身</h2>
+    <p><strong>可以把 .ct 当成“写着规则的设计稿”，Compiler 是翻译工具。</strong>官方把 .ct 定义为高层合约源码文件扩展名；这里不推断其英文缩写全称。不同文件可以写不同规则，也可以写相同规则，关键是内容，不是文件名或后缀。</p>
+    <div class="guide-diagram" role="img" aria-label="P2PKH 和 Counter 两份合约源码由同一个编译器翻译成各自 JSON 模板，SDK 实例化到输出，节点在花费时执行脚本。">
+      <div class="guide-pair">
+        <div class="guide-step"><strong>p2pkh.ct · 谁能花？</strong><p>公钥哈希必须匹配，且交易签名必须有效。</p></div>
+        <div class="guide-step"><strong>官方 Counter 教程 · 状态怎样变？</strong><p>旧状态必须真实，新 count 必须按规则 +1。</p></div>
+      </div>
+      <div class="guide-arrow">↓ 两份设计稿交给同一个工具 ↓</div>
+      <div class="guide-step"><strong>utxo_compiler · 真正的编译器程序</strong><p>读取源码并检查语法、类型等；翻译规则，不创建币。</p></div>
+      <div class="guide-arrow">↓ 编译得到各自的产物</div>
+      <div class="guide-step"><strong>各自的 JSON 编译产物（结构示意）</strong><p>包含脚本模板与参数说明；SDK 填实例数据后构造输出。15 Dec 仅官方 boilerplate 编译成功；16 Dec 另建 Tutorial 2 兼容版，见第 13 页。</p></div>
+      <div class="guide-arrow">↓ output = 金额 + 该实例的 locking script</div>
+      <div class="guide-step"><strong>以后有人花费：节点执行脚本</strong><p>检查是否满足该输出的规则；节点不读取 .ct，也不重新编译。</p></div>
+      <div class="guide-arrow">↓ 脚本及其他交易规则都满足？</div>
+      <div class="guide-pair"><div class="guide-pass"><strong>通过</strong>可以接受这次花费。</div><div class="guide-fail"><strong>失败</strong>拒绝这次花费。</div></div>
+    </div>
+    <p class="section-label">Different source, same tool · 不是每份文件一台编译器</p>
+    <table>
+      <thead><tr><th style="width:26%;">你看到的东西</th><th>更准确的理解</th></tr></thead>
+      <tbody>
+        <tr><td>.ct 文件</td><td>开发者编写的规则；同一合约还可以有多个功能入口，不必“一份文件只做一件事”。</td></tr>
+        <tr><td>不同的合约内容</td><td>P2PKH 检查公钥 / 签名；Counter 检查旧状态及新输出延续。规则按内容而定，改名不会改变规则。</td></tr>
+        <tr><td>运行时机</td><td>文件不会因为存在于目录里就一直跑；通常修改后按需编译，模板可复用；花费验证执行的是生成的脚本。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-qa"><p><strong>官方示例与本地状态：</strong>P2PKH 和 Counter 是同一种 .ct 语言的不同合约，不是两台编译器。两份官方 Counter 原文分别保存；15 Dec 编译差异与 boilerplate 的 4/4 VM 结果见第 11 页。</p><p><strong>证据边界：</strong>本页解释源码与产物；实验结果单独记录，不代表链上部署。P2PKH 的周期前实验日期和结果见第 05 页。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">来源核对 14 Dec 2026：<a href="https://docs.utxocompiler.com/overview">官方 Overview</a> · <a href="https://docs.utxocompiler.com/tutorials/tutorial-1-p2pkh">P2PKH 教程</a> · <a href="https://docs.utxocompiler.com/tutorials/tutorial-2-counter">Counter 教程</a>。详细学习说明与文字图保存在 <a href="../utxo-compiler/README.md">UTXO Compiler 学习笔记</a>。</p>
+    <div class="page-footer">Research &amp; learning · 14 Dec 2026 · Contract source explained</div><div class="page-number">08</div>
+  </section>
+  <section class="page guide" id="official-teaching-boundary">
+    <p class="eyebrow">Official-source Q&amp;A · documentation finding · 15 Dec 2026</p>
+    <h2>官方问答：规则何时写入，何时执行？</h2>
+    <div class="callout"><strong>本页范围：</strong>只解释官方资料支持的机制、问答和图解；没有依据的链上部署结论标为尚未确认。15 Dec 本地实验另见第 11 页，不能把编译 / VM 结果当成网络部署或 debugger 全部通过。</div>
+    <div class="guide-diagram" role="img" aria-label="官方部署机制：编译 Counter 规则，钱包或 SDK 填入初始状态并构造新输出。之后花费该输出时，节点执行其中已有的脚本，不是看到 count 才追加代码。">
+      <div class="guide-step"><strong>① Counter 源码 → Compiler → 锁定脚本模板</strong><p>Compiler 翻译开发者写明的规则，不自动给所有输出添加 Counter。</p></div>
+      <div class="guide-arrow">↓ 钱包 / SDK 填入初始状态</div>
+      <div class="guide-step"><strong>② 花费资金输入，创建新的合约输出</strong><p>新输出 = 金额 + Counter 代码 + 实例状态。规则在设置新输出脚本时写入，旧 UTXO 不会被原地改写。</p></div>
+      <div class="guide-arrow">↓ 部署交易被接受；以后有人尝试花费该输出</div>
+      <div class="guide-pass"><strong>③ 节点执行已有规则</strong>Counter 验证旧状态、新 count 及实际输出；P2PKH 则检查公钥哈希与签名。不是发现 count 数据后，再调用另一份 Counter 程序。</div>
+    </div>
+    <p class="section-label">Questions answered from official documentation</p>
+    <table>
+      <thead><tr><th style="width:29%;">疑问</th><th>官方资料支持的回答</th></tr></thead>
+      <tbody>
+        <tr><td>Compiler 只有两种规则？</td><td>不是。P2PKH / Counter 是两节入门教程；官方目录有 16 个模板，包括多签、AtomicSwap、Auction、TimedCommit 和 Oracle 等，语言不只限于这些模板。</td></tr>
+        <tr><td>有 count 才调用 Counter？</td><td>不是。被花费输出里的代码决定执行什么；count 是状态数据，不能单凭字段名或数字判断合约。</td></tr>
+        <tr><td>所有新 UTXO 都要计数？</td><td>不是。新输出使用哪套锁定规则，花费时就执行相应规则；P2PKH 不会因输出是新的而自动加入 Counter。</td></tr>
+        <tr><td>初始 count 一定是 0？</td><td>不是 UTXO 统一默认值。教程以 self.count 表示实例参数；另一个官方 Counter boilerplate 固定状态为 1，不可混称所有输出初值。</td></tr>
+        <tr><td>Faucet 新收到就有 count？</td><td>不能由 faucet 来源或“新收到”推断；应查看实际锁定脚本。原生 P2PKH 没有 Counter 状态，不等于 count 为 0。</td></tr>
+        <tr><td>现在全网没有 Counter？</td><td>尚未确认。官方有 Counter / Counter2 源码示例，但本次未取得可核验的部署 TXID；没有找到不等于不存在。具体钱包观察另见第 10 页。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-qa"><p><strong>准备 / 自动核对：</strong>独立保存 Tutorial 2 的 129 行与官方 boilerplate 的 131 行源码，逐字核对网页（只统一末尾换行）。来源一致不等于执行通过，编译结果须分别记录。</p><p><strong>15 Dec 用户授权本地实验：</strong>两份原文分别尝试，不修改合约来追求通过。当前不改变现有钱包输出，不部署、不签名、不广播。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">资料核对 15 Dec 2026：<a href="https://docs.utxocompiler.com/overview">Overview</a> · <a href="https://docs.utxocompiler.com/tutorials/tutorial-1-p2pkh">P2PKH</a> · <a href="https://docs.utxocompiler.com/tutorials/tutorial-2-counter">Counter 教程</a> · <a href="https://docs.utxocompiler.com/boilerplate-contracts/counter">Counter boilerplate</a> · <a href="https://docs.utxocompiler.com/boilerplate-contracts/">16 个官方模板</a> · <a href="https://docs.utxocompiler.com/how-to-deploy-and-call-a-contract">Deploy / Call</a>。</p>
+    <div class="page-footer">Official-source Q&amp;A · 15 Dec 2026 · Deployment and execution boundaries</div><div class="page-number">09</div>
+  </section>
+  <section class="page guide" id="live-utxo-counter-inspection">
+    <p class="eyebrow">Live API observation · offline script classification · 15 Dec 2026</p>
+    <h2>现有输出检查：没有发现 Counter 教程合约</h2>
+    <div class="callout"><strong>结果：</strong>截图地址 1BwTB…ZBqa5 在本次 API 查询范围内共 9 个输出：3 个原生 TBC 为标准 P2PKH；4 个 TT 为 FT legacy v3；2 个 TUSD 为 TBC20Stablecoin。原生 TBC 没有 Counter 检查代码；代币匹配各自模板，不是 Counter 教程合约。</div>
+    <p><strong>新收到的 UTXO 不等于 count = 0。</strong>有没有 Counter，要看完整锁定脚本的规则，不由 faucet 来源、新旧程度或某个数字决定。本次实际读取脚本，没有只凭 UI 名称推断。</p>
+    <div class="guide-diagram" role="img" aria-label="现有输出经过原始交易定位，分为标准 P2PKH、FT 与 StableCoin 模板，均不是 Counter 教程合约。">
+      <div class="guide-step"><strong>9 个输出 → 8 笔原始交易</strong><p>核对交易 TXID、输出索引及附着的 TBC 金额，取得实际 locking script。</p></div>
+      <div class="guide-arrow">↓ 检查完整脚本，不搜索 count 字样</div>
+      <div class="guide-pair">
+        <div class="guide-step"><strong>TBC ×3 · 25 字节</strong><p>与该地址标准 P2PKH 完全相同<br>公钥哈希与签名检查；无 Counter</p></div>
+        <div class="guide-step"><strong>TT ×4 / TUSD ×2</strong><p>分别匹配 FT / StableCoin 模板<br>不是 Counter 教程的计数合约</p></div>
+      </div>
+      <div class="guide-arrow">↓ 结束时重新查询输出集合</div>
+      <div class="guide-pass"><strong>查询期间清单未变化</strong>这是一份时点观察；不是全网、所有地址或所有自定义合约的扫描。</div>
+    </div>
+    <p class="section-label">Observed classification · 不是新增测试套件</p>
+    <table>
+      <thead><tr><th>类别</th><th>数量 / 脚本字节数</th><th>识别依据</th></tr></thead>
+      <tbody>
+        <tr><td>原生 TBC</td><td>3 / 每个 25 字节</td><td>完整脚本逐字节匹配该地址 P2PKH，并通过 SDK 的 P2PKH 结构识别。</td></tr>
+        <tr><td>TT</td><td>4 / 每个 1884 字节</td><td>SDK 注册的 FT legacy v3 固定代码模板；不是仅凭长度或标记判断。</td></tr>
+        <tr><td>TUSD</td><td>2 / 每个 2981 字节</td><td>SDK TBC20Stablecoin 标准 Code 解析校验；不是 legacy FT。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-qa"><p><strong>观察窗口：</strong>15 Dec 2026，15:36:28–15:36:29 MYT。查询耗尽 cursor，读取 8 笔原始交易并校验 TXID，结束时复查同一组输出清单未变化。识别工具为已安装 tbc-lib-js 1.0.31 / tbc-contract 1.7.3。</p><p><strong>范围限制：</strong>仅此地址的 API 可发现原生 TBC、列出的 FT 和固定身份 TUSD；不覆盖其他钱包、NFT 或未被地址索引关联的自定义脚本。没有判定具体 faucet 来源，也不是代币状态转换、可花费性或安全性审计。</p><p><strong>只读：</strong>没有私钥读取、钱包签名、交易构造 / 广播或脚本执行。没有新增 Compiler / debugger / VM 测试；不改变既有测试总数。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">来源：<a href="https://docs.turingbitchain.io/en/Introduction">官方 API 说明</a> · <a href="https://docs.utxocompiler.com/tutorials/tutorial-1-p2pkh">官方 P2PKH</a> · 已安装 SDK 的 script / contractVersion / ft-artifacts / stablecoin codec。<a href="../utxo-compiler/OFFICIAL-COUNTER.md">脱敏方法与结果笔记</a>。不记录完整敏感钱包数据。</p>
+    <div class="page-footer">Read-only live inspection · 15 Dec 2026 · Script identity, not spendability</div><div class="page-number">10</div>
+  </section>
+  <section class="page guide" id="official-counter-local-execution">
+    <p class="eyebrow">Executed locally · 15 Dec 2026 · Official sources unchanged</p>
+    <h2>官方 Counter 实测：编译、VM 与 debugger 分开判断</h2>
+    <div class="callout"><strong>交付结果：</strong>官方 boilerplate 原文编译成功，4/4 离线 JS VM 场景符合预期；Tutorial 2 原文编译失败，内置 debugger 未验通。没有修改合约规则，也没有部署、签名或广播。</div>
+    <p><strong>学到什么：</strong>编译只生成脚本；钱包 / SDK 准备旧交易与新输出数据，脚本通过哈希核对真实性。脚本本身不调用 API；本地 VM 通过也不能代替真实节点验收。</p>
+    <div class="guide-diagram" role="img" aria-label="官方 boilerplate 本地实测：真实旧状态 1 经父交易校验后，新状态 2 与真实输出哈希一致时通过；伪造旧状态、跳到 4、谎报实际输出分别被拒绝。">
+      <div class="guide-step"><strong>合成父交易：旧状态 1 → 提供 PreTX</strong><p>重建 TXID，与当前 input 引用比较。伪造旧值 3 在此被拒绝。</p></div>
+      <div class="guide-arrow">↓ 父交易来源通过验证</div>
+      <div class="guide-step"><strong>新 count 必须是 2 → 提供 CurrentTX</strong><p>新值 4（跳 +3）被拒绝；声称新值 2、实际输出为 4，也因输出哈希不符被拒绝。</p></div>
+      <div class="guide-arrow">↓ 真实 1 → 2，且实际输出哈希一致</div>
+      <div class="guide-pass"><strong>JS VM 正例接受，三个负例在对应位置拒绝</strong>这是官方 boilerplate 的实测，不是 Tutorial 2、内置 debugger 或链上通过证明。</div>
+    </div>
+    <p class="section-label">Compilation · two distinct official examples</p>
+    <table>
+      <thead><tr><th>官方原文 / v1.0.0 --asa</th><th>实际结果</th></tr></thead>
+      <tbody>
+        <tr><td>Tutorial 2 · 129 行</td><td>退出 1：2 errors / 31 warnings。第 129 行 Push(self.count) 缺少固定字节长度声明；没有生成 JSON。</td></tr>
+        <tr><td>Counter boilerplate · 131 行</td><td>退出 0，31 warnings。生成 329 字节脚本，状态后缀为固定 1；两个 ABI 函数与原文一致。</td></tr>
+      </tbody>
+    </table>
+    <p class="section-label">Automated verification · tbc-lib-js 1.0.31 · default flags retained</p>
+    <table>
+      <thead><tr><th>合成场景</th><th>预期 / 实际</th><th>实际检查位置</th></tr></thead>
+      <tbody>
+        <tr><td>真实 1 → 2</td><td>接受 / 接受</td><td>父 TXID、代码、递增及输出哈希均通过</td></tr>
+        <tr><td>真实 1 → 4</td><td>拒绝 / 拒绝</td><td>count 比较 · chunk 245</td></tr>
+        <tr><td>实际旧 1，声称旧 3 → 新 4</td><td>拒绝 / 拒绝</td><td>父 TXID · chunk 104</td></tr>
+        <tr><td>声称新 2，实际输出为 4</td><td>拒绝 / 拒绝</td><td>outputsHash · chunk 272</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-qa"><p><strong>未通过 / 不掩盖：</strong>内置 debugger 在父 TXID 比较（源码 77 行 / PC 104）报 OP_VERIFY failed。后续已定位更早的 PartialHash 哈希差异，见第 12 页；未修复官方工具，不计入成功验证。</p><p><strong>测试实现与边界：</strong>首轮 Size 的非最小编码已修正为 canonical ScriptNum，保留默认 flags。仅合成、未签名、无手续费的交易；新状态按官方布局替换后缀，不改代码。只测所列 4 组，不代表安全审计。</p><p><strong>后续处理：</strong>16 Dec 经授权另建 Tutorial 2 最小兼容版，见第 13 页；原文失败记录保留。Debugger 差异仍未解决。容器限 1 CPU / 128 MiB、无网络；未启动项目或 migration。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">证据：<a href="../utxo-compiler/evidence/2026-12-15-official-counter.json">编译 / VM / debugger 摘要</a> · <a href="../utxo-compiler/OFFICIAL-COUNTER.md">源码哈希、命令与日志位置</a>。来源：<a href="https://docs.utxocompiler.com/tutorials/tutorial-2-counter">Tutorial 2</a> · <a href="https://docs.utxocompiler.com/boilerplate-contracts/counter">Counter boilerplate</a> · <a href="https://docs.utxocompiler.com/downloads">官方 v1.0.0</a> · <a href="https://docs.utxocompiler.com/references/debugger_user_manual">Debugger Manual</a>；核对 15 Dec 2026。</p>
+    <div class="page-footer">Local execution evidence · 15 Dec 2026 · No network deployment</div><div class="page-number">11</div>
+  </section>
+  <section class="page guide" id="official-counter-debugger-differential">
+    <p class="eyebrow">Automated differential observation · 15 Dec 2026</p>
+    <h2>Debugger 差异已定位：PartialHash 计算结果不一致</h2>
+    <div class="callout"><strong>状态：</strong>已定位导致父 TXID 失败的哈希计算差异，未修复官方二进制。合约原文保持不变；可继续使用明确标注的 SDK VM 验证，不能声称 debugger 已通过。</div>
+    <p><strong>为什么会影响父 TXID？</strong>Counter 用脚本后缀、前缀部分哈希状态及总长度重建脚本哈希，再参与父交易 TXID 计算。中间脚本哈希不同，最后的 TXID 自然对不上，不能只改最终期望值来通过。</p>
+    <div class="guide-diagram" role="img" aria-label="相同 PartialHash 输入在 JS VM 中与 Node 对完整脚本的 SHA256 一致，内置 debugger 的结果不同，随后导致父交易 TXID 校验失败。">
+      <div class="guide-step"><strong>相同输入：状态后缀 + 前缀哈希状态 + 长度 329</strong><p>在源码 49 行 / chunk 77 前，两个运行环境的整个主堆栈逐字节相同。</p></div>
+      <div class="guide-arrow">↓ 执行 OP_PARTIAL_HASH</div>
+      <div class="guide-pair">
+        <div class="guide-pass"><strong>JS VM：e90c6d81…</strong>与 Node crypto 对完整 329 字节脚本计算的 SHA-256 一致。</div>
+        <div class="guide-fail"><strong>Debugger：f2bc9ddb…</strong>在同一指令后产生不同哈希；其余主堆栈仍相同。</div>
+      </div>
+      <div class="guide-arrow">↓ 差异传入后续输出哈希、父交易 TXID 计算</div>
+      <div class="guide-fail"><strong>父 TXID 的 EqualVerify 失败</strong>源码 77 行 / chunk 104 是最终拒绝点；更早的 PartialHash 才是本次定位的哈希分歧位置。</div>
+    </div>
+    <p class="section-label">Evidence · same contract, same fixture, independent hash check</p>
+    <table>
+      <thead><tr><th>核对项</th><th>本轮实际结果</th></tr></thead>
+      <tbody>
+        <tr><td>源码与产物</td><td>官方 boilerplate 原文及编译后代码 SHA-256 均锁定；未编辑合约或 debugger 二进制。</td></tr>
+        <tr><td>PartialHash 输入</td><td>后缀 080100000000000000；同一 32 字节前缀哈希状态；Size 为 4901（整数 329）。完整主堆栈相同。</td></tr>
+        <tr><td>独立标准哈希</td><td>Node SHA-256 与 JS VM：e90c6d81…33bd4de9；debugger：f2bc9ddb…6de2b40。</td></tr>
+        <tr><td>输入表示对照</td><td>Size 改用十进制 329 输入，空槽填 0，仍得到同一差异；不能靠这一输入表示修正解决。</td></tr>
+        <tr><td>其他检查</td><td>父交易 input-record 的 SHA-256 两边一致；重跑既有 4 组 VM 场景仍为 4/4，不累计成新测试数量。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-qa"><p><strong>处理方式：</strong>保留原版，使用 <code>verify-official-counter.mjs</code> 进行明确标注的 SDK VM 验证；debugger 保持未通过。没有删除检查、修改期望 TXID 或放宽运行时 flags。</p><p><strong>15 Dec 限制：</strong>当时尚未确认内部具体运算路径；未提交官方确认，不推断网络有相同问题。16 Dec 用二进制检查和单指令探针进一步定位，见第 14 页。Tutorial 2 原文失败保留，兼容版见第 13 页。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">证据：<a href="../utxo-compiler/evidence/2026-12-15-counter-debugger-comparison.json">逐项差分摘要</a> · <a href="../utxo-compiler/OFFICIAL-COUNTER.md">断点、输入、完整哈希与复现命令</a>。官方参考：<a href="https://docs.utxocompiler.com/boilerplate-contracts/counter">Counter 原文</a> · <a href="https://docs.utxocompiler.com/references/debugger_user_manual">Debugger Manual</a>。这是发布包的本地观察，不是官方确认的缺陷公告或链上验证。</p>
+    <div class="page-footer">Runtime differential diagnosis · 15 Dec 2026 · Official source preserved</div><div class="page-number">12</div>
+  </section>
+  <section class="page guide" id="tutorial2-minimal-compatibility">
+    <p class="eyebrow">Implementation + automated verification · 16 Dec 2026</p>
+    <h2>Tutorial 2 最小兼容版：补声明，不改验证规则</h2>
+    <div class="callout"><strong>已完成：</strong>经用户授权，另建兼容副本；编译成功，6/6 离线 JS VM 场景符合预期。官方原文保留，仍复现编译失败。这是本地兼容修改，不是官方补丁，也不是链上部署。</div>
+    <p>原文使用 <code>Push(self.count)</code>，但缺少固定长度声明。参照官方 v1.0.0 发布包随附语法中的构造函数，只增加以下声明；两个验证函数和结构体逐字保留。</p>
+    <pre>def __init__(count: hex8):
+    self.count = count</pre>
+    <div class="guide-diagram" role="img" aria-label="原文保留失败证据；兼容副本只补八字节状态声明，编译成模板，填入实例值五，旧状态五到新状态六经原有验证后在本地 VM 通过。">
+      <div class="guide-pair">
+        <div class="guide-fail"><strong>官方 Tutorial 2 原文</strong>退出 1：2 errors / 31 warnings<br>缺少固定字节长度，未生成产物。</div>
+        <div class="guide-pass"><strong>单独兼容副本</strong>退出 0：0 errors / 31 warnings<br>仅补构造声明；不是无警告构建。</div>
+      </div>
+      <div class="guide-arrow">↓ 兼容版生成模板，原有两个花费入口不变</div>
+      <div class="guide-step"><strong>代码前缀 + &lt;self.count8&gt; → 填实例值，例如 5</strong><p>完整状态 push：<code>08 + 0500000000000000</code>。hex8 指 8 字节，不是值必须为 8；也没有规定初值必须为 0 或 1。</p></div>
+      <div class="guide-arrow">↓ 合成父交易保存旧状态 5 → 构造新状态 6</div>
+      <div class="guide-step"><strong>原有检查：旧来源真实 → 新 count = 旧值 +1 → 输出真实</strong><p>在本地 SDK VM 被接受。若跳号、伪造父状态或虚报实际输出，则在相应比较处拒绝。</p></div>
+    </div>
+    <p class="section-label">Automated evidence · tbc-lib-js 1.0.31 · flags 870366</p>
+    <table>
+      <thead><tr><th>回归内容</th><th>实际结果与边界</th></tr></thead>
+      <tbody>
+        <tr><td>修改范围锁定</td><td>自动核对原文 SHA-256；兼容版只允许增加构造声明及身份注释，防止静默修改验证函数。</td></tr>
+        <tr><td>产物一致性</td><td>初值 1 的完整脚本为 329 字节，与官方 boilerplate 逐字节一致；SHA-256：e90c6d81…33bd4de9。</td></tr>
+        <tr><td>3 个正例</td><td>0 → 1、1 → 2、5 → 6 均接受。这些是测试实例，不是地址付款次数或网络初值。</td></tr>
+        <tr><td>3 个负例</td><td>1 → 4 在 chunk 245 拒绝；伪造旧状态在 104 拒绝；虚报新输出在 272 拒绝。错误类型均核对。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-qa"><p><strong>仍有限制：</strong>31 warnings 保留；本节兼容编译任务未重跑 debugger。6/6 不是安全审计或网络接受证明；随后 debugger 专项排查见第 14 页，仍未修复。</p><p><strong>执行范围 / 下一步：</strong>仅合成、未签名、无手续费的离线交易；无 API / 钱包调用或广播。按用户要求先处理 debugger，ABI 学习暂不推进；未部署或开发业务扩展。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">证据：<a href="../utxo-compiler/evidence/2026-12-16-tutorial2-compat.json">16 Dec 编译 / 六场景摘要</a> · <a href="../utxo-compiler/contracts/compat/tutorial-counter-hex8.ct">标注的兼容源码</a> · <a href="../utxo-compiler/OFFICIAL-COUNTER.md">语法依据与复现命令</a>。官方来源：<a href="https://docs.utxocompiler.com/tutorials/tutorial-2-counter">Tutorial 2</a>、<a href="https://docs.utxocompiler.com/downloads">v1.0.0 包内 GRAMMAR_SPECIFICATION.md §1 / §3.2</a>。构造声明由本地添加，不在网页教程原文中。</p>
+    <div class="page-footer">Minimal compatibility adaptation · 16 Dec 2026 · No deployment</div><div class="page-number">13</div>
+  </section>
+  <section class="page guide" id="debugger-partial-hash-rootcause">
+    <p class="eyebrow">Release inspection + automated probes · 16 Dec 2026</p>
+    <h2>Debugger 原因已定位：把计算进度当成新消息</h2>
+    <div class="callout"><strong>早前诊断 / 官方原版状态：</strong>非空 midstate 分支运算错误，单指令探针仅 1/3 符合预期。本页保留原版诊断，不是成功验收。后续经授权的独立实验补丁见第 16 页；官方源码 / 修正版仍待确认。</div>
+    <p><strong>Midstate 是 SHA-256 已处理前缀后的内部进度。</strong>官方节点从这个进度继续处理后缀；该发布版 debugger 却将状态字节、已处理长度和后缀拼成另一条消息，再从头计算，所以结果不同。</p>
+    <div class="guide-diagram" role="img" aria-label="同一组中间状态和后缀，官方节点恢复内部状态后继续哈希，等于完整消息哈希；发布版 debugger 把中间状态当数据拼接后重新计算，得到不同结果。">
+      <div class="guide-step"><strong>相同输入：前缀的 midstate + 总长度 + 剩余后缀</strong><p>官方 96 字节向量：前缀 64 字节为 00..3f，剩余 32 字节均为 aa。</p></div>
+      <div class="guide-arrow">↓ 两条运算路径不是同一个算法</div>
+      <div class="guide-pair">
+        <div class="guide-pass"><strong>官方节点源码：恢复状态，再继续</strong>从 midstate 及已处理长度恢复 SHA-256，处理后缀并结束。<br>结果：3ecabae1…5b849c90。</div>
+        <div class="guide-fail"><strong>Debugger 实测：把状态当消息</strong>SHA256(状态字节 + 已处理长度的 LE64 编码 + 后缀)。<br>结果：0acea1ab…72476bed。</div>
+      </div>
+      <div class="guide-arrow">↓ Counter 的同类错误传播到父交易 TXID</div>
+      <div class="guide-fail"><strong>旧来源真实，也可能被这个 debugger 错误拒绝</strong>Counter 期望 e90c6d81…，debugger 算出 f2bc9ddb…。不能改期望值或删检查来“修复”。</div>
+    </div>
+    <p class="section-label">Executed evidence · single opcode, not the Counter layout</p>
+    <table>
+      <thead><tr><th>检查 / 向量</th><th>实际结果</th></tr></thead>
+      <tbody>
+        <tr><td>隔离探针</td><td>本地诊断 .ct，不是官方教学合约；产物自动断言为 bb，仅一条 OP_PARTIAL_HASH，无交易上下文。</td></tr>
+        <tr><td>完整哈希 · 64 字节</td><td>空 midstate：debugger、SDK、Node crypto 与官方已知答案一致。</td></tr>
+        <tr><td>续算 · 96 字节</td><td>非空 midstate：debugger 不符合；其结果与错误拼接公式一致。</td></tr>
+        <tr><td>Counter 续算 · 329 字节</td><td>同样不符合，错误公式精确复现此前 f2bc9ddb…；正确完整哈希与 SDK 相同。</td></tr>
+        <tr><td>二进制只读检查</td><td>v1.0.0 的 op_partial_hash()，地址 0x20ecb0。分支模型与三个探针输出一致；未取得原始 C++ 行号或官方确认。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-diagram" role="img" aria-label="TBCNODE 提供正确算法参照，JavaScript SDK 用于运行对照，真正需要修改的是仍未找到源码的 compiler debugger；不能互相替代。" style="padding:2mm;">
+      <div class="guide-pair" style="grid-template-columns:repeat(3,1fr);gap:2mm;">
+        <div class="guide-step" style="padding:1.5mm 2mm;"><strong>TBCNODE</strong><p>节点算法参照<br>不是 debugger 本体</p></div>
+        <div class="guide-step" style="padding:1.5mm 2mm;"><strong>tbc-lib-js</strong><p>SDK / VM 对照<br>不是 C++ 编译器</p></div>
+        <div class="guide-fail" style="padding:1.5mm 2mm;"><strong>Compiler / debugger</strong>真正修复目标<br>需对应 C++ 工程</div>
+      </div>
+    </div>
+    <div class="guide-qa" style="font-size:8.2pt;padding:2mm 3mm;"><p><strong>源码查找 / 仍阻塞：</strong>先前列出 35 个公开仓库、读取 43 个树，7 个请求限流。本次补齐 TBCNODE 当前 13 个公开分支头的目录检查；main 与先前未读的 4 个分支还做了全文符号搜索，均无目标。main 子模块仅指向 secp256k1。未穷尽历史 / 私有分支，其他仓库仍有缺口。</p><p><strong>所需输入 / 待执行：</strong>程序自报构建 hash <code>c77cbc15…</code>（所属仓库未核实）对应的 <code>src/debugger/vm/bvm_simulator.*</code> 及构建文件，或可信修正版。节点实现不是该模拟器的源码。后续局部还原见第 15 页；未改二进制、提交 issue 或广播。</p></div>
+    <p class="guide-note" style="margin-top:2mm;">证据：<a href="../utxo-compiler/evidence/2026-12-16-debugger-partial-hash-rootcause.json">原因与三向量</a> · <a href="../utxo-compiler/evidence/2026-12-16-official-source-search.json">组织查找范围</a> · <a href="../utxo-compiler/evidence/2026-12-16-tbcnode-source-search.json">TBCNODE 13 分支定向检查</a> · <a href="../utxo-compiler/OFFICIAL-COUNTER.md">命令 / 日志</a>。依据：<a href="https://github.com/TuringBitChain/TBCNODE/blob/6ddea88c57e9bc9390c1730657ac766b56c4a670/src/script/interpreter.cpp#L911">官方节点实现</a> · <a href="https://github.com/TuringBitChain/TBCNODE/blob/6ddea88c57e9bc9390c1730657ac766b56c4a670/src/test/partial_hash_tests.cpp">官方向量</a>（节点 commit 6ddea88c…，仅阅读，未运行节点测试）。</p>
+    <div class="page-footer">Debugger root-cause evidence · 16 Dec 2026 · Repair blocked on source</div><div class="page-number">14</div>
+  </section>
+  <section class="page guide" id="binary-reconstruction">
+    <p class="eyebrow">Authorized read-only binary analysis · 16 Dec 2026</p>
+    <h2>已还原局部可读逻辑，但不是官方源码</h2>
+    <div class="callout"><strong>本节阶段性交付：</strong>人工还原 <code>BVMSimulator::op_partial_hash()</code> 的关键分支、参数顺序及错误检查，输出带指令地址的伪代码和行为模型。当时没有修复 debugger；之后授权的独立实验补丁与真实回归另见第 16 页。</div>
+    <p><strong>还原的价值：</strong>不再只告诉官方“两个哈希不同”，而是可以指出哪一步把“计算进度”当成新消息。变量名和 if / for 写法由分析者整理，不能冒充官方原始 C++。</p>
+    <div class="guide-diagram" role="img" aria-label="发布二进制还原路径：依次从栈取长度、状态及后缀。空状态检查长度后直接哈希后缀；非空状态检查输入后，将状态、八字节长度和后缀拼接，做普通哈希。两条路径将结果放回栈。">
+      <div class="guide-step"><strong>栈输入：后缀 → midstate → 总长度（栈顶）</strong><p>先检查至少 3 项；依次 pop 长度、midstate、后缀，并解读长度字节。</p></div>
+      <div class="guide-arrow">↓ midstate 是否为空？（还原的发布版行为）</div>
+      <div class="guide-pair">
+        <div class="guide-pass"><strong>空：普通完整哈希路径</strong>总长度必须等于后缀长度。<br>结果 = SHA256(后缀)。</div>
+        <div class="guide-fail"><strong>非空：已定位的异常路径</strong>状态必须 32 字节；总长度 ≥ 后缀长。<br>结果 = SHA256(状态 || LE64(前缀长) || 后缀)。</div>
+      </div>
+      <div class="guide-arrow">↓ 结果压回栈；不是恢复 SHA256 内部进度</div>
+      <div class="guide-step"><strong>正确算法参照仍是官方节点源码</strong><p>恢复 midstate + 已处理长度，再继续处理后缀。不能把还原出的异常逻辑用作修复。</p></div>
+    </div>
+    <p class="section-label">Automated verification · 各种数量不可混算</p>
+    <table>
+      <thead><tr><th style="width:32%;">本轮检查</th><th>证据与边界</th></tr></thead>
+      <tbody>
+        <tr><td>16 个地址锚点 + 4 条错误</td><td>逐项核对机器指令与 ELF 原始错误字符串；参数 pop、长度检查、拼接及 SHA 调用均有地址对应。</td></tr>
+        <tr><td>3/3 历史日志吻合</td><td>模型重放此前真实 debugger 输入，与保存的三个日志结果一致；不是新增 3 次 debugger 执行。哈希正确性仍为 <strong>1/3</strong>。</td></tr>
+        <tr><td>12/12 模型检查</td><td>覆盖空 / 单字节消息、状态长度、栈不足及长度解读等。只验证分析模型，不当作官方二进制边界场景验收。</td></tr>
+        <tr><td>新增 debugger：0 次</td><td>Docker daemon 无法连接；未启动 Desktop / Compose / migration。没有二进制补丁或新链上验证。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-qa"><p><strong>能恢复到什么程度？</strong>ELF 保留符号表，无源码行号调试段。热路径 <code>0x20ecb0</code>（0x650 字节）、冷路径 <code>0x429de</code>，SHA helper <code>0x209170</code>。已恢复行为骨架，未恢复原始注释、内存 / 异常细节或完整可构建 Compiler。</p><p><strong>身份与结论：</strong><code>c77cbc15…</code> 是程序自报的构建标识，所属仓库未确认。未安装 / 运行 Ghidra；此阶段是 objdump 人工还原。官方二进制 SHA256 前后不变，合约未改。后续实验副本不等于官方已修复。</p></div>
+    <div class="decision-box" style="margin-top:3mm;"><h3>下一步：让官方核对局部实现与最小复现</h3><p>用户已联系官方。本轮只准备分析证据，没有替用户发消息。取得源码或修正版后，再构建与重跑真实 debugger 正反场景。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">交付：<a href="../utxo-compiler/analysis/op-partial-hash.pseudo.cpp">带地址伪代码</a> · <a href="../utxo-compiler/analysis/partial-hash-reconstruction.mjs">分析模型</a> · <a href="../utxo-compiler/scripts/reconstruct-debugger-partial-hash.mjs">复现脚本</a> · <a href="../utxo-compiler/evidence/2026-12-16-binary-reconstruction.json">证据摘要</a>。基线：<a href="https://docs.utxocompiler.com/downloads">官方 v1.0.0 下载</a>；正确算法参照为第 14 页固定版本的官方节点源码。没有修改或覆盖官方原始文件。</p>
+    <div class="page-footer">Partial reconstruction · 16 Dec 2026 · Not official source or a repair</div><div class="page-number">15</div>
+  </section>
+  <section class="page guide" id="local-debugger-repair">
+    <p class="eyebrow">Authorized local experimental repair · actual runtime tests · 16 Dec 2026</p>
+    <h2>独立副本通过 Counter 回归；不是官方发布</h2>
+    <div class="callout"><strong>最新交付：</strong>独立 ELF 副本修正所测有效输入的 PartialHash 续算及 BIN2NUM 小端解读。真实 debugger 哈希 <strong>3/3</strong>、数值 <strong>9/9</strong>、完整 Counter <strong>4/4</strong> 符合预期。原版与官方合约均未修改，生成字节码相同；副本未安装为默认。</div>
+    <p><strong>修的是工具，不是合约规则。</strong>原版 BIN2NUM 把 <code>01 00 … 00</code> 按大端数读入，导致正确的 count 递增也失败；单点修复哈希后才暴露此独立问题。副本恢复小端有符号数值与正确哈希续算。</p>
+    <div class="guide-diagram" role="img" aria-label="官方原文保持不变，在独立调试器副本中正确读取小端旧状态和恢复SHA256状态，随后仍执行父交易、新count和输出哈希检查，正确推进通过、三种伪造被拒绝。">
+      <div class="guide-step"><strong>官方 Counter 原文 → 相同的 329 字节脚本（均未改）</strong><p>补丁仅作用于本地 debugger；没有删检查或替换期望哈希。</p></div>
+      <div class="guide-arrow">↓ 独立副本中的两项工具修正</div>
+      <div class="guide-pair">
+        <div class="guide-step"><strong>BIN2NUM：读对数字</strong><p><code>01 00 … 00</code> → 数值 1 → 最简编码 <code>01</code>，不是把它当大端大数。</p></div>
+        <div class="guide-step"><strong>PartialHash：恢复进度</strong><p>恢复 SHA256 midstate + 已处理整块长度，再处理后缀；不是重新哈希状态字节。</p></div>
+      </div>
+      <div class="guide-arrow">↓ 父交易真实 → 新 count = 旧值 +1 → 实际输出哈希匹配</div>
+      <div class="guide-pair">
+        <div class="guide-pass"><strong>正确 1→2：执行完成</strong>最终主栈恰为 <code>01</code>；仍保留原检查。</div>
+        <div class="guide-fail"><strong>三种错误：仍拒绝</strong>跳到 4：PC 245；伪造旧状态：104；虚假输出描述：272。</div>
+      </div>
+    </div>
+    <p class="section-label">Executed evidence · 不把原生核心、Debugger、SDK 混算</p>
+    <table>
+      <thead><tr><th style="width:31%;">层次</th><th>本轮实际结果</th></tr></thead>
+      <tbody>
+        <tr><td>Native 算法核心</td><td>SHA256 <strong>68/68</strong>，有符号数字 <strong>18/18</strong>。本机编译执行，与完整消息哈希 / SDK 数值对照；不是 debugger 的 86 次测试。</td></tr>
+        <tr><td>真正 debugger 单指令</td><td>哈希：原版 1/3 → 副本 <strong>3/3</strong>；数字：原版 1/9 → 副本 <strong>9/9</strong>。分别断言字节码仅 bb / 81。</td></tr>
+        <tr><td>完整官方 Counter</td><td><strong>4/4</strong> 预期结果；两个公开函数执行，正确推进通过、三类错误于指定位置拒绝。编译脚本 SHA256 仍为 e90c6d81…。</td></tr>
+        <tr><td>新的 SDK VM 对照</td><td><strong>4/4</strong>；tbc-lib-js 1.0.31，默认 flags 870366。不是节点接受或链上部署。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-qa" style="font-size:8.3pt;"><p><strong>独立与可追溯：</strong>只改副本两个运算位置并增加只读可执行段；无 RWX。原版校验值不变。副本 SHA256 为 <code>c3ece83a…332861e2</code>，仍保留原版本 metadata，必须用路径 / manifest 区分，不能冒称官方版本。早期布局启动失败及中间候选失败记录保留。</p><p><strong>尚未修复 / 不可生产使用：</strong>CLI 全函数参数组顺序仅绕行：按官方 ABI 提供 CurrentTX + PreTX，执行前逐字节核对 29 个初始值。其他 opcode、超过 8 字节数值、非法非整块续算与 OOM / C++ 异常展开未验收；不是完整共识 VM。</p><p><strong>资源与下一步：</strong>28 个真实 debugger 进程逐个运行，1 CPU / 128 MiB、无网络、--rm；未启动项目 / migration，未签名或广播。把复现和两项修正交官方核对，等待官方源码或修正版；本轮未代发消息。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">交付：<a href="../utxo-compiler/repairs/partial-hash-v1/resume-sha256.c">独立修复模块</a> · <a href="../utxo-compiler/scripts/build-partial-hash-repair.mjs">副本构建</a> · <a href="../utxo-compiler/scripts/test-partial-hash-repair.mjs">真实回归</a> · <a href="../utxo-compiler/evidence/2026-12-16-local-debugger-repair.json">证据摘要与边界</a>。依据：<a href="https://github.com/TuringBitChain/TBCNODE/blob/6ddea88c57e9bc9390c1730657ac766b56c4a670/src/crypto/sha256.h">官方 SHA256 中间状态约束</a> · <a href="https://github.com/TuringBitChain/TBCNODE/blob/6ddea88c57e9bc9390c1730657ac766b56c4a670/src/script/interpreter.cpp">官方指令实现</a>。没有取得 Compiler 原始 C++ 工程，所有本地修改均单独标注。</p>
+    <div class="page-footer">Local experimental copy · 16 Dec 2026 · Original preserved; not production</div><div class="page-number">16</div>
+  </section>
+  <section class="page guide" id="p2pkh-abi-lesson">
+    <p class="eyebrow">Official documentation + original release + SDK VM · 16 Dec 2026</p>
+    <h2>ABI：创建时填什么，花费时交什么？</h2>
+    <div class="callout"><strong>本期学习 / 已执行：</strong>用官方 Tutorial 1 原文与未修改的 v1.0.0 编译器，区分实例数据与解锁参数。编译成功，保留 1 条 result 未使用警告；<strong>5/5 参数映射检查、5/5 SDK VM 场景</strong>符合预期。没有使用第 16 页实验 debugger。</div>
+    <p><strong>ABI 是参数说明，不是额外验证程序。</strong>本例说明公开函数 <code>verify</code> 要接收 <code>sig</code> 和 <code>pubKey</code>；SDK 将参数编码成解锁脚本。<code>self.pubKeyHash</code> 则在创建输出前填入锁定模板，固定该实例要匹配的哈希。</p>
+    <div class="guide-diagram" role="img" aria-label="官方P2PKH经Compiler生成锁定模板和ABI。创建输出前SDK填公钥哈希，花费时按ABI压入签名和公钥。执行旧输出脚本核对哈希和签名，满足才通过。概念分工，不是链上证明。">
+      <div class="guide-step"><strong>官方 .ct → 原版 Compiler → JSON 产物</strong><p><code>lock.hex</code>：锁定模板 · <code>abi</code>：函数 / 参数类型 · <code>unlock</code>：组内顺序。</p></div>
+      <div class="guide-arrow">↓ 两个不同时间点，提供不同数据</div>
+      <div class="guide-pair">
+        <div class="guide-step"><strong>① 创建输出前：填实例数据</strong><p>目标 HASH160 → 编码为完整 push<br><code>14 + 20 字节哈希</code> → 填入锁定模板。金额 + 完整脚本组成 output。</p></div>
+        <div class="guide-step"><strong>② 花费时：按 ABI 提交参数</strong><p>对本次交易签名 → 编码两个 push<br><code>&lt;sig&gt; &lt;pubKey&gt;</code>。新 input 引用旧输出，公钥位于初始栈顶。</p></div>
+      </div>
+      <div class="guide-arrow">↓ 执行旧输出的 P2PKH 锁定脚本</div>
+      <div class="guide-step"><strong>HASH160(pubKey) 匹配锁定哈希？本次交易签名有效？</strong><p>两项满足 → 相关脚本条件通过；任一失败 → 拒绝。不是重新编译 .ct 或提交 JSON 到链上。</p></div>
+    </div>
+    <p class="section-label">Constructor vs unlocking · 文档与实测分开</p>
+    <div class="guide-qa" style="font-size:8.4pt;"><p><strong>构造参数：</strong>官方发布包语法以 <code>__init__</code> 把输入值赋给 <code>self</code> 成员；不是以后每次花费时提供的公开函数参数。本课没有添加构造声明。</p><p><strong>本次产物观察：</strong>官方 P2PKH 原文没有 <code>__init__</code>，JSON 也没有 <code>constructorParams</code>，但仍含 <code>&lt;self.pubKeyHash&gt;</code>。SDK 不能只看 constructorParams 是否存在，必须检查占位符填完。实例化后为 25 字节，与 SDK 标准 P2PKH 完全相同。</p></div>
+    <p class="section-label">Automated evidence · 不是网络验收</p>
+    <table>
+      <thead><tr><th style="width:29%;">验证层次</th><th>实际结果 / 价值</th></tr></thead>
+      <tbody>
+        <tr><td>参数映射 5/5</td><td>ABI / 模板匹配；25 字节标准脚本一致；按 ABI 序列化；拒绝短哈希与缺少公钥。后两项是本地适配器保护，不是 Compiler 报错。</td></tr>
+        <tr><td>SDK VM 5/5</td><td>正确参数接受；错误公钥、交换参数、不同锁定哈希均以 EQUALVERIFY 拒绝；签名后修改输出以 SIG_NULLFAIL 拒绝。tbc-lib-js 1.0.31，flags 870366。</td></tr>
+        <tr><td>隔离与限制</td><td>临时容器无网络，1 CPU / 128 MiB；仅合成 raw-unit 交易及内存测试密钥，无真实钱包、广播、Compose 或 migration。不是通用编码器、debugger 或链上测试。</td></tr>
+      </tbody>
+    </table>
+    <div class="decision-box" style="margin-top:3mm;padding:3mm 4mm;"><h3>可复用结论 / 后续已完成</h3><p>先填实例的锁，再按 ABI 提交花费参数。16 Dec 后续已完成 Counter 的 PreTX / CurrentTX 字段与参数组顺序核对，见第 18–19 页；未新增业务规则或部署交易，补丁仍待官方源码核对。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">依据（16 Dec 核对）：<a href="https://docs.utxocompiler.com/tutorials/tutorial-1-p2pkh">官方 Tutorial 1</a> · <a href="https://docs.utxocompiler.com/how-to-deploy-and-call-a-contract">Deploy / Call</a> · <a href="https://docs.utxocompiler.com/downloads">v1.0.0 包内 GRAMMAR_SPECIFICATION.md §3.2</a>。交付：<a href="../utxo-compiler/README.md#16-dec-下一课abi实例数据与解锁参数">完整图解与术语</a> · <a href="../utxo-compiler/scripts/learn-p2pkh-abi.mjs">复现脚本</a> · <a href="../utxo-compiler/evidence/2026-12-16-p2pkh-abi.json">证据摘要</a>。公钥哈希占位符的 push 编码由实际产物 + SDK 字节断言确认。</p>
+    <div class="page-footer">ABI learning · 16 Dec 2026 · Original compiler; synthetic SDK VM only</div><div class="page-number">17</div>
+  </section>
+  <section class="page guide" id="counter-abi-data-sources">
+    <p class="eyebrow">Official Counter · source-to-ABI learning · 16 Dec 2026</p>
+    <h2>Counter：交来的数据，要与什么核对？</h2>
+    <div class="callout"><strong>学习成果：</strong>把官方两阶段验证连接到真实参数字段：调用工具提交 PreTX / CurrentTX，脚本通过 BVM 的当前 input 引用与实际输出承诺核对。本课复用官方 boilerplate 原文产物，<strong>5/5 结构 / 承诺检查</strong>通过；不是新增编译或链上部署。</div>
+    <p><strong>参数是“待核对的描述”，不是“调用者说了算”。</strong>PreTX 不是仅交一个旧 count，CurrentTX 也不是仅交一个新 count；两者都包含重建交易承诺所需的结构资料。</p>
+    <div class="guide-diagram" role="img" aria-label="调用工具提供父交易和新输出描述，第一阶段重建父TXID对比BVM当前input的引用，第二阶段检查count递增并重建输出哈希对比BVM实际输出承诺。两条来源会合，任意声明都需核对。">
+      <div class="guide-step"><strong>调用工具：先持有父交易，构造本次交易输出</strong><p>按结构序列化 PreTX / CurrentTX → 解锁脚本。不是 Compiler 在线请求 API。</p></div>
+      <div class="guide-arrow">↓ 所提交数据必须通过比较，不能直接相信</div>
+      <div class="guide-pair">
+        <div class="guide-step"><strong>getCountFromPreTX(pretx)</strong><p>按 vout 找到旧输出，读旧 count；重建父交易 TXID。</p></div>
+        <div class="guide-step"><strong>BVM.unlockingInput</strong><p>执行中 input 的父 TXID / vout / sequence。左侧重建 TXID 必须匹配。</p></div>
+      </div>
+      <div class="guide-arrow">↓ 经核对的旧状态 / 脚本资料通过 alt stack 交接</div>
+      <div class="guide-pair">
+        <div class="guide-step"><strong>verifyCurrentTX(ctx)</strong><p>匹配模板的新 count 必须为旧值 +1；重建描述输出的哈希。</p></div>
+        <div class="guide-step"><strong>BVM.outputsHash</strong><p>实际本次交易输出的承诺。左侧重建哈希必须匹配，不能虚报新状态。</p></div>
+      </div>
+      <div class="guide-arrow">↓ 相关脚本条件通过；完整交易仍有其他网络规则</div>
+    </div>
+    <p class="section-label">Fields explained · 17 parent items + 12 current items</p>
+    <table>
+      <thead><tr><th style="width:28%;">结构 / 字段</th><th>需要哪些资料？</th></tr></thead>
+      <tbody>
+        <tr><td>PreTX.VLIO · 1 项</td><td>样本为 16 字节：version、locktime、输入数、输出数各 4 字节；不是完整 raw transaction。</td></tr>
+        <tr><td>PreTX.Inputs · 3 项</td><td>3 个 Input.Data 槽位；实际项是父交易某个 input 的 txid 32 + vout 4 + sequence 4。不是当前 input 的引用。</td></tr>
+        <tr><td>UnlockingScriptHash · 1 项</td><td>父交易输入解锁脚本的 32 字节聚合承诺；不是本次解锁参数。</td></tr>
+        <tr><td>PreTX.Outputs · 12 项</td><td>3 个旧输出槽位 × 4 字段：Value、SuffixData、PartialHash、Size。</td></tr>
+        <tr><td>CurrentTX.Outputs · 12 项</td><td>3 个当前输出槽位 × 相同 4 字段；状态包含在新脚本的 SuffixData，而非独立的付款次数。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-qa" style="font-size:8.4pt;"><p><strong>为什么不用整段旧脚本？</strong>本例用前缀的 SHA256 中间状态 + 后缀 + 总长度续算脚本哈希。PartialHash 不是父 TXID；父交易还需输入 / 解锁 / 输出等承诺才能重建 TXID。</p><p><strong>本地与网络分开：</strong>本课 SDK 从实际 Transaction 对象算上下文，保存的 context 文本仅作对照；真实执行的 BVM 上下文来自执行环境。已有样本读本地文件，不代表真实集成永远不用取父交易资料；官方未规定唯一取数 API。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">依据（16 Dec 核对）：<a href="https://docs.utxocompiler.com/tutorials/tutorial-2-counter">Tutorial 2</a> · <a href="https://docs.utxocompiler.com/boilerplate-contracts/counter">Counter 原文</a> · <a href="https://docs.utxocompiler.com/references/builtin-objects">BVM 上下文</a>。本地 SDK 1.0.31 对样本 version 10 的头部重建为 112 字节；不推广为其他链 / 版本的 raw transaction 格式。<a href="../utxo-compiler/OFFICIAL-COUNTER.md#16-dec-abi-实读pretx--currenttx-到底交了什么">逐字段表与来源图</a>。</p>
+    <div class="page-footer">Counter ABI · 16 Dec 2026 · Caller descriptions vs execution context</div><div class="page-number">18</div>
+  </section>
+  <section class="page guide" id="counter-abi-stack-order">
+    <p class="eyebrow">Fresh local automated inspection + SDK VM replays · 16 Dec 2026</p>
+    <h2>先压 CurrentTX，再压 PreTX；组内不反转</h2>
+    <p>本例两个公开函数按源码顺序执行：先 getCountFromPreTX，后 verifyCurrentTX。因为后来压入的数据在栈顶附近，<strong>第一阶段需要的 PreTX 参数组要最后写入</strong>；不是倒转每组内部的字段。</p>
+    <div class="guide-diagram" role="img" aria-label="解锁脚本先压入CurrentTX十二项再压PreTX十七项，所以PreTX在栈顶附近先由第一阶段处理，第二阶段使用CurrentTX与alt stack已验证旧状态。组内每个输出仍按金额、后缀、中间哈希、长度排列。">
+      <div class="guide-step"><strong>写入顺序：CurrentTX 12 项 → PreTX 17 项</strong><p>本样本合计 29 个数据 push；空槽位也占一项。</p></div>
+      <div class="guide-arrow">↓ 锁定脚本开始前的分组示意</div>
+      <div class="guide-pair">
+        <div class="guide-step"><strong>栈顶附近：PreTX</strong><p>第一阶段先核对父交易；旧状态等中间值经 alt stack 交接。</p></div>
+        <div class="guide-step"><strong>栈底附近：CurrentTX</strong><p>第二阶段继续检查本次新输出；不能只给第一阶段的数据。</p></div>
+      </div>
+      <div class="guide-arrow">↓ 每个输出的组内顺序保持不变</div>
+      <div class="guide-step"><strong>Value → SuffixData → PartialHash → Size</strong><p>3 个输出槽位各 4 项；不存在的槽位仍用 4 个空 push 占位。</p></div>
+    </div>
+    <p class="section-label">Encoding observed · 载荷与外层 push 不混淆</p>
+    <table>
+      <thead><tr><th style="width:29%;">本样本数据</th><th>编码与含义</th></tr></thead>
+      <tbody>
+        <tr><td>Value：10000 raw units</td><td>载荷为 8 字节小端 <code>10 27 00 00 00 00 00 00</code>；不是 TBC 显示金额，也不是手续费规则。</td></tr>
+        <tr><td>Size：脚本长 329</td><td>ScriptNum 载荷 <code>49 01</code>，外层 push 为 <code>02 49 01</code>。不能因类型也叫 number 就一律编码成 8 字节。</td></tr>
+        <tr><td>状态 1 → 2</td><td>新 SuffixData 为 <code>08 + uint64LE(2)</code>；08 是内嵌脚本的 push 长度，不是 count 的值。</td></tr>
+        <tr><td>固定数组空槽位</td><td>压入空值（OP_0），不能删除。产物 [0x00] / [0x51] / [0x52] 对应本例三个槽位；不是输出编号 0 / 81 / 82。</td></tr>
+      </tbody>
+    </table>
+    <p class="section-label">Executed results · 5/5 mapping checks + 6/6 SDK VM scenarios</p>
+    <table>
+      <thead><tr><th style="width:34%;">场景</th><th>实际结果（位置仅对应此固定字节码）</th></tr></thead>
+      <tbody>
+        <tr><td>正确旧 1 → 新 2</td><td>接受；29 push 与已有正确样本逐字节相同。</td></tr>
+        <tr><td>跳号 / 伪造旧状态 / 虚报新输出</td><td>分别在 chunk 245 / 104 / 272 以 EQUALVERIFY 拒绝；四个验证样本为既有样本的新重放。</td></tr>
+        <tr><td>新增：两组参数放反</td><td>chunk 104，EQUALVERIFY 拒绝。</td></tr>
+        <tr><td>新增：省略空槽位</td><td>29 项变为 11 项；chunk 25，INVALID_SPLIT_RANGE 拒绝。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-qa" style="font-size:8.3pt;"><p><strong>证据类型：</strong>5 项检查覆盖 ABI / 结构、字段模板、字节布局、父 TXID 和实际输出承诺；另有 6 次 SDK VM 执行。tbc-lib-js 1.0.31，flags 870366。旧文件 SHA256 前后相同；新结果写新目录，没有覆盖历史日志。</p><p><strong>范围：</strong>合成、未签名、无手续费；没有新编译、Docker、debugger、实验补丁、API、钱包、签名、广播或 migration。检查器仅支持此固定产物，不是通用 ABI 编码器；未证明链上接受或完成安全审计。</p></div>
+    <div class="decision-box" style="margin-top:3mm;padding:3mm 4mm;"><h3>复习要点 / 后续进展</h3><p>ABI 告诉工具如何排资料，Counter 脚本再核对资料。用户推进下一课后，已学习 Atomic Swap 并发现原文在当前工具链的运行问题，见第 20–21 页；没有业务扩展或部署。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">官方依据：<a href="https://docs.utxocompiler.com/how-to-deploy-and-call-a-contract#public-function-execution-order">多函数顺序</a> · <a href="https://docs.utxocompiler.com/how-to-deploy-and-call-a-contract#stateful-calls">Stateful Calls</a>；具体字节由固定产物 + 本地 SDK 实测确认。交付：<a href="../utxo-compiler/scripts/inspect-counter-abi.mjs">离线检查器</a> · <a href="../utxo-compiler/evidence/2026-12-16-counter-abi.json">证据摘要</a> · <a href="../utxo-compiler/OFFICIAL-COUNTER.md">完整字段解说</a>。没有修改官方规则。</p>
+    <div class="page-footer">Counter ABI replay · 16 Dec 2026 · SDK VM only; no Docker or network</div><div class="page-number">19</div>
+  </section>
+  <section class="page guide" id="atomic-swap-rules">
+    <p class="eyebrow">Official Atomic Swap · source reading · 16 Dec 2026</p>
+    <h2>一个输出，两条路径：领取或超时退款</h2>
+    <div class="callout"><strong>学习成果与限制：</strong>核对官方 Atomic Swap 原文的单入口分发、秘密哈希与不同签名方。下图解释源码意图，<strong>不是原版运行成功证明</strong>；原文未验通的诊断见第 21 页，后续授权的独立本地兼容修复见第 22 页。</div>
+    <p>与 Counter 两个公开函数连续执行不同，本例只有 <code>main(x, sig, path)</code>，在函数内部选择分支。它是哈希锁 / 时间条件模板，不等于完整双链交换服务，更不是已实现的 TBC → TUSD DEX。</p>
+    <div class="guide-diagram" role="img" aria-label="官方规则意图：先固定hashX、receiver、sender和timeout，花费时提交x、sig、path。path等于1检查秘密哈希和receiver签名；其他值走退款，删除秘密并要求非final输入、交易locktime达到门槛和sender签名。此图不是运行成功证明。">
+      <div class="guide-step"><strong>创建输出前：填入 hashX / receiver / sender / timeout</strong><p>规则被实例化到该输出的锁定脚本；不需要先取得未来花费的签名。</p></div>
+      <div class="guide-arrow">↓ 花费时按 ABI 提交：x → sig → path</div>
+      <div class="guide-step"><strong>判断 path == 1？</strong><p>是 → 领取分支；否 → else 退款。原文不是仅接受 0 / 1 的枚举校验。</p></div>
+      <div class="guide-arrow">↓ 两条互斥路径的源码条件</div>
+      <div class="guide-pair">
+        <div class="guide-step"><strong>领取：receiver</strong><p>① SHA256(x) = hashX<br>② receiver 的本次交易签名有效。<br>此分支没有 timeout 检查。</p></div>
+        <div class="guide-step"><strong>退款：sender</strong><p>① 删除 x，不检查秘密<br>② 当前 input 非 final<br>③ BVM.locktime ≥ timeout<br>④ sender 的本次交易签名有效。</p></div>
+      </div>
+      <div class="guide-arrow">↓ 仍须执行成功并满足完整交易的其他规则</div>
+    </div>
+    <p class="section-label">Instance data vs unlocking · 接上已学的 ABI</p>
+    <table>
+      <thead><tr><th style="width:28%;">参数</th><th>它是什么？何时提供？</th></tr></thead>
+      <tbody>
+        <tr><td>self.hashX</td><td>创建实例时固定秘密的 SHA256 承诺；不是直接写出秘密 x。</td></tr>
+        <tr><td>self.receiver / sender</td><td>各自分支验证签名使用的公钥；与 P2PKH 中的公钥哈希不同。</td></tr>
+        <tr><td>self.timeout</td><td>与交易 locktime 比较的门槛；不是电脑时钟，也不是后台定时器。</td></tr>
+        <tr><td>x / sig / path</td><td>花费时按 &lt;x&gt;&lt;sig&gt;&lt;path&gt; 提交；退款仍有 x 参数项，但源码将它删除。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-qa"><p><strong>到点会自动退款吗？</strong>不会。调用工具仍需构造花费交易并提供 sender 签名；脚本比较交易 locktime，实际网络还检查最终性等条件。</p><p><strong>到点后 receiver 一定不能领取？</strong>原文没有这项限制。不能从“超时退款”名称推断领取分支自动关闭；本课没有新增互斥时间窗或自动退款业务。</p></div>
+    <div class="decision-box" style="margin-top:3mm;"><h3>本课边界</h3><p>先学习官方规则，再用真实编译与本地执行核对。编译成功不等于可部署；当前原版正确样本没有被 SDK VM 接受，不能用于真实资金。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">依据（16 Dec 核对）：<a href="https://docs.utxocompiler.com/boilerplate-contracts/atomicSwap">官方 Atomic Swap 原文</a> · <a href="https://docs.utxocompiler.com/overview">Overview：path 内部分发</a>。<a href="../utxo-compiler/ATOMIC-SWAP.md">学习笔记与规则图</a> · <a href="../utxo-compiler/contracts/official/atomicSwap.ct">原文副本</a>。没有声称已有网络部署或完整原子交换验收。</p>
+    <div class="page-footer">Atomic Swap rules · 16 Dec 2026 · Documented intent, not runtime success</div><div class="page-number">20</div>
+  </section>
+  <section class="page guide" id="atomic-swap-diagnosis">
+    <p class="eyebrow">Original release compilation + failed SDK VM positives · 16 Dec 2026</p>
+    <h2>原文能编译，但领取与退款均未验通</h2>
+    <div class="callout"><strong>实际结果：</strong>官方原文编译退出 0，ABI / 实例占位符已核对。执行 8 个 SDK VM 诊断场景，<strong>4 个预期正例接受 0 个</strong>；诊断脚本退出 1。不是“8/8 测试通过”，也不是官方 debugger 或节点的结果。</div>
+    <div class="guide-diagram" role="img" aria-label="实际诊断两条失败路径：领取正确秘密和签名检查通过后，CheckSigVerify不产生结果，最终栈为空失败；退款读取40字节input记录时，先跳过36字节只剩4字节，却再取40字节，OP_SPLIT越界，尚未执行后续检查。">
+      <div class="guide-step"><strong>领取正例：正确秘密 → 哈希检查通过 → 签名检查通过</strong><p>CheckSigVerify 不产生布尔结果；原文没有显式 Return，当前编译字节码没有补出成功值。</p></div>
+      <div class="guide-arrow">↓ 主栈最终为 0 项</div>
+      <div class="guide-fail"><strong>SCRIPT_ERR_EVAL_FALSE_NO_RESULT</strong>SDK 要求结束时非空且栈顶为真。到达分支末尾，不等于整个花费验证通过。</div>
+      <div class="guide-arrow">↓ 另一路：退款的 sequence 读取</div>
+      <div class="guide-step"><strong>BVM.unlockingInput：32 字节 TXID + 4 字节 vout + 4 字节 sequence</strong><p>原文 Slice(36, 40) 在当前编译产物中先跳过 36 字节，只剩 4 字节；随后却尝试取得 40 字节。</p></div>
+      <div class="guide-arrow">↓ chunk 17 的 OP_SPLIT 越界</div>
+      <div class="guide-fail"><strong>SCRIPT_ERR_INVALID_SPLIT_RANGE</strong>尚未执行 sequence / timeout / sender 签名检查；不能把提前失败的反例算作这些防线通过。</div>
+    </div>
+    <p class="section-label">Actual observations · 默认 SDK flags 870366</p>
+    <table>
+      <thead><tr><th style="width:36%;">场景组</th><th>运行结果 / 不可混淆之处</th></tr></thead>
+      <tbody>
+        <tr><td>正确领取 · 2 个正例</td><td>locktime 499 / 500，均因最终空栈被拒绝；本例 timeout 500，领取分支本身不检查期限。</td></tr>
+        <tr><td>错误秘密 / 错误签名方</td><td>分别在 chunk 6 的 EQUALVERIFY、chunk 8 的 SIG_NULLFAIL 拒绝。</td></tr>
+        <tr><td>正确退款 / path 2 · 2 个正例</td><td>locktime 500、非 final，均在 chunk 17 越界；原文 else 包含 path 2。</td></tr>
+        <tr><td>太早退款 / final sequence</td><td>也在 chunk 17 越界；并未到达本想验证的时间和 sequence 条件。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-qa" style="font-size:8.5pt;"><p><strong>可追踪身份：</strong>原文 SHA256 <code>3d3fd38d…a110d764</code>；容器内原版 binary <code>30fd6514…0ff2221c</code>。未修改 .ct、追加成功值、删检查或使用实验二进制。实际 VM 为 tbc-lib-js 1.0.31。</p><p><strong>范围：</strong>临时编译容器 1 CPU / 128 MiB、无网络；VM 只用合成签名交易和内存测试密钥 / 秘密，不保存这些值或完整交易。没有真实钱包、广播、Compose、migration、API 或 debugger；未测试链高 / 时间最终性或双链交换。</p></div>
+    <div class="decision-box" style="margin-top:3mm;padding:3mm 4mm;"><h3>后续已授权完成 · 见第 22 页</h3><p>原文与上述失败日志保留。另建标注的本地兼容源码，调整 sequence、locktime 数值读取与最终成功值，20/20 SDK 场景符合预期；不能把副本结果写成原版通过，仍待官方复核。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">机制依据：<a href="https://docs.utxocompiler.com/references/builtin-functions">Slice / CheckSigVerify</a>；结束栈条件核对本地 SDK interpreter.js。交付：<a href="../utxo-compiler/scripts/compile-atomic-swap.mjs">编译脚本</a> · <a href="../utxo-compiler/scripts/diagnose-atomic-swap.mjs">诊断脚本</a> · <a href="../utxo-compiler/evidence/2026-12-16-atomic-swap.json">证据摘要</a> · <a href="../utxo-compiler/ATOMIC-SWAP.md">完整规则、图解与 8 场景表</a>。这是固定工具链的本地复现，不是官方确认的所有版本或网络缺陷。</p>
+    <div class="page-footer">Atomic Swap diagnosis · 16 Dec 2026 · 0/4 intended positives; original preserved</div><div class="page-number">21</div>
+  </section>
+  <section class="page guide" id="atomic-swap-compat" style="font-size:9pt;line-height:1.35;">
+    <p class="eyebrow">Authorized local source adaptation · SDK regression · 16 Dec 2026</p>
+    <h2>独立兼容版：20/20 离线回归符合预期</h2>
+    <div class="callout"><strong>完成结果：</strong>原版 Compiler 编译兼容副本成功；SDK VM 最终 <strong>11 个正确场景接受、9 个错误场景按具体原因拒绝</strong>。官方原文、Compiler 未修改；这是本地授权修复，不是官方发布或链上部署。</div>
+    <div class="guide-diagram" role="img" aria-label="官方原文只读保留，另建本地兼容源码。领取分支保持秘密哈希与receiver签名检查；退款分支修正sequence切片并将locktime解读为无符号整数，保留时间和sender签名检查。任一失败立即中止，全部通过后Push一，SDK最终栈只剩01。" style="margin-top:3mm;">
+      <div class="guide-step" style="padding:2mm 3mm;"><strong>官方原文只读保留 → 本地兼容 .ct → 原版 Compiler → SDK VM</strong></div>
+      <div class="guide-arrow" style="padding:.5mm;">↓ ABI 与分支条件保持不变</div>
+      <div class="guide-pair">
+        <div class="guide-step" style="padding:2mm 3mm;"><strong>path = 1 · 领取</strong><p>SHA256(x) = hashX<br>receiver 的交易签名有效</p></div>
+        <div class="guide-step" style="padding:2mm 3mm;"><strong>path ≠ 1 · 退款</strong><p>Slice(36, 4) 读取 sequence，拒绝 final<br>解读 uint32LE locktime ≥ timeout<br>sender 的交易签名有效</p></div>
+      </div>
+      <div class="guide-arrow" style="padding:.5mm;">↓ 任一失败先中止，不会到达 Push</div>
+      <div class="guide-pass" style="padding:2mm 3mm;"><strong>对应分支全部检查通过 → Push(1) → 最终栈恰好一项 01</strong>不是删掉安全检查，也不是遇到错误仍强行返回成功。</div>
+    </div>
+    <p class="section-label">Three technical changes · 非业务扩展</p>
+    <table style="font-size:8.5pt;">
+      <thead><tr><th style="width:25%;">修改</th><th>理由与保持的含义</th></tr></thead>
+      <tbody>
+        <tr><td>Slice(36, 40) → (36, 4)</td><td>偏移 36 后只取 4 字节 sequence；不改变原有非 final 条件。</td></tr>
+        <tr><td>成功后 Push(1)</td><td>CheckSigVerify 不产生布尔结果；仅在所有检查后补最终真值。</td></tr>
+        <tr><td>locktime 无符号解码</td><td>低 3 字节 / 高 1 字节各拼接 00，再 BinToNum；<strong>low24 + high8 × 16777216</strong>。避免非最小数字编码及整段 5 字节超出 OP_BIN2NUM 范围，比较仍为 ≥ timeout。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-qa" style="font-size:8.5pt;margin-top:3mm;">
+      <p><strong>最终自动验证：</strong>tbc-lib-js 1.0.31，flags 870366，20/20，命令退出 0。覆盖领取前 / 等于 / 后期限及 final；错误秘密 / 签名、退款太早 / final / path 2、签名后改输出；locktime 0、时间戳、0x80000000、0xffffffff 及关键前一值。接受场景均检查单项真值，拒绝场景均检查具体错误。</p>
+      <p><strong>中间失败完整保留：</strong>Return 写法因固定长度声明要求编译失败；仅改切片与 Push 为 8/14；整段 BinToNum 为 18/20，高位正例仍失败；最终分段解码为 20/20。不能把不同副本结果混成一组通过证据。</p>
+    </div>
+    <div class="decision-box" style="padding:3mm 4mm;margin-top:3mm;"><h3>验收边界 / 下一步</h3><p>只验证本地合成交易脚本，不验证节点接收、链高 / 时间最终性或双链交换。无真实钱包、API、广播、Compose、migration 或 debugger；容器顺序、限资源、无网络并自动删除。等待官方源码 / 说明再比较修改方向，不能用于真实资金。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">依据：<a href="https://docs.utxocompiler.com/boilerplate-contracts/atomicSwap">官方原文</a> · <a href="https://docs.utxocompiler.com/references/builtin-functions">Slice / Push / BinToNum / Cat</a>；组合实现为本地修改。<a href="../utxo-compiler/ATOMIC-SWAP.md">完整图解 / 命令</a> · <a href="../utxo-compiler/contracts/compat/atomic-swap-minimal.ct">兼容源码</a> · <a href="../utxo-compiler/evidence/2026-12-16-atomic-swap-compat.json">证据</a>。源码 828a1308…2ef904；产物 6e21b177…92499e2；原版 SHA 与第 21 页一致。</p>
+    <div class="page-footer">Atomic Swap local compatibility · 16 Dec 2026 · 20/20 SDK cases, not official release</div><div class="page-number">22</div>
+  </section>
+  <section class="page guide" id="multisig-threshold">
+    <p class="eyebrow">Research finding · discussion archived · 17 Dec 2026</p>
+    <h2>MultiSig：累计有效位置，再比较门槛</h2>
+    <div class="callout"><strong>学习成果：</strong>厘清配置、threshold、masks 和临时 total。<strong>本页是官方源码规则图，不是原版通过证明。</strong>原版诊断见第 26–27 页；后续独立兼容修复见第 28–29 页。当前 SDK 的非空坏签名可能直接中止，不是总能当作 0 票。</div>
+    <p><strong>Accumulator 是累加器，MultiSig 是多重签名。</strong>threshold 是预设门槛，不是累加器算出的数。官方例子有 3 个公钥位置；每个被选择的位置都要核对公钥哈希及本次交易签名，才可计入 total。</p>
+    <div class="guide-diagram" role="img" aria-label="创建方选择公钥哈希与门槛，钱包SDK将实例化脚本放入输出。以后花费提交签名公钥与masks，被选择的位置逐一验证，条件成立才累计，最后比较total是否达到threshold。图为源码规则，不是运行成功证据。">
+      <div class="guide-step"><strong>创建时：参与者公钥哈希 + threshold，例如 2</strong><p>创建输出的一方决定实例配置；若应用开放设置，可由用户选择。不是花费时任意填写。</p></div>
+      <div class="guide-arrow">↓ 钱包 / SDK 实例化脚本，写入新 output</div>
+      <div class="guide-step"><strong>以后花费：提交 sigs、pubKeys、masks</strong><p>masks 选择本次参与位置；选择不代表自动获得一票，也不改变旧输出的门槛。</p></div>
+      <div class="guide-arrow">↓ total 从 0 开始，对选中位置逐个核对</div>
+      <div class="guide-step"><strong>Hash160(pubKeys[i]) = self.addr[i]，且签名有效？</strong><p>这两个条件成立，才 total +1。单纯提供两份任意签名不算满足 2-of-3。</p></div>
+      <div class="guide-arrow">↓ 遍历后比较 total ≥ self.threshold</div>
+      <div class="guide-pair">
+        <div class="guide-pass"><strong>达到门槛</strong>该门槛检查通过；不等于整个脚本或网络交易已验证成功。</div>
+        <div class="guide-fail"><strong>未达到门槛</strong>按源码应拒绝；实际运行可能更早失败，须另看第 27 页证据。</div>
+      </div>
+    </div>
+    <p class="section-label">Terminology · 参数不是同一回事</p>
+    <table>
+      <thead><tr><th style="width:27%;">字段 / 工具</th><th>职责</th></tr></thead>
+      <tbody>
+        <tr><td>self.addr[i] / threshold</td><td>创建输出前写入的目标公钥哈希与门槛；不是调用者花费时临时降低的值。</td></tr>
+        <tr><td>sigs / pubKeys / masks</td><td>本次花费提交的签名、公钥、参与开关；仍要按脚本逐项核对。</td></tr>
+        <tr><td>total</td><td>仅本次执行的累计数量；不是人数身份证明，也不计算 threshold。</td></tr>
+        <tr><td>Compiler</td><td>把 .ct 规则编译为脚本模板；不是这次花费的签名者或在线验签服务。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-qa"><p><strong>用户决定规则，脚本执行规则：</strong>例如创建时设 threshold = 2，这个旧输出花费时仍执行该值，不能在解锁参数中改成 1。新输出设置另一门槛是另一个实例，不是改写旧输出。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">17 Dec 核对：<a href="https://docs.utxocompiler.com/boilerplate-contracts/accumulatorMultiSig">官方 MultiSig 原文</a> · <a href="https://docs.utxocompiler.com/how-to-deploy-and-call-a-contract#locking-script-and-instance-data">实例数据</a> · <a href="../utxo-compiler/MULTISIG.md">完整问答与图解</a>。签名与门槛条件不等于整个原版已运行成功，实际诊断另见第 26–27 页。</p>
+    <div class="page-footer">MultiSig threshold · 17 Dec 2026 · Official-source reading, not runtime verification</div><div class="page-number">23</div>
+  </section>
+  <section class="page guide" id="multisig-counter-comparison">
+    <p class="eyebrow">Learning review · temporary total vs persistent state · 17 Dec 2026</p>
+    <h2>同样有 +1，不代表是同一种 Counter</h2>
+    <p><strong>MultiSig 的 total 只统计本次执行；官方 Counter 则约束旧状态如何延续到新输出。</strong>本页是源码机制比较；MultiSig 原版运行诊断另见第 26–27 页，不能把本图当作验通。</p>
+    <div class="guide-diagram" role="img" aria-label="左侧MultiSig从零累计本次合格位置再比较门槛，不保存到新输出。右侧官方Counter验证旧状态来源，新输出count等于旧值加一，再绑定实际输出承诺，新状态随新输出延续。">
+      <div class="guide-pair">
+        <div class="guide-step"><strong>Accumulator MultiSig</strong><p>本次执行 Push(0)</p><div class="guide-arrow">↓ 合格位置 +1</div><p>total：0 → 1 → 2</p><div class="guide-arrow">↓</div><p>比较 total ≥ threshold</p><div class="guide-arrow">↓</div><p><strong>没有把 total 存入新输出</strong>原文没有要求下次继承此数值。</p></div>
+        <div class="guide-step"><strong>官方 Counter</strong><p>旧 UTXO 的 count</p><div class="guide-arrow">↓ 核对父交易 / 旧状态来源</div><p>匹配模板的新 count = 旧值 +1</p><div class="guide-arrow">↓</div><p>输出描述哈希 = BVM.outputsHash</p><div class="guide-arrow">↓</div><p><strong>状态随匹配的新输出延续</strong>不是地址的付款次数。</p></div>
+      </div>
+    </div>
+    <p class="section-label">Joint-signing analogy · 不是 FD 产品机制</p>
+    <p>可以借“联名户口的签署权限”理解多签，但不类比银行法律、利息或存款期限。下面<strong>明确假设三个位置配置不同公钥</strong>，Alice / Bob / John 只是帮助理解的名字。</p>
+    <div class="guide-diagram" role="img" aria-label="三个位置分别配置Alice Bob John的不同公钥。门槛一任意一位置合格，门槛二任意两位置，门槛三全部三位置。任意一位置不等于Alice必须签名。">
+      <div class="guide-step"><strong>Alice / Bob / John：三个不同的公钥配置</strong><p>每个被计入的位置仍须公钥哈希匹配、对应交易签名有效。</p></div>
+      <div class="guide-arrow">↓ 创建时选择门槛（概念配置）</div>
+      <div class="guide-step"><strong>threshold = 1 → 1-of-3：任意一个位置合格</strong><p>threshold = 2 → 2-of-3：任意两个位置合格<br>threshold = 3 → 3-of-3：三个位置全部合格</p></div>
+    </div>
+    <div class="guide-qa">
+      <p><strong>“Either one” ≠ “一定 Alice 签”：</strong>三个位置都配置时，门槛 1 也允许其他配置位置满足。官方例子没有 Alice 必须参加的附加条件。</p>
+      <p><strong>公钥位置不等于自然人人数：</strong>原文没有额外保证三个配置哈希彼此不同，也没有证明密钥分别由不同人持有。上述人数类比以不同公钥为前提。</p>
+      <p><strong>签名不是收款身份：</strong>它用于授权本次花费；钱最终给谁要看新输出，不一定给签名者自己。</p>
+    </div>
+    <p class="guide-note" style="margin-top:3mm;">依据：<a href="https://docs.utxocompiler.com/boilerplate-contracts/accumulatorMultiSig">MultiSig 的 total / threshold / masks</a> · <a href="https://docs.utxocompiler.com/tutorials/tutorial-2-counter#key-function-analysis">官方 Counter 状态核对</a> · <a href="../utxo-compiler/OFFICIAL-COUNTER.md">官方 Counter 既有笔记</a> · <a href="../utxo-compiler/MULTISIG.md">本次问答归档</a>。本页没有采用历史自定义 Counter 的付款计数模型。</p>
+    <div class="page-footer">MultiSig vs Counter · 17 Dec 2026 · Conceptual comparison, not new test results</div><div class="page-number">24</div>
+  </section>
+  <section class="page guide" id="multisig-max-output">
+    <p class="eyebrow">Source-based inference · old input and new output permissions · 17 Dec 2026</p>
+    <h2>三人多签转给 Max，不自动继承多签</h2>
+    <div class="callout"><strong>用户例子 / 明确假设：</strong>旧 UTXO 为 10 TBC，三个不同公钥分别对应 Alice、Bob、John，threshold = 3；全部转给 Max、无找零，暂忽略手续费。<strong>仅示意权限变化，未构造、签名、执行或广播这笔交易。</strong></div>
+    <div class="guide-diagram" role="img" aria-label="旧十TBC输出需要Alice Bob John三人签名。满足旧输出条件后完整花费，创建Max的新输出。若新脚本为Max的P2PKH，以后由Max签；若明确设置新多签，则以后按新多签规则。旧多签条件不会自动继承。">
+      <div class="guide-step"><strong>旧 UTXO：10 TBC + 3-of-3 锁定脚本</strong><p>必须满足 Alice / Bob / John 三个配置位置的签名条件。</p></div>
+      <div class="guide-arrow">↓ 三人授权同一笔花费交易</div>
+      <div class="guide-step"><strong>旧输出完整花费 → 创建给 Max 的新输出</strong><p>新输出的锁定脚本由钱包 / 交易构造工具设置，不是从旧输入自动复制。</p></div>
+      <div class="guide-arrow">↓ 看新 output 实际采用什么脚本</div>
+      <div class="guide-pair">
+        <div class="guide-step"><strong>新脚本 = Max 的 P2PKH</strong><p>Max 以后提供自己的公钥与本次交易签名。<br>不再要求原先三人签名。</p></div>
+        <div class="guide-step"><strong>新脚本 = 新多签实例</strong><p>以后须满足该新实例配置的公钥与门槛。<br>是明确设置，不是自动继承。</p></div>
+      </div>
+    </div>
+    <div class="guide-qa">
+      <p><strong>一句话：</strong>旧脚本决定“这次谁能花”，新脚本决定“以后谁能花”。</p>
+      <p><strong>源码推导的依据：</strong>官方 MultiSig 只验证所选位置、公钥哈希、签名及门槛；没有要求下一输出继续多签，也没有读取 BVM.outputsHash 来绑定新输出模板。不能把这点推广到所有自定义多签合约。</p>
+      <p><strong>金额与手续费：</strong>10 → 10 是忽略费用的说明图。实际全额给 Max 时仍需另行处理手续费；本页不是可广播的交易布局。</p>
+    </div>
+    <p class="section-label">Outcome / limitation / planned next step</p>
+    <table>
+      <thead><tr><th style="width:24%;">分类</th><th>本次状态</th></tr></thead>
+      <tbody>
+        <tr><td>学习成果 / 研究</td><td>17 Dec 归档官方规则、threshold 时机、累计值生命周期、联名类比及 Max 例子的说明图，方便复习和口述。</td></tr>
+        <tr><td>验证边界</td><td>本页 Max 交易未执行。后续 MultiSig 原文已诊断，见第 26–27 页；Atomic Swap 历史 20/20 不作本课证据。没有真实钱包、API、广播或 migration。</td></tr>
+        <tr><td>后续执行状态</td><td>原文诊断正例 0/12，见第 26–27 页；授权的独立兼容版 208/208，见第 28–29 页。官方原文保留，不把兼容结果写成原版通过。</td></tr>
+        <tr><td>范围决定</td><td>先完成 UTXO Compiler 学习；Bridge、双链交换协调与真实多签产品留待后续阶段，不扩展本次实现。</td></tr>
+      </tbody>
+    </table>
+    <p class="guide-note" style="margin-top:3mm;">依据（17 Dec 核对）：<a href="https://docs.utxocompiler.com/boilerplate-contracts/accumulatorMultiSig">官方 MultiSig 完整原文</a> · <a href="https://docs.utxocompiler.com/how-to-deploy-and-call-a-contract#call-example">调用时设置 recipientScript 的输出</a> · <a href="https://docs.utxocompiler.com/tutorials/tutorial-1-p2pkh">P2PKH</a> · <a href="../utxo-compiler/MULTISIG.md">完整学习笔记</a>。没有把示例存在当作正式产品、网络部署或原版运行通过。</p>
+    <div class="page-footer">New output permissions · 17 Dec 2026 · Hypothetical example; no transaction executed</div><div class="page-number">25</div>
+  </section>
+  <section class="page guide" id="multisig-compile-abi">
+    <p class="eyebrow">Original compiler execution · artifact inspection · 17 Dec 2026</p>
+    <h2>原文编译成功，先读清楚 9 项 ABI</h2>
+    <div class="callout"><strong>实际执行：</strong>官方 MultiSig 原文 + 原版 v1.0.0 + <code>--asa</code>，编译退出 0 并生成 JSON，<strong>6 条警告</strong>。没有添加 Return、删除检查或应用任何旧实验补丁。编译成功不等于可用；SDK 正例失败见第 27 页。</div>
+    <p><strong>ABI 是资料排放说明，不是三个数组对象直接放上链。</strong>本次产物将三个数组各展开为三项；实例公钥哈希与门槛填入锁定脚本，花费参数按 unlock.main 提供。</p>
+    <div class="guide-diagram" role="img" aria-label="原文main接收签名公钥开关三个三项数组。锁定模板填addr0 addr1 addr2和threshold；解锁模板按sig0 sig1 sig2 pub0 pub1 pub2 mask0 mask1 mask2压栈。mask2在栈顶，首先被处理。">
+      <div class="guide-step"><strong>main(sigs: hex[3], pubKeys: hex[3], masks: bool[3])</strong><p>JSON ABI 与这三个参数一致；原文按 i = 2 → 1 → 0 处理。</p></div>
+      <div class="guide-arrow">↓ 创建实例：填完 lock.hex 的四个占位符</div>
+      <div class="guide-step"><strong>self.addr0 / self.addr1 / self.addr2 / self.threshold</strong><p>产物把 addr[i] 展平为 addr0…2；哈希编码成完整数据 push，门槛小整数用最小 opcode。</p></div>
+      <div class="guide-arrow">↓ 花费时按 unlock.main 展开 9 项，左底右顶</div>
+      <div class="guide-step"><strong style="font-size:9pt;">sig0 → sig1 → sig2 → pub0 → pub1 → pub2 → mask0 → mask1 → mask2</strong><p>mask2 最后压入，最先读取；不能只交签名，也不能颠倒参数组。</p></div>
+    </div>
+    <p class="section-label">Observed artifacts · 不是猜测 JSON 字段</p>
+    <table>
+      <thead><tr><th style="width:29%;">观察项</th><th>本次证据 / 解释</th></tr></thead>
+      <tbody>
+        <tr><td>数组 token</td><td>模板使用 [0x00] / [0x51] / [0x52]；本地映射为位置 0 / 1 / 2，不把 0x51 当 81。</td></tr>
+        <tr><td>6 条编译警告</td><td>3 条 total 的 scope cleanup 栈位置警告；2 条循环生成元素提示；1 条 i rebinding。保留原始日志，不能说无警告或已修复。</td></tr>
+        <tr><td>本地夹具保护</td><td>threshold 限 1…3，三个测试公钥不同；这是本地样本配置，不是给官方脚本增加身份认证或新规则。</td></tr>
+        <tr><td>签名与上下文</td><td>SDK 1.0.31，flags 870366；每份签名进入合约 VM 前独立 sighash.verify。合成 version 10，输入 10000 / 输出 9000 raw units，非钱包资金。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-qa"><p><strong>适配器错误单独纠正：</strong>首轮把门槛 1…3 编为单字节数据 push，导致全未选样本在 chunk 83 报 MINIMALDATA。仅把本地实例化改为 OP_1…OP_3 后另跑并保存新日志；官方源码 / 产物未变。该错误不能算成官方 Compiler 缺陷。</p><p><strong>执行范围：</strong>现有镜像、两个顺序临时容器，1 CPU / 128 MiB、无网络、自动删除。没有 Compose、migration、真实钱包、API、广播或 debugger；密钥及完整签名交易不落盘。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">源码 SHA 52b28891…e2fa31a；原版 binary 30fd6514…0ff2221c；产物 d5bc76ba…497fd3a。<a href="https://docs.utxocompiler.com/boilerplate-contracts/accumulatorMultiSig">官方原文 / --asa 要求</a> · <a href="../utxo-compiler/contracts/official/accumulatorMultiSig.ct">保存的原文</a> · <a href="../utxo-compiler/scripts/compile-official-multisig.mjs">可复现编译</a> · <a href="../utxo-compiler/MULTISIG.md">完整命令 / 学习笔记</a>。</p>
+    <div class="page-footer">MultiSig compilation and ABI · 17 Dec 2026 · Exit 0, six warnings; original unchanged</div><div class="page-number">26</div>
+  </section>
+  <section class="page guide" id="multisig-runtime-diagnosis" style="font-size:9pt;line-height:1.35;">
+    <p class="eyebrow">Actual SDK VM diagnosis · failed positives · 17 Dec 2026</p>
+    <h2>正例 0/12：分支清理后，下一轮栈错位</h2>
+    <div class="callout"><strong>实际结果：</strong>最终 29 个场景全部被拒绝；12 个按源码门槛应接受的配置，<strong>接受 0/12</strong>，诊断命令退出 1。17 个应拒负例只是布尔结果一致，不是“17 个安全防线验通”。未修改官方源码或 Compiler。</div>
+    <div class="guide-diagram" role="img" aria-label="三人全选的实际轨迹：位置2签名和哈希通过，total加一放入辅助栈。chunk20的DROP删除下一mask，后续取数错位。chunk42检查签名时栈顶两项都是签名，第二份签名被当公钥，报PUBKEYTYPE，尚未到最终门槛。">
+      <div class="guide-step"><strong>threshold = 3，masks = [1,1,1]，三份签名独立有效</strong><p>位置 2 的哈希、chunk 15 的签名检查通过；total 0→1 放进辅助栈。</p></div>
+      <div class="guide-arrow">↓ chunk 19 后主栈（左底右顶）</div>
+      <div class="guide-step"><strong style="font-size:9pt;">sig0 · sig1 · pub0 · pub1 · mask0 · mask1</strong><p>辅助栈里为累计值 1。下一轮应使用 mask1、pub1、sig1。</p></div>
+      <div class="guide-arrow">↓ chunk 20：OP_DROP 删去 mask1</div>
+      <div class="guide-step"><strong style="font-size:9pt;">sig0 · sig1 · pub0 · pub1 · mask0 → 后续读取错位</strong><p>下一轮哈希取到 pub0；chunk 41 后，CHECKSIG 的两项变成 sig0、sig1。</p></div>
+      <div class="guide-arrow">↓ chunk 42 把签名当公钥</div>
+      <div class="guide-fail"><strong>SCRIPT_ERR_PUBKEYTYPE</strong>没有到达最终门槛比较。标签轨迹只保存参数名称与数量，不包含签名值或密钥。</div>
+    </div>
+    <p class="section-label">29 diagnostics · default flags 870366</p>
+    <table>
+      <thead><tr><th style="width:30%;">场景组</th><th>最终结果 / 可作何种结论</th></tr></thead>
+      <tbody>
+        <tr><td>3 个门槛 × 8 个 masks</td><td>24 组合中 12 正例均失败。000 到 chunk 86 的 NUMEQUALVERIFY；100 / 001 / 011 栈错误；010 / 110 SIG_NULLFAIL；101 / 111 PUBKEYTYPE。masks 按位置 0、1、2 书写。</td></tr>
+        <tr><td>错误签名方 / 哈希 / 空签名 / 公钥交换</td><td>4 个负例均提前在 chunk 42 PUBKEYTYPE；不能把它们当作各自预期检查已生效。</td></tr>
+        <tr><td>签名后修改输出</td><td>chunk 15 SIG_NULLFAIL；第一轮签名检查实际拒绝被改交易。</td></tr>
+        <tr><td>两轮记录不可混算</td><td>首轮适配器门槛编码错误已纠正，第 26 页说明。最终为新一轮 29 样本，不计成 58 个不同测试。</td></tr>
+      </tbody>
+    </table>
+    <div class="decision-box" style="padding:3mm 4mm;margin-top:3mm;"><h3>后续已授权修复 · 见第 28–29 页</h3><p>上述是原版诊断历史，未改写为成功。后续另建明确标注的兼容 .ct，原版 Compiler 编译后 SDK 回归 208/208。只解决该副本所测兼容行为，不等于修复 Compiler 通用生成器或验证链上安全；原文、产物与失败日志保留。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">最终结果：output/official-multisig/2026-12-17T11-48-30-316Z/diagnosis-2026-12-17T11-50-58-501Z/results.json。<a href="../utxo-compiler/scripts/diagnose-official-multisig.mjs">诊断脚本</a> · <a href="../utxo-compiler/evidence/2026-12-17-official-multisig.json">可追踪摘要</a> · <a href="../utxo-compiler/MULTISIG.md">完整表格 / 图解</a> · <a href="https://docs.utxocompiler.com/boilerplate-contracts/accumulatorMultiSig">官方规则</a>。仅离线合成交易；无真实资金、网络接受或安全审计证明。</p>
+    <div class="page-footer">MultiSig failed positive diagnosis · 17 Dec 2026 · 0/12 accepted; not a successful test suite</div><div class="page-number">27</div>
+  </section>
+  <section class="page guide" id="multisig-source-compat" style="font-size:9.3pt;line-height:1.4;">
+    <p class="eyebrow">User-authorized local source compatibility · 17 Dec 2026</p>
+    <h2>保留多签规则，调整 total 的栈生命周期</h2>
+    <div class="callout"><strong>完成结果：</strong>另建标注 LOCAL 的 .ct，原版 v1.0.0 加 --asa 编译成功，最终 SDK VM 208/208。<strong>官方原文与 Compiler 未改</strong>，不是官方补丁或通用代码生成器修复；原版 0/12 历史见上一页。</div>
+    <div class="guide-diagram" role="img" aria-label="兼容版把累计值留在辅助栈，先检查被选择位置的公钥哈希和签名，再加载累计值加一或加零。放回辅助栈并用Keep保留，避免误删下一mask。最后检查门槛，成功才Push一。">
+      <div class="guide-step"><strong>先验位置条件：哈希匹配 AND 签名有效</strong><p>total 暂留辅助栈，不先放进公钥 / 签名的操作栈。</p></div>
+      <div class="guide-arrow">↓ 条件完成后才 SetMain(total)</div>
+      <div class="guide-pair">
+        <div class="guide-step"><strong>条件成立</strong><p>total = total +1</p></div>
+        <div class="guide-step"><strong>条件不成立且 VM 继续</strong><p>total = total +0<br>非空坏签名仍可能先中止。</p></div>
+      </div>
+      <div class="guide-arrow">↓ SetAlt(total) + Keep(total)</div>
+      <div class="guide-step"><strong>放回累计值，标记跨子作用域保留</strong><p>不生成误删下一个 mask 的清理 DROP。三个位置的 ABI 和签名 / 哈希 / masks 条件不变。</p></div>
+      <div class="guide-arrow">↓ 所有位置结束：NumEqualVerify(total ≥ threshold, 1)</div>
+      <div class="guide-pass"><strong>门槛成功 → Push(1) → 主栈仅一项 01，辅助栈为空</strong>不足或验签失败会先中止，不能通过最终 Push 绕过检查。</div>
+    </div>
+    <p class="section-label">Three source changes · 无新增业务规则</p>
+    <table>
+      <thead><tr><th style="width:27%;">改动</th><th>范围 / 实际效果</th></tr></thead>
+      <tbody>
+        <tr><td>延后 SetMain</td><td>在条件之后才加载 total，避开当前 codegen 中错误的中间验签参数搬移；仍是同一 +1 / +0 和门槛。</td></tr>
+        <tr><td>两个 Keep(total)</td><td>官方定义的编译期保留标记，不新增链上判断；本次生成产物不再带原来六条分支末尾清理 DROP。</td></tr>
+        <tr><td>最终 Push(1)</td><td>仅在 NumEqualVerify 成功后补执行真值；不是删除安全检查。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-qa"><p><strong>中间失败保留：</strong>把 SetAlt 移到分支外时编译失败（找不到 total，1 error / 1 warning）；只加 Keep + Push 时编译成功但仅 140/208，仍有验签错位；最终再延后 SetMain 才 208/208。不同副本结果不混算。</p><p><strong>仍有 10 warnings：</strong>6 条 Keep 返回未使用、1 条 Push 返回未使用、2 条循环元素提示、1 条 i rebinding。total 清理栈位置警告消失，不等于无警告构建。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">依据：<a href="https://docs.utxocompiler.com/references/builtin-functions">Keep / SetMain / SetAlt / Push</a> · <a href="https://docs.utxocompiler.com/advanced/altstack-and-multi-function">官方栈机制</a>；本地组合非官方补丁。<a href="../utxo-compiler/contracts/compat/accumulator-multisig-minimal.ct">兼容源码</a> · <a href="../utxo-compiler/MULTISIG.md">完整图解 / 命令</a>。源码 1a590d2f…e4c9008；产物 0bd6cb22…d52cbac。</p>
+    <div class="page-footer">MultiSig local compatibility · 17 Dec 2026 · Original source and compiler preserved</div><div class="page-number">28</div>
+  </section>
+  <section class="page guide" id="multisig-compat-regression" style="font-size:9.3pt;line-height:1.4;">
+    <p class="eyebrow">Automated local SDK regression · 17 Dec 2026</p>
+    <h2>208/208：计数、拒绝原因和结束栈均核对</h2>
+    <div class="callout"><strong>实际验收：</strong>SDK 1.0.31，flags 870366，<strong>52 接受、156 按特定原因拒绝</strong>，命令退出 0。对每个有预期计数的样本核对比较前的实际 total；52 个成功样本主栈均严格只剩 01，辅助栈为空。</div>
+    <div class="guide-diagram" role="img" aria-label="三人全选且全部有效的实际回归样本，累计辅助栈数值从零到一二三，达到门槛三，成功返回单项真值。">
+      <div class="guide-step"><strong>实际样本：threshold = 3，masks [1,1,1]，全部签名有效</strong><p>辅助栈累计值记录：0 → 1 → 2 → 3</p></div>
+      <div class="guide-arrow">↓ 实际进入门槛比较：3 ≥ 3</div>
+      <div class="guide-pass"><strong>接受：主栈 [01]，辅助栈 []</strong>不是只看“没有异常”，同时检查状态数值与成功结束形态。</div>
+    </div>
+    <p class="section-label">Coverage · final copy only</p>
+    <table>
+      <thead><tr><th style="width:34%;">覆盖范围</th><th>数量 / 结果</th></tr></thead>
+      <tbody>
+        <tr><td>3 门槛 × 8 masks × 8 有效 / 空签名组合</td><td>192：48 接受，144 门槛拒绝；逐项核对实际累计值。</td></tr>
+        <tr><td>错误签名方（3）+ 签名后改输出（3）+ 公钥交换（1）</td><td>7：SIG_NULLFAIL，确认到达对应验签拒绝。</td></tr>
+        <tr><td>一个哈希不匹配但签名对该公钥有效</td><td>6：门槛 3 的三个样本计数 2 并拒绝；门槛 2 的三个样本计数 2 并接受。</td></tr>
+        <tr><td>未选位置放无效数据 / 全部未选</td><td>2：前者其余两位有效而接受，后者计数 0、门槛拒绝；未选数据不误计票。</td></tr>
+        <tr><td>门槛 2、三位全选，一份非空签名无效</td><td>1：即使另外两位正确，仍触发 SIG_NULLFAIL；不能承诺自动忽略坏签名。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-diagram" role="img" aria-label="固定SDK默认NULLFAIL下，选中位置的空签名返回假可不计票继续，而非空无效签名可直接中止；两种失败不能混为总是加零。">
+      <div class="guide-step"><strong>补清楚“无效签名 = 0 票”的边界</strong><p>空签名 → CheckSig 为假，可走 +0 → 最后比较门槛<br>非空坏签名 → 默认 NULLFAIL 可能直接中止，不再累计</p></div>
+    </div>
+    <div class="decision-box" style="padding:3mm 4mm;margin-top:3mm;"><h3>当前结论与后续</h3><p>兼容副本在所测场景通过，不是官方发布、链上部署、完整安全审计或 Compiler 全面修复。原文 0/12 历史保留，本轮只核对原文未改，没有重跑全部原版场景。拿到官方源码后再复核方向；不用于真实资金，不推进 Bridge。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">最终 208 场景位于 output/multisig-compat/2026-12-17T12-43-30-998Z/runtime-2026-12-17T12-43-51-189Z/results.json。<a href="../utxo-compiler/scripts/verify-multisig-compat.mjs">回归脚本</a> · <a href="../utxo-compiler/evidence/2026-12-17-multisig-compat.json">证据摘要</a> · <a href="../utxo-compiler/MULTISIG.md">学习笔记</a>。临时容器限资源 / 无网络 / 自动删除；无真实钱包、API、广播、Compose、migration、debugger 或二进制修改。</p>
+    <div class="page-footer">MultiSig SDK regression · 17 Dec 2026 · 208/208; 52 accepted, 156 expected rejections</div><div class="page-number">29</div>
+  </section>
+  <section class="page guide" id="timed-commit-rules" style="font-size:9.3pt;line-height:1.4;">
+    <p class="eyebrow">Official-source research · conceptual branch diagram · 18 Dec 2026</p>
+    <h2>Timed Commit：揭示秘密，或双方都签名</h2>
+    <div class="callout"><strong>学习成果：</strong>这份官方示例定义两条花费路线，不是 Counter，也不是 Bridge。<strong>源码没有时间判断</strong>，不能凭 Timed 这个名称说到期自动退款、罚没，或 Bob 可单独花费。规则图不是本地执行成功证明。</div>
+    <p><strong>nonce 是秘密字节串：</strong>创建实例时将其 SHA-256 哈希固定在锁定脚本；以后走揭示分支才提供原始字节。本例的 Alice / Bob 是官方源码中的两个公钥角色，不是真实钱包观察。</p>
+    <div class="guide-diagram" role="img" aria-label="创建输出前固定秘密哈希、Alice和Bob公钥。花费时提交秘密、Alice签名、Bob签名与path。path为一时丢弃Bob签名，核对秘密哈希与Alice签名；其他path丢弃秘密，核对Alice和Bob两个签名。没有期限判断。">
+      <div class="guide-step"><strong>创建实例：aliceHash + Alice 公钥 + Bob 公钥</strong><p>SDK 填入完整数据 push，得到锁定脚本；没有 deadline 字段。</p></div>
+      <div class="guide-arrow">↓ 花费：aliceNonce → aliceSig → bobSig → path</div>
+      <div class="guide-step"><strong>path == 1？</strong><p>只按此数值选择路线，不比较当前时间。</p></div>
+      <div class="guide-arrow">↓ 是 / 否</div>
+      <div class="guide-pair">
+        <div class="guide-step"><strong>是：揭示分支</strong><p>丢弃 bobSig，不检查它。<br>↓<br>SHA256(nonce) = aliceHash？<br>↓<br>Alice 的交易签名有效？</p></div>
+        <div class="guide-step"><strong>否：双方签名分支</strong><p>丢弃 aliceNonce，不检查它。<br>↓<br>Alice 的交易签名有效？<br>↓<br>Bob 的交易签名有效？</p></div>
+      </div>
+      <div class="guide-arrow">↓ 必要检查失败 → 拒绝；全部满足 → 源码检查完成</div>
+      <div class="guide-fail"><strong>仍需通过 VM 最终结果检查</strong>原版产物完成必要检查后空栈，8 个预期正例全部拒绝，见第 31 页。后续独立兼容副本见第 33 页，不改写原版结果。</div>
+    </div>
+    <p class="section-label">Plain-language example · 直接代入官方条件</p>
+    <div class="guide-qa"><p><strong>Alice 知道匹配的秘密并签名：</strong>path=1 的源码条件可完成；Bob 签名不影响这条路线。</p><p><strong>不提供匹配的秘密：</strong>可选择 else，但必须 Alice 与 Bob 都签名；不是 Bob 一个人在“到期后”领取。</p><p><strong>为什么没有时间线？</strong>完整原文没有 locktime / sequence 读取或超时比较；当前官方描述是否另有对应实现尚未确认，不补写业务语义。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">依据（18 Dec 核对）：<a href="https://docs.utxocompiler.com/boilerplate-contracts/timedCommit">官方 Timed Commit 完整示例</a> · <a href="../utxo-compiler/contracts/official/timedCommit.ct">未改原文</a> · <a href="../utxo-compiler/TIMED-COMMIT.md">完整图解、参数说明与复现命令</a>。这只是本项目选择的下一学习示例，不代表官方课程顺序；本课不进入 Bridge 或真实部署。</p>
+    <div class="page-footer">Timed Commit source rules · 18 Dec 2026 · No deadline predicate in this example</div><div class="page-number">30</div>
+  </section>
+  <section class="page guide" id="timed-commit-diagnosis" style="font-size:9.2pt;line-height:1.35;">
+    <p class="eyebrow">Actual original compilation and SDK diagnosis · 18 Dec 2026</p>
+    <h2>编译退出 0；8 个正例最终空栈而拒绝</h2>
+    <div class="callout"><strong>原版诊断历史：</strong>原版 v1.0.0 编译官方原文成功，日志为空。SDK 1.0.31 / flags 870366 的 19 个场景中，<strong>正例接受 0/8</strong>，11 个负例在预期的具体检查拒绝；诊断退出 1。本轮重放仍相同，不是通过 19/19；后续独立兼容副本见第 33 页。</div>
+    <div class="guide-diagram" role="img" aria-label="本地实际轨迹：揭示正例通过秘密哈希与Alice验签；另一个分支通过Alice和Bob验签。CheckSigVerify成功时消耗输入但无返回值，因此最终主栈为空，SDK报EVAL_FALSE_NO_RESULT。">
+      <div class="guide-pair">
+        <div class="guide-step"><strong>揭示正例：3 个</strong><p>哈希相等 → Alice 验签成功<br>chunk 9 后主栈 []</p></div>
+        <div class="guide-step"><strong>双方签名正例：5 个</strong><p>Alice → Bob 验签都成功<br>chunk 17 后主栈 []</p></div>
+      </div>
+      <div class="guide-arrow">↓ CheckSigVerify 成功时不返回真值</div>
+      <div class="guide-step"><strong>最终主栈 []，辅助栈 []</strong><p>“检查未报错”不等于“整段脚本返回成功”。</p></div>
+      <div class="guide-arrow">↓ SDK verify 最终结果判断</div>
+      <div class="guide-fail"><strong>SCRIPT_ERR_EVAL_FALSE_NO_RESULT → 8/8 正例拒绝</strong>没有偷偷追加真值、改原文或用以前的兼容结果代替。</div>
+    </div>
+    <table>
+      <thead><tr><th style="width:35%;">实际覆盖</th><th>观察 / 边界</th></tr></thead>
+      <tbody>
+        <tr><td>揭示正例 3 个</td><td>locktime 0 / 500 / 0xffffffff；Bob 参数为有效 / 空 / 无效字节，均完成哈希和 Alice 验签后空栈。</td></tr>
+        <tr><td>双方签名正例 5 个</td><td>path 0 / 2 / 16 / -1，以及错误 nonce；均两次验签成功后空栈。说明 else 不是只指 path=0。</td></tr>
+        <tr><td>11 个负例</td><td>1 个错误秘密：EQUALVERIFY；7 个错误签名方、交换签名或改输出：SIG_NULLFAIL；3 个空签名：CHECKSIGVERIFY。</td></tr>
+        <tr><td>ABI 实读</td><td>4 项参数 / 三个实例占位符均核对。路径用最小数值 opcode，其他项保留空槽；私钥和完整交易不落盘。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-qa"><p><strong>工具错误已独立纠正：</strong>首轮 smallInt(-1) 与数据 push 名称显示导致 harness 中断；仅改本地适配器为 OP_1NEGATE 与安全 opcode 映射后另跑完整 19 场景，不算 Compiler 缺陷。</p><p><strong>时间测试不夸大：</strong>改变 nLockTime 只观察这些合成交易的脚本检查轨迹；未验证区块时间、交易 finality、网络接受或到期机制。</p></div>
+    <div class="decision-box" style="padding:3mm 4mm;margin-top:3mm;"><h3>后续授权结果 · 原版历史不覆盖</h3><p>另建 LOCAL 副本仅补最终真值，编译成功（1 warning），本地 SDK 100/100，见第 33 页。原文与 Compiler 不变；没有添加期限、罚没或收款人规则。不是官方补丁、生产安全或链上接受证明。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">实际结果：output/timed-commit/2026-12-18T03-14-53-335Z/diagnosis-2026-12-18T03-17-04-848Z/results.json。源码 SHA 6e1a3725…764a9c2；产物 0e1e5e54…0a40500。<a href="../utxo-compiler/evidence/2026-12-18-timed-commit.json">证据摘要</a> · <a href="../utxo-compiler/scripts/diagnose-timed-commit.mjs">可复现诊断</a> · <a href="https://docs.utxocompiler.com/references/builtin-functions#_2-checksigverify">官方 CheckSigVerify</a>。编译容器限 1 CPU / 128 MiB、无网络 / 自动删除；本地 VM 不是链上验收。</p>
+    <div class="page-footer">Timed Commit failed positive diagnosis · 18 Dec 2026 · 0/8 accepted; original unchanged</div><div class="page-number">31</div>
+  </section>
+  <section class="page guide" id="timed-commit-qa" style="font-size:9.3pt;line-height:1.35;">
+    <p class="eyebrow">Official-source Q&amp;A review · conceptual flow · 18 Dec 2026</p>
+    <h2>谁选路线？秘密 S 又是谁准备的？</h2>
+    <div class="callout"><strong>学习澄清：</strong>P2PKH、Accumulator MultiSig、Timed Commit 是独立规则，不自动依次调用。Timed Commit 是“秘密 + Alice 签名”或“Alice / Bob 双签”的组合；选择路线不等于获得花费权限。</div>
+    <div class="guide-diagram" role="img" aria-label="调用方链下准备秘密S，计算哈希H。创建输出固定H和Alice Bob公钥，不自动生成秘密。将来花费者提交path选择揭示秘密加Alice签名，或者Alice和Bob双签。分享秘密仍不替代Alice签名。">
+      <div class="guide-step"><strong>希望以后能揭示：先准备 / 取得秘密 S</strong><p>S 是字节串，常用十六进制显示；不是 Alice 私钥。官方示例未规定固定长度或生成算法。</p></div>
+      <div class="guide-arrow">↓ 链下计算 H = SHA256(S)</div>
+      <div class="guide-step"><strong>创建输出：固定 H + Alice 公钥 + Bob 公钥</strong><p>固定的是 H，不是把 S 写入锁定脚本。合约没有生成 S 的代码。</p></div>
+      <div class="guide-arrow">↓ 以后：构造花费交易的调用方提供 path</div>
+      <div class="guide-pair">
+        <div class="guide-step"><strong>path = 1</strong><p>提交 S，哈希须匹配 H<br>AND Alice 签名有效</p></div>
+        <div class="guide-step"><strong>path ≠ 1</strong><p>Alice 签名有效<br>AND Bob 签名有效</p></div>
+      </div>
+      <div class="guide-arrow">↓ 任一必要条件失败 → 拒绝；不是选了路线就有权限</div>
+      <div class="guide-step"><strong>Alice 把 S 分享给 Bob，不等于把私钥 / 签名权限交给他</strong><p>Bob 知道 S，仍不能代替 Alice 对本次交易签名。</p></div>
+    </div>
+    <table>
+      <thead><tr><th style="width:30%;">疑问</th><th>依据官方检查规则的回答</th></tr></thead>
+      <tbody>
+        <tr><td>谁创建谁就知道 S？</td><td>不一定。构造输出只需 H 等实例数据；别人仅给 H 也能创建，但创建者不一定知道 S。Alice 自己生成 S 才因此知道它。</td></tr>
+        <tr><td>创建时会自动生成 S？</td><td>这份合约不会。官方未提供 / 证明将生成 S 与创建输出包装成一次操作的工具流程。</td></tr>
+        <tr><td>普通 P2PKH 必须经过它？</td><td>不需要。普通 P2PKH 检查公钥哈希与签名；本例双签分支也没有调用 Accumulator 的 total / threshold。</td></tr>
+        <tr><td>图中是谁规定条件？</td><td>开发者在源码定义条件，创建输出时脚本已固定；调用方选 path，执行环境检查条件。不是节点替调用方挑路线。</td></tr>
+      </tbody>
+    </table>
+    <p class="guide-note" style="margin-top:3mm;">本页是官方源码分工的概念解释，不是创建工具、真实资金或链上部署验收；未保存秘密值或私钥。依据：<a href="https://docs.utxocompiler.com/boilerplate-contracts/timedCommit">Timed Commit</a> · <a href="https://docs.utxocompiler.com/tutorials/tutorial-1-p2pkh">P2PKH</a> · <a href="https://docs.utxocompiler.com/boilerplate-contracts/accumulatorMultiSig">Accumulator MultiSig</a> · <a href="../utxo-compiler/TIMED-COMMIT.md">完整问答</a>。没有根据 Timed 名称添加时间规则。</p>
+    <div class="page-footer">Timed Commit Q&amp;A · 18 Dec 2026 · Source-based explanation</div><div class="page-number">32</div>
+  </section>
+  <section class="page guide" id="timed-commit-compat" style="font-size:9.2pt;line-height:1.35;">
+    <p class="eyebrow">Local source compatibility · SDK regression · 18 Dec 2026</p>
+    <h2>仅补最终真值，兼容副本 100/100</h2>
+    <div class="callout"><strong>完成结果：</strong>原文及 Compiler 未改。LOCAL 副本仅增加末尾 Push(1)，编译成功，仍 <strong>1 warning</strong>。SDK 1.0.31 / flags 870366，100/100：<strong>17 接受、83 按特定检查拒绝</strong>，命令退出 0。不是官方发布或通用 Compiler 修复。</div>
+    <div class="guide-diagram" role="img" aria-label="两条路线的原有哈希与签名检查保留。检查失败VM中止，无法执行末尾Push。检查成功后本地兼容版新增Push一，主栈只剩01辅助栈为空，SDK接受。">
+      <div class="guide-step"><strong>原条件不变：秘密 + Alice 签名，或 Alice / Bob 双签</strong><p>ABI / unlock 完全相同；产物逐字节断言仅在原版 lock.hex 后增加 51（OP_1）。</p></div>
+      <div class="guide-arrow">↓ 执行所选分支的全部必要检查</div>
+      <div class="guide-pair">
+        <div class="guide-fail"><strong>检查失败</strong>VM 当场中止<br>到不了最终 Push</div>
+        <div class="guide-pass"><strong>检查成功</strong>新增 Push(1)<br>主栈 [01]、辅助栈 []</div>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th style="width:35%;">实际回归覆盖</th><th>结果 / 核对项</th></tr></thead>
+      <tbody>
+        <tr><td>90 个矩阵场景</td><td>5 个 path（-1 / 0 / 1 / 2 / 16）× 秘密匹配与否 × Alice 的有效 / 空 / 错签名 × Bob 的三种签名。11 接受、79 拒绝。</td></tr>
+        <tr><td>10 个定向场景</td><td>忽略非本路线数据 2；两路交换签名 / 签名后改输出 4；两路 locktime 500 / 0xffffffff 共 4。6 接受、4 拒绝。</td></tr>
+        <tr><td>所有成功场景</td><td>17 个均严格单项 01、辅助栈空；每个场景均核对成功哈希 / 验签次数，不仅比较布尔值。</td></tr>
+        <tr><td>83 个拒绝的具体原因</td><td>9 EQUALVERIFY、35 CHECKSIGVERIFY、39 SIG_NULLFAIL，逐例符合预期；不是统一提前空栈失败。</td></tr>
+        <tr><td>原版重新诊断</td><td>19 场景仍正例 0/8，退出 1。与兼容版 100/100 分开，不汇总成 119/119。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-qa"><p><strong>保留 1 warning：</strong>Push 返回值未使用；没有宣称无警告。首轮本地 harness 把 SDK Stack 当数组导致中断，改用 stacktop(-1) 后完整重跑；不计为 Compiler 缺陷或额外 100 个测试。</p><p><strong>限资源与隐私：</strong>现有镜像，两个顺序无网络临时容器，1 CPU / 128 MiB、自动移除。VM 仅合成交易，临时密钥 / 秘密 / 签名值和完整交易不落盘；无钱包、API、广播、Compose、migration 或 debugger 补丁。</p></div>
+    <div class="decision-box" style="padding:3mm 4mm;margin-top:3mm;"><h3>当前边界 / 下一步</h3><p>修复的是这个独立副本的所测结束行为，没有新增 deadline、付款、收款人或 Counter。locktime 变化只是脚本样本，不是时间锁 / 网络最终性证明。等待官方源码复核；继续 UTXO Compiler 学习，不推进 Bridge 或真实资金部署。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">本轮结果：output/timed-commit-compat/2026-12-18T04-49-53-379Z/runtime-2026-12-18T04-51-50-397Z/results.json。源码 SHA 2dc04066…f82baba2；产物 110f892d…792036a5。<a href="../utxo-compiler/evidence/2026-12-18-timed-commit-compat.json">独立证据</a> · <a href="../utxo-compiler/scripts/verify-timed-commit-compat.mjs">回归脚本</a> · <a href="../utxo-compiler/TIMED-COMMIT.md">笔记 / 全部边界</a> · <a href="https://docs.utxocompiler.com/references/builtin-functions">官方 Push / CheckSigVerify</a>。</p>
+    <div class="page-footer">Timed Commit LOCAL compatibility · 18 Dec 2026 · 100/100; 17 accepted, 83 expected rejections</div><div class="page-number">33</div>
+  </section>
+  <section class="page guide" id="timed-commit-alice-bob-examples" style="font-size:9.3pt;line-height:1.35;">
+    <p class="eyebrow">Dialogue diagrams preserved · source-based examples · 18 Dec 2026</p>
+    <h2>Alice／Bob：三种情况，谁需要提供什么？</h2>
+    <div class="callout"><strong>图中共同假设：</strong>旧输出已固定 H、Alice 公钥、Bob 公钥，且 H = SHA256(S)。以下只演绎官方源码条件，不是实际交易或新测试；原版执行失败见第 31 页，独立兼容回归见第 33 页。</div>
+    <div class="guide-diagram" role="img" aria-label="三个独立合约示例，不是顺序或嵌套。P2PKH检查公钥哈希与签名；Accumulator MultiSig按所选位置累计并比较门槛；Timed Commit为秘密加Alice签名或者Alice和Bob双签。">
+      <div class="guide-step"><strong>三份独立示例：不是 P2PKH → MultiSig → Timed Commit 依次执行</strong></div>
+      <div class="guide-arrow">↓ 各自定义不同的花费规则</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:2mm;">
+        <div class="guide-step" style="padding:2mm;"><strong>P2PKH</strong><p>公钥哈希匹配<br>+ 交易签名有效</p></div>
+        <div class="guide-step" style="padding:2mm;"><strong>Accumulator</strong><p>所选有效位置累计<br>≥ threshold</p></div>
+        <div class="guide-step" style="padding:2mm;"><strong>Timed Commit</strong><p>秘密 + Alice 签名<br>或 Alice／Bob 双签</p></div>
+      </div>
+    </div>
+    <p class="section-label">A · Alice 有秘密，也愿意签名</p>
+    <div class="guide-diagram" role="img" aria-label="Alice选择path一，提供匹配秘密和本次交易签名。秘密哈希匹配且Alice验签有效后，这条路线的源码条件完成；Bob签名不参与。">
+      <div class="guide-step"><strong>Alice 构造调用：path = 1</strong><p>提交 S + Alice 对本次交易的签名；仍按 ABI 保留 Bob 参数槽。</p></div>
+      <div class="guide-arrow">↓ 删除 Bob 签名槽 → SHA256(S) 等于旧 H？</div>
+      <div class="guide-step"><strong>再检查 Alice 签名有效？</strong><p>两项满足 → 这条路线的源码条件完成，不需要 Bob 签名。</p></div>
+    </div>
+    <p class="section-label">B · 不提供匹配秘密，但 Alice／Bob 都同意</p>
+    <div class="guide-diagram" role="img" aria-label="调用方选择path不等于一，nonce被删除，先检查Alice签名，再检查Bob签名；两项满足则双方路线源码条件完成，不验证秘密。">
+      <div class="guide-step"><strong>调用方选择 path ≠ 1</strong><p>提交 Alice 签名 + Bob 签名；nonce 槽位被删除，不检查秘密。</p></div>
+      <div class="guide-arrow">↓ Alice 签名有效？ → Bob 签名有效？</div>
+      <div class="guide-step"><strong>两项满足 → 这条路线的源码条件完成</strong><p>不是等到过期才允许；当前示例没有时间谓词。</p></div>
+    </div>
+    <p class="section-label">C · Bob 收到 S，但没有 Alice 的有效签名</p>
+    <div class="guide-diagram" role="img" aria-label="Bob即使知道秘密，选path一仍缺Alice签名；选择其他path只有Bob签名也缺Alice签名。两路都不能只靠Bob的秘密或签名完成。">
+      <div class="guide-step"><strong>Bob 知道 S ≠ 能替 Alice 签署本次交易</strong><p>选择路线是提交参数，不是取得新的授权。</p></div>
+      <div class="guide-arrow">↓ Bob 尝试选择其中一条路线</div>
+      <div class="guide-pair">
+        <div class="guide-fail"><strong>path = 1</strong>秘密可以匹配<br>但 Alice 验签失败 → 拒绝</div>
+        <div class="guide-fail"><strong>path ≠ 1</strong>只有 Bob 的签名<br>仍缺 Alice 签名 → 拒绝</div>
+      </div>
+    </div>
+    <p class="guide-note" style="margin-top:2mm;">旧图仍保留：Alice / Bob 的 P2PKH 全景在第 04 页；Alice / Bob / John 多签及转给 Max 的新输出在第 23–25 页。本例没有调用 Accumulator 的 total / threshold。</p>
+    <p class="guide-note" style="margin-top:3mm;">依据：<a href="https://docs.utxocompiler.com/boilerplate-contracts/timedCommit">Timed Commit</a> · <a href="https://docs.utxocompiler.com/tutorials/tutorial-1-p2pkh">P2PKH</a> · <a href="https://docs.utxocompiler.com/boilerplate-contracts/accumulatorMultiSig">MultiSig</a> · <a href="../utxo-compiler/TIMED-COMMIT.md">对话图解与边界</a>。本页仅 18 Dec 文档补全，不新增测试或部署；MultiSig 非空坏签名可直接中止的执行边界仍见第 29 页。</p>
+    <div class="page-footer">Alice / Bob examples · 18 Dec 2026 · Conceptual; no transaction executed</div><div class="page-number">34</div>
+  </section>
+  <section class="page guide" id="timed-commit-secret-lifecycle" style="font-size:9.2pt;line-height:1.35;">
+    <p class="eyebrow">Dialogue diagrams preserved · preparation and disclosure · 18 Dec 2026</p>
+    <h2>秘密 S：先准备、存哈希，以后才揭示</h2>
+    <div class="callout"><strong>核心区别：</strong>S 是字节串，H = SHA256(S)。创建输出时固定 H，不是由 UTXO 自动产生 S。S 不是私钥，分享 S 不等于分享 Alice 的签名权限。本页为概念图，不是官方创建工具实测。</div>
+    <div class="guide-diagram" role="img" aria-label="Alice希望以后自己揭示，先准备或取得秘密S，计算哈希H，创建输出时只固定H和两份公钥，自己保管S；将来path一提交S和Alice本次交易签名，核对哈希和签名。">
+      <div class="guide-step"><strong>① 希望自己以后揭示：Alice 先准备／取得 S</strong><p>生成或取得秘密，与创建输出是不同动作；官方合约没有生成 S 的代码。</p></div>
+      <div class="guide-arrow">↓ ② 链下计算 H = SHA256(S)</div>
+      <div class="guide-step"><strong>③ 创建输出：金额 + 脚本（H、Alice 公钥、Bob 公钥）</strong><p>此时固定 H；S 自己保管，不在这一步写入锁定脚本。</p></div>
+      <div class="guide-arrow">↓ ④ 将来选 path = 1：提交原来的 S + Alice 签名</div>
+      <div class="guide-step"><strong>检查 SHA256(S) = 旧 H？再检查签名有效？</strong><p>提交的是 S，不是拿 H 代替 S。相关条件均须满足。</p></div>
+    </div>
+    <div class="guide-diagram" role="img" aria-label="创建者不必然知道秘密。Alice自己生成S因而知道S；别人仅给Alice哈希H也可用于构造输出，但不证明她知道S。">
+      <div class="guide-step"><strong>谁创建，谁就一定知道秘密吗？</strong></div>
+      <div class="guide-arrow">↓ 对照两种资料来源</div>
+      <div class="guide-pair">
+        <div class="guide-step"><strong>Alice 自己先生成 S</strong><p>因此知道 S<br>不是 UTXO 自动赋予她秘密。</p></div>
+        <div class="guide-step"><strong>别人只给 Alice 一个 H</strong><p>能填入输出的实例数据<br>但不证明 Alice 知道 S。</p></div>
+      </div>
+    </div>
+    <div class="guide-diagram" role="img" aria-label="Alice分享S给Bob，Bob可提供匹配哈希的秘密，但仍需Alice对本次交易的有效签名，不能只靠秘密独自满足揭示路线。">
+      <div class="guide-step"><strong>Alice 把 S 分享给 Bob → Bob 能提交匹配的秘密</strong><p>↓ 仍需 Alice 对本次交易的有效签名<br>只有 S 而没有该签名 → 不能独自完成揭示路线。</p></div>
+    </div>
+    <div class="guide-diagram" role="img" aria-label="秘密S和哈希H的十六进制外观。仅显示前面对话的公开教学值缩写，S示意为十六字节，SHA256结果三十二字节。不是官方规定的秘密长度，不是真实秘密。">
+      <div class="guide-step"><strong>S 的外观示意：<code>4a7c…fd35</code>（公开教学字节的缩写）</strong><p>该演示 S 为 16 字节；每两个十六进制字符表示一个字节。</p></div>
+      <div class="guide-arrow">↓ SHA256</div>
+      <div class="guide-step"><strong>H 的外观示意：<code>b078…5879</code>（32 字节哈希的缩写）</strong><p>省略号不能用作参数；16 字节只是演示，不是官方限制。公开演示值不可用于保护资产。</p></div>
+    </div>
+    <p class="guide-note" style="margin-top:3mm;">依据：<a href="https://docs.utxocompiler.com/boilerplate-contracts/timedCommit">官方 aliceNonce: hex / Sha256 检查</a> · <a href="../utxo-compiler/TIMED-COMMIT.md">完整问答、图解及页码索引</a>。没有真实秘密或私钥写入报告；没有声称工具已自动生成 S，没有新增期限、业务规则、测试或部署。</p>
+    <div class="page-footer">Secret / hash lifecycle · 18 Dec 2026 · Public illustrative abbreviations only</div><div class="page-number">35</div>
+  </section>
+  <section class="page guide" id="coin-toss-rules" style="font-size:9.2pt;line-height:1.35;">
+    <p class="eyebrow">Verified official-source research · conceptual flow · 18 Dec 2026</p>
+    <h2>Coin Toss：双方揭示，再选一方验签</h2>
+    <div class="callout"><strong>学习成果：</strong>官方原文已逐字核对，原版 Compiler 编译 exit 0，本地 SDK 36/36 符合预期。两份秘密均须匹配承诺，再选择 Alice 或 Bob 的一份签名。<strong>不是“两个人都签”，也未证明公平随机。</strong>无源码或二进制补丁，非链上验收。</div>
+    <div class="guide-diagram" role="img" aria-label="链下准备Alice秘密SA和Bob秘密SB，各做Hash256得到HA HB。输出固定两个哈希、两份公钥和特殊值N。调用时提交两个秘密和一份签名。先依次核对两个承诺，再看秘密相同或者Alice秘密等于N，成立验Bob签名，否则验Alice签名。原文已有Push一；本地成功例最终栈单个01，备用栈空。">
+      <div class="guide-pair">
+        <div class="guide-step"><strong>Alice：S_A → Hash256 → H_A</strong><p>H_A 固定为 self.aliceHash。</p></div>
+        <div class="guide-step"><strong>Bob：S_B → Hash256 → H_B</strong><p>H_B 固定为 self.bobHash。</p></div>
+      </div>
+      <div class="guide-arrow">↓ 准备输出的实例数据（生成 / 交换协议未由此示例定义）</div>
+      <div class="guide-step"><strong>固定 H_A、H_B、Alice 公钥、Bob 公钥、self.N</strong><p>self.N 是拿来与 Alice 揭示字节比较的特殊值；此处没有给默认值或生成算法。</p></div>
+      <div class="guide-arrow">↓ 将来调用 toss：S_A、S_B、sig（一份交易签名）</div>
+      <div class="guide-step"><strong>Hash256(S_A) = H_A？再检查 Hash256(S_B) = H_B？</strong><p>任一失败立即拒绝；不是选另一签名者就能绕过承诺。</p></div>
+      <div class="guide-arrow">↓ 两边都匹配后，比较 S_A = S_B OR S_A = self.N？</div>
+      <div class="guide-pair">
+        <div class="guide-step"><strong>条件成立</strong><p>CheckSigVerify(sig, Bob 公钥)</p></div>
+        <div class="guide-step"><strong>条件不成立</strong><p>CheckSigVerify(sig, Alice 公钥)</p></div>
+      </div>
+      <div class="guide-arrow">↓ 所选验签成功后，官方原文已有 Push(1)</div>
+      <div class="guide-step"><strong>本地成功例：最终栈单个 01，备用栈为空</strong><p>本图解释源码；SDK 证据见第 37 页，未套用 Timed Commit 兼容补丁。</p></div>
+    </div>
+    <p class="section-label">Q&amp;A · 创建者与花费授权不是同一角色</p>
+    <div class="guide-diagram" role="img" aria-label="假设Alice构造包含Coin Toss输出的交易，输出固定合约锁定条件。将来花费时先匹配双方揭示，再按条件检查Bob或Alice签名。创建者身份不会绕过这些检查；官方此示例未规定创建者或出资人。">
+      <div class="guide-step"><strong>假设 Alice 创建交易中的 Coin Toss 输出</strong><p>这是解释用情境；官方此段源码未规定创建者 / 出资人。输出固定 H_A、H_B、双方公钥及 N；不写入未来交易签名。</p></div>
+      <div class="guide-arrow">↓ 创建者身份不替代脚本规定的花费条件</div>
+      <div class="guide-step"><strong>将来仍须：双方揭示匹配 → 按条件验 Bob 或 Alice 签名</strong><p>即使 Alice 创建，进入 Bob 分支也须 Bob 签名。self.alice / self.bob 是验签公钥角色；本例未定义完整资金创建 / 承诺交换协议。</p></div>
+    </div>
+    <p class="section-label">One detail matters · 双哈希不能与之前混用</p>
+    <div class="guide-diagram" role="img" aria-label="Timed Commit对秘密做一次SHA256。Coin Toss的Hash256对秘密连续做两次SHA256。两个哈希构造不能直接互换。">
+      <div class="guide-step"><strong>Timed Commit：S → SHA256 → H</strong><p>Coin Toss：S → SHA256 → SHA256 → H（Hash256）</p></div>
+    </div>
+    <p class="guide-note" style="margin-top:3mm;">本图的 S_A / S_B 是 aliceNonce / bobNonce 的阅读别名，不是真实秘密。依据：<a href="https://docs.utxocompiler.com/boilerplate-contracts/coinToss">官方 Coin Toss</a> · <a href="https://docs.utxocompiler.com/references/builtin-functions">Hash256 / CheckSigVerify / Push</a> · <a href="../utxo-compiler/contracts/official/coinToss.ct">未改原文</a> · <a href="../utxo-compiler/COIN-TOSS.md">完整图解与执行边界</a>。本项目选择的学习顺序，不是官方课程顺序。</p>
+    <div class="page-footer">Coin Toss source rules · 18 Dec 2026 · Original compiled; local SDK only</div><div class="page-number">36</div>
+  </section>
+  <section class="page guide" id="coin-toss-examples-status" style="font-size:9.2pt;line-height:1.35;">
+    <p class="eyebrow">Alice / Bob examples · original compilation · local SDK verification · 18 Dec 2026</p>
+    <h2>按数据选签名者，不是自动开奖或付款</h2>
+    <div class="callout"><strong>例子前提：</strong>S_A、S_B 均已匹配各自固定的 Hash256 承诺。以下是官方条件的符号代入，不是随机实验、实际签名交易、资金分配或新测试结果。</div>
+    <div class="guide-diagram" role="img" aria-label="先检查双方揭示是否匹配承诺，任何一份不匹配就提前拒绝。两份均匹配后，对照三种互斥条件：秘密相同则选择Bob；秘密不同但Alice秘密等于N也选择Bob；秘密不同且Alice秘密不等于N则选择Alice。这三种是分支对照，不是依次执行。">
+      <div class="guide-fail"><strong>先检查承诺：任一揭示不匹配 → 提前拒绝</strong>两份均匹配，才进入下面三个互斥条件之一。知道秘密不能代替所选公钥对应的交易签名。</div>
+      <div class="guide-arrow">↓ 均匹配后，按实际数据进入 A、B、C 之一（不是依次执行）</div>
+      <div class="guide-step"><strong>A · S_A = S_B</strong><p>两份字节相同 → 第一个条件成立 → 检查 Bob 签名。</p></div>
+      <div class="guide-step" style="margin-top:2mm;"><strong>B · S_A ≠ S_B，但 S_A = self.N</strong><p>第一个条件不成立，第二个成立 → 仍检查 Bob 签名。</p></div>
+      <div class="guide-step" style="margin-top:2mm;"><strong>C · S_A ≠ S_B，且 S_A ≠ self.N</strong><p>两个条件都不成立 → 检查 Alice 签名。</p></div>
+    </div>
+    <table>
+      <thead><tr><th style="width:28%;">不可混淆</th><th>当前官方代码能确认的边界</th></tr></thead>
+      <tbody>
+        <tr><td>双方揭示 vs 双签</td><td>本例强制两份揭示，但只有一个 sig 参数；不是 MultiSig 的 total / threshold，也没有调用 Timed Commit。</td></tr>
+        <tr><td>签名者 vs 收款人</td><td>检查 Bob / Alice 签名不等于自动付给该人；源码未绑定收款脚本、金额分配或输出模板。</td></tr>
+        <tr><td>名称 vs 公平随机</td><td>没有随机数调用、50/50 概率证明或完整承诺交换协议，不能从 Coin Toss 名称推出公平性。</td></tr>
+        <tr><td>不揭示怎么办？</td><td>此入口需要两份匹配揭示；源码没有超时、退款、罚没补救分支。不能据此断言官方其他实现也没有。</td></tr>
+      </tbody>
+    </table>
+    <p class="section-label">Actual status · 不借用别课的通过数量</p>
+    <div class="guide-qa"><p><strong>来源 / 编译：</strong>18 Dec 从官方原站提取并逐字核对 644 字节原文，仅统一末尾 LF。源码 SHA e4358ca3…de9c42c9。Docker 初始未就绪的两次预检查失败后，06:11 UTC 以原版 Compiler 编译 exit 0；产物 SHA c5348912…425bf9b9，未改原文或二进制。</p><p><strong>本地自动验证：</strong>tbc-lib-js 1.0.31、默认 flags 870366，36/36 符合预期（8 接受、28 拒绝）：16 签名矩阵 + 12 错误揭示 + 4 签名后修改输出 + 4 匹配空揭示。核对错误码、哈希 / 验签次数及成功清栈。空揭示通过仅说明无最小长度限制，不是安全建议。</p></div>
+    <div class="decision-box" style="padding:3mm 4mm;margin-top:3mm;"><h3>已完成本课本地验证 · 边界仍保留</h3><p>编译仅用现有镜像、无网络、1 CPU / 128 MiB 临时容器；SDK 使用合成 version 10 交易，不保存私钥、秘密、签名或完整交易。未 build / pull、无兼容补丁，不启动 Compose / migration。可继续下一官方示例；公平协议、官方 debugger 与链上部署未验证。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">来源：<a href="https://docs.utxocompiler.com/boilerplate-contracts/coinToss">官方 Coin Toss</a> · <a href="../utxo-compiler/evidence/2026-12-18-coin-toss.json">来源 / 编译 / SDK 证据摘要</a> · <a href="../utxo-compiler/scripts/verify-official-coin-toss.mjs">36 例验证脚本</a> · <a href="../utxo-compiler/COIN-TOSS.md">完整图解 / 口述版</a>。仅文档网络读取，无链 API、钱包或广播；不是游戏、Bridge 或生产产品验收。</p>
+    <div class="page-footer">Coin Toss local verification · 18 Dec 2026 · 36/36 expected; 8 accepted / 28 rejected</div><div class="page-number">37</div>
+  </section>
+  <section class="page guide" id="coin-toss-stack-clone" style="font-size:9.2pt;line-height:1.35;">
+    <p class="eyebrow">Official language §7 · observed compiler output · 18 Dec 2026</p>
+    <h2>栈与 Clone：复制数据，保留后续要用的值</h2>
+    <div class="callout"><strong>学习成果：</strong>栈是脚本运行时的一叠临时数据；push 放入、pop 取走，通常后进先出，也有指令能复制或搬动深处数据。官方语法规定局部变量使用会转移所有权；Clone 提供副本，保留原值。不是复制资金、UTXO 或私钥权限。</div>
+    <div class="guide-diagram" role="img" aria-label="按本次解锁模板先压入Alice揭示A，再压入Bob揭示B，最后压入签名sigma。因此签名在栈顶深度零，B深度一，A在栈底深度二。横写栈时左底右顶。这是临时运行数据，不是钱包余额。">
+      <div class="guide-pair">
+        <div>
+          <div class="stack-item"><strong>栈顶 · 深度 0：</strong>本次交易签名（σ）</div>
+          <div class="stack-item"><strong>中间 · 深度 1：</strong>Bob 的秘密数据（B）</div>
+          <div class="stack-item"><strong>栈底 · 深度 2：</strong>Alice 的秘密数据（A）</div>
+        </div>
+        <div class="guide-step"><strong>本次 unlock：Alice秘密 → Bob秘密 → 签名</strong><p>最后放进去的签名在最上面，Bob 秘密在中间。横写 [A, B, σ] 为左底右顶；A / B 指数据，不是人或 UTXO，也不表示谁要付款。</p></div>
+      </div>
+    </div>
+    <p class="section-label">Why clone · 第一次检查之后，A 仍要参与后续比较</p>
+    <div class="guide-diagram" role="img" aria-label="Alice揭示原值A保留给后面的A与B、A与N比较。复制出的A送入Hash256，与固定哈希HA检查。这次真实产物先OP_2 OP_PICK复制A，然后HASH256和EQUALVERIFY；通过后原来的A B签名仍在栈上。">
+      <div class="guide-step"><strong>aliceNonce.Clone()：保留 A，拿副本去算哈希</strong><p>原始 A → 后面比较 A 与 B、N；副本 → Hash256 → 与固定 H_A 核对。</p></div>
+      <div class="guide-arrow">↓ 实际产物中，复制位置由当前栈布局决定</div>
+      <div class="guide-step"><strong>[A, B, σ] → OP_2 → [A, B, σ, 2]</strong><p>2 是栈位置，不是金额、门槛人数或 Counter。</p></div>
+      <div class="guide-arrow">↓ OP_PICK：取走 2，再从栈顶 0、1、2 数，复制 A</div>
+      <div class="guide-step"><strong>[A, B, σ, A副本] → OP_HASH256 → [A, B, σ, H_A′]</strong><p>H_A′ 是此次提交 A 算出的哈希；H_A 是输出预先固定的承诺。</p></div>
+      <div class="guide-arrow">↓ 压入固定 H_A，再 OP_EQUALVERIFY</div>
+      <div class="guide-step"><strong>[A, B, σ, H_A′, H_A] → 匹配则留下 [A, B, σ]</strong><p>只取走本次检查用的数据，原始 A / B 与签名都保留。哈希不匹配则立即拒绝。</p></div>
+    </div>
+    <table>
+      <thead><tr><th style="width:30%;">容易混淆</th><th>官方规则与本课实际观察</th></tr></thead>
+      <tbody>
+        <tr><td>Clone 总是 OP_DUP？</td><td>不是。本课 Alice 首次复制是 OP_2 OP_PICK；Bob 首次复制是 OP_OVER（复制倒数第二项 B）。Clone 是语言意图，指令依当前位置而定。</td></tr>
+        <tr><td>数据消耗 = 花掉 UTXO？</td><td>不是。局部变量所有权 / 栈项取用是临时数据处理，不是整笔花费交易已被接受，也不删除链上交易数据。</td></tr>
+        <tr><td>self.field 也都要 Clone？</td><td>官方 §7 说明合约成员编译时替换进代码，不受同样的局部变量所有权约束；不能把局部变量规则一概套上去。</td></tr>
+      </tbody>
+    </table>
+    <p class="guide-note">依据：<a href="https://docs.utxocompiler.com/downloads">官方 v1.0.0 发布包</a> doc/GRAMMAR_SPECIFICATION.md §7.1–7.3（本地 SHA 104fbd58…c50984b）；<a href="https://docs.utxocompiler.com/boilerplate-contracts/coinToss">Coin Toss 原文</a>；本课原版产物与 SDK 轨迹。<a href="../utxo-compiler/COIN-TOSS.md#6-栈stack是什么为什么要-clone">完整栈图与解释</a>。这是语言规范 + 本地观察，不是链上执行证据。</p>
+    <div class="page-footer">Coin Toss stack / Clone · 18 Dec 2026 · Official rules and local observations separated</div><div class="page-number">38</div>
+  </section>
+  <section class="page guide" id="coin-toss-stack-traces" style="font-size:9.2pt;line-height:1.35;">
+    <p class="eyebrow">Executed symbolic SDK traces · unchanged original artifact · 18 Dec 2026</p>
+    <h2>Alice / Bob：机器只执行选中的验签分支</h2>
+    <div class="callout"><strong>图的前提：</strong>两份揭示都匹配固定哈希；A / B 是揭示、σ 是该次签名，横写栈为左底右顶。下图源自本轮合成 SDK 实跑的简化轨迹，不是实际资金交易；T / F 分别是真 / 假。</div>
+    <div class="guide-diagram" role="img" aria-label="Bob案例中A等于B而A不等于N，两个比较为真和假，BOOLOR得到真，IF选择Bob，成功验签后空栈，最后Push1。Alice案例两个比较都假，IF跳过Bob分支，ELSE选择Alice，成功验签后空栈，最后Push1。另一人的公钥压入与验签被跳过，没有失败后换人重试。">
+      <div class="guide-pair">
+        <div>
+          <div class="guide-step"><strong>Bob 案例：A=B，且 A≠N</strong><p>两个哈希检查后：[A, B, σ_B]</p></div>
+          <div class="guide-arrow">↓ 两次比较 + 移动栈项</div>
+          <div class="guide-step"><strong>[σ_B, T, F] → BOOLOR → [σ_B, T]</strong><p>再与 1 比较，IF 取走真值。</p></div>
+          <div class="guide-arrow">↓ 只进入 Bob 分支</div>
+          <div class="guide-step"><strong>[σ_B, PK_Bob] → 验签成功 → []</strong><p>PC 21 执行 CHECKSIGVERIFY；Alice 的 PC 24 跳过。</p></div>
+          <div class="guide-arrow">↓ ENDIF 后原文 Push(1)</div>
+          <div class="guide-step"><strong>[1] · 单个真值，备用栈空</strong><p>这次脚本验证通过，非链上验收。</p></div>
+        </div>
+        <div>
+          <div class="guide-step"><strong>Alice 案例：A≠B，且 A≠N</strong><p>两个哈希检查后：[A, B, σ_A]</p></div>
+          <div class="guide-arrow">↓ 两次比较 + 移动栈项</div>
+          <div class="guide-step"><strong>[σ_A, F, F] → BOOLOR → [σ_A, F]</strong><p>再与 1 比较，IF 取走假值。</p></div>
+          <div class="guide-arrow">↓ 跳过 Bob，ELSE 进入 Alice 分支</div>
+          <div class="guide-step"><strong>[σ_A, PK_Alice] → 验签成功 → []</strong><p>PC 24 执行 CHECKSIGVERIFY；Bob 的 PC 21 跳过。</p></div>
+          <div class="guide-arrow">↓ ENDIF 后原文 Push(1)</div>
+          <div class="guide-step"><strong>[1] · 单个真值，备用栈空</strong><p>不是先试 Bob、失败再试 Alice。</p></div>
+        </div>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th style="width:45%;">本轮实际场景</th><th>结果 / 停止位置（PC 从 0 起算）</th></tr></thead>
+      <tbody>
+        <tr><td>A=B，Bob 签名</td><td>接受；仅 PC 21 验签，24 跳过。</td></tr>
+        <tr><td>A≠B 且 A≠N，Alice 签名</td><td>接受；仅 PC 24 验签，21 跳过。</td></tr>
+        <tr><td>A≠B 但 A=N，Bob 签名</td><td>接受；仍仅 PC 21 验签。</td></tr>
+        <tr><td>Alice 揭示错误</td><td>PC 4：EQUALVERIFY 拒绝，尚无任何验签。</td></tr>
+        <tr><td>A=B，却提交 Alice 签名</td><td>PC 21：SIG_NULLFAIL 拒绝，不改试 Alice。</td></tr>
+        <tr><td>A≠B 且 A≠N，却提交 Bob 签名</td><td>PC 24：SIG_NULLFAIL 拒绝，不改试 Bob。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-qa"><p><strong>新自动证据：</strong>18 Dec 07:40 UTC，6/6 符合预期，3 接受 / 3 拒绝，86 个栈检查点一致。tbc-lib-js 1.0.31、flags 870366；复用既有原版产物，无重编译或 Docker。保存每步符号栈与分支状态，不保存秘密 / 私钥 / 签名值或完整交易。</p><p><strong>工具历史与解释：</strong>首次追踪因本地符号白名单漏登记错误揭示哈希而退出 1、无结果文件；补齐符号后通过，不是合约或 Compiler 故障。未选分支的验签跳过，但 ELSE / ENDIF 仍处理控制状态；不把控制指令出现误读成另一验签已执行。</p></div>
+    <div class="decision-box" style="padding:3mm 4mm;margin-top:3mm;"><h3>完成的是执行理解，不增加业务权限</h3><p>本轮 6/6 与此前 36/36 分开记录，不合并为 42 个独立用例或独立 VM 证明。源码 / 产物不改，无 API、钱包、广播、Compose 或 migration；不是官方 debugger、创建者优先、公平协议或生产部署验证。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">来源：<a href="https://docs.utxocompiler.com/boilerplate-contracts/coinToss">官方原文</a> · <a href="../utxo-compiler/evidence/2026-12-18-coin-toss-stack.json">新轨迹证据摘要</a> · <a href="../utxo-compiler/scripts/trace-official-coin-toss.mjs">可复现脚本</a> · <a href="../utxo-compiler/COIN-TOSS.md#7-逐步轨迹不是先试-bob失败再试-alice">逐步解释与完整边界</a>。只依本地所测 SDK 及具体产物陈述，不外推所有 Compiler / 节点版本。</p>
+    <div class="page-footer">Coin Toss symbolic traces · 18 Dec 2026 · 6/6 expected / 86 matched checkpoints</div><div class="page-number">39</div>
+  </section>
+  <section class="page guide" id="coin-toss-equal-or-if" style="font-size:9.2pt;line-height:1.35;">
+    <p class="eyebrow">Official builtins · guided reading of existing traces · 18 Dec 2026</p>
+    <h2>Equal → Or → if：先算条件，再选验签者</h2>
+    <div class="callout"><strong>本节学习：</strong>两份秘密先分别匹配固定哈希，再验证选中那一人的一份签名。前面的 EqualVerify 不匹配就拒绝；这里的 Equal 只返回比较结果，假值本身不拒绝，由 Or / if 选择分支。栈位置与逻辑值都不代表人的优先权。</div>
+    <div class="guide-diagram" role="img" aria-label="输入Alice秘密、Bob秘密、一份交易签名。双方秘密先匹配各自哈希。再比较两人的秘密相同吗，以及Alice秘密等于N吗。Equal分别产生真或假，Or只要至少一项为真就为真。if条件为真只用Bob公钥验签，否则只用Alice公钥验签。签名仍须有效，否则拒绝而不换人重试。">
+      <div class="guide-step"><strong>Alice 的秘密数据 + Bob 的秘密数据 + 一份交易签名</strong><p>不是两份签名，也不是两人的钱包私钥；签名是对本次交易生成的。</p></div>
+      <div class="guide-arrow">↓ 两份秘密均须匹配各自在输出中固定的哈希，任一不匹配就拒绝</div>
+      <div class="guide-pair">
+        <div class="guide-step"><strong>Equal 比较一</strong><p>Alice 的秘密与 Bob 的秘密相同吗？<br>→ 产生一个真 / 假结果。</p></div>
+        <div class="guide-step"><strong>Equal 比较二</strong><p>Alice 的秘密与固定值 N 相同吗？<br>→ 再产生一个真 / 假结果。</p></div>
+      </div>
+      <div class="guide-arrow">↓ Or：至少一项为真，合并结果就为真；两项都假才是假</div>
+      <div class="guide-step"><strong>与 1 比较 → if / else 选择分支</strong><p>这里的真 / 假、1 / 0 是逻辑值，不是金额、人数、Counter 或人的编号。</p></div>
+      <div class="guide-arrow">↓ 条件选择完成，不等于签名已经通过</div>
+      <div class="guide-pair">
+        <div class="guide-step"><strong>条件为真 → 只用 Bob 公钥验签</strong><p>提交的必须是有效 Bob 签名；无效即拒绝，不再尝试 Alice。</p></div>
+        <div class="guide-step"><strong>条件为假 → 只用 Alice 公钥验签</strong><p>提交的必须是有效 Alice 签名；无效即拒绝，不再尝试 Bob。</p></div>
+      </div>
+      <div class="guide-arrow">↓ 所选 CHECKSIGVERIFY 成功：取走签名 / 公钥 → [] → 原文 Push(1) → [1]</div>
+    </div>
+    <table>
+      <thead><tr><th>Alice秘密 = Bob秘密？</th><th>Alice秘密 = N？</th><th>Or 结果</th><th>本例要求的签名</th></tr></thead>
+      <tbody>
+        <tr><td>真</td><td>假</td><td>真</td><td>Bob</td></tr>
+        <tr><td>真</td><td>真</td><td>真</td><td>Bob</td></tr>
+        <tr><td>假</td><td>真</td><td>真</td><td>Bob</td></tr>
+        <tr><td>假</td><td>假</td><td>假</td><td>Alice</td></tr>
+      </tbody>
+    </table>
+    <p class="guide-note">这是源码条件表，不是概率表；两项都真表示双方秘密均等于 N。不能据行数推导公平性。此处的逻辑“假”不要求所有场景都压入字节 00；本课 SDK 的规范化假值是空字节、真值是 01。</p>
+    <div class="guide-pair">
+      <div class="guide-pass"><strong>已有 Bob 路线的白话跟读</strong>两人的秘密相同，但 Alice 秘密不等于 N：真 / 假 → Or 为真 → if 只进入 Bob 分支 → 有效 Bob 签名才能通过。</div>
+      <div class="guide-pass"><strong>已有 Alice 路线的白话跟读</strong>两人的秘密不同，且 Alice 秘密不等于 N：假 / 假 → Or 为假 → 跳过 Bob、进入 else → 有效 Alice 签名才能通过。</div>
+    </div>
+    <div class="guide-qa"><p><strong>本次证据类型：</strong>只读复核既有 3 条成功轨迹的 PC 12 / 15 / 16 / 18 / 19 / 21 或 24 / 26，核对真-假选 Bob、假-假选 Alice、假-真选 Bob；并读取官方发布包 Equal、Or 与条件语句说明。没有重跑 VM 或编译，历史 6/6、86 检查点与 36/36 不增加。</p><p><strong>边界：</strong>只澄清官方逻辑，没有改源码 / Compiler / 产物，无 Docker、API、钱包、广播或 migration；不是新的部署、公平协议、双签或付款功能验收。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">依据：<a href="https://docs.utxocompiler.com/boilerplate-contracts/coinToss">官方 Coin Toss 第 6–14 行</a>；<a href="https://docs.utxocompiler.com/downloads">v1.0.0 包</a> BUILTIN_FUNCTION_DOC.md 六.1 Equal / 十二.2 Or、GRAMMAR_SPECIFICATION.md §4.2；<a href="../utxo-compiler/COIN-TOSS.md#8-跟读下一小节equal--or--if用完整名字理解">完整名字图解</a> · <a href="../utxo-compiler/evidence/2026-12-18-coin-toss-stack.json">已有轨迹与本次复核摘要</a>。</p>
+    <div class="page-footer">Coin Toss Equal / Or / if · 18 Dec 2026 · Existing traces read; no new runtime cases</div><div class="page-number">40</div>
+  </section>
+  <section class="page guide" id="clone-contract-research" style="font-size:9.2pt;line-height:1.35;">
+    <p class="eyebrow">Official-source research · conceptual continuation · 18 Dec 2026</p>
+    <h2>Clone 合约：旧输出花掉，新输出按条件接续</h2>
+    <div class="callout"><strong>学习成果：</strong>官方目标是花费后存在金额相同、脚本标识匹配的延续输出。它不是 .Clone() 临时数据复制，也不是把钱复制一份。<strong>仅源码研究，未编译 / VM 验证；不借用 Counter、Coin Toss 的通过数量。</strong></div>
+    <div class="guide-diagram" role="img" aria-label="概念图。旧Clone输出金额10 TBC，被本次交易输入引用。钱包SDK创建候选新输出，合约检查旧来源及新输出字段绑定。目标是旧输出被消耗后有符合规则的新10 TBC输出延续，不是同时保留旧10再多出10。候选9 TBC不符合金额相等条件。">
+      <div class="guide-step"><strong>旧 UTXO：10 TBC + Clone 锁定条件</strong><p>金额与锁定脚本固定；本次交易 input 引用该旧输出。</p></div>
+      <div class="guide-arrow">↓ 钱包 / SDK 构造花费交易；合约检查，不自行生成新币或交易</div>
+      <div class="guide-pair">
+        <div class="guide-step"><strong>目标候选：新输出仍为 10 TBC</strong><p>并符合脚本标识及交易绑定检查。这里只说明目标，不是已跑通的正例。</p></div>
+        <div class="guide-step"><strong>若同 Size 候选改为 9 TBC</strong><p>不满足源码中的金额相等条件。不是只要所有输出加起来正确就足够。</p></div>
+      </div>
+      <div class="guide-arrow">↓ 旧来源、新输出检查及整笔交易规则均满足并被接受后</div>
+      <div class="guide-step"><strong>旧输出已花费 → 新输出独立存在，承接受约束的金额</strong><p>不是修改原输出，也不是“旧 10 TBC 仍在，再复制新 10 TBC”。新旧输出的交易引用位置不同。</p></div>
+    </div>
+    <p class="guide-note">10 TBC 是概念显示金额，不是本次运行数据；没有规定完整输入、找零、手续费、收款人或资金协议。源码检查的是候选同值延续，不能把普通 2 + 8 拆分直接当成满足条件。</p>
+    <p class="section-label">What the source checks · 不是凭调用者描述就相信</p>
+    <table>
+      <thead><tr><th style="width:29%;">阶段</th><th>官方源码的具体检查</th></tr></thead>
+      <tbody>
+        <tr><td>旧输出的来源</td><td>getCountFromPreTX 从 input 引用取得旧索引，读 Value / PartialHash / Size，重建父 TXID 并对照 BVM.unlockingInput。名字含 Count，但没有 count +1 规则。</td></tr>
+        <tr><td>候选延续输出</td><td>verifyCurrentTX 用 Size 筛选；对同 Size 的非空候选立即核对 PartialHash 与金额，命中时调整临时计数。不是所有其他输出都可随意变化。</td></tr>
+        <tr><td>新输出绑定</td><td>重建描述输出的哈希并对照 BVM.outputsHash；末尾临时计数条件表达“存在匹配延续”的意图。实际编译与完整执行仍待验证。</td></tr>
+      </tbody>
+    </table>
+    <div class="guide-qa"><p><strong>不能过度概括：</strong>官方注释称 script identity；具体比较是 Size / PartialHash / Value，而不是本轮已经证明完整脚本逐字节相等。同 Size 但 PartialHash / 金额不匹配会立即 EqualVerify 拒绝，不能泛称“找到一个合格输出，其他都不管”。</p><p><strong>不继承前课：</strong>本例没有 Coin Toss 的秘密选择或显式 CheckSig，不自动获得 P2PKH / MultiSig 的身份权限。临时 time 从 3 开始减数不是时钟或付款 count；三个槽位也不是全网输入 / 输出上限。</p></div>
+    <div class="decision-box" style="padding:3mm 4mm;margin-top:3mm;"><h3>本页为较早源码研究；最新执行与限制见第 45–46 页</h3><p>后续已保存原文并编译，见第 43–44 页；SDK 常规场景符合预期，但两个完整脚本身份探针被非预期接受。概念目标不能当作完整安全保证。没有启动 Compose / migration、调用链 API、钱包或广播。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">依据：<a href="https://docs.utxocompiler.com/boilerplate-contracts/clone">官方 Clone 代码（网页文本行 99–225）</a> · <a href="https://docs.utxocompiler.com/bitcoin-basics">官方 Basics：Output / Input、Contract State、pretx</a> · <a href="../utxo-compiler/CLONE.md">完整白话图、源码边界与口述版</a> · <a href="../utxo-compiler/evidence/2026-12-18-clone-research.json">研究证据摘要</a>。本项目建议的学习顺序，不是官方课程顺序或生产安全结论。</p>
+    <div class="page-footer">Clone contract research · 18 Dec 2026 · No compiler / VM execution or deployment</div><div class="page-number">41</div>
+  </section>
+  <section class="page guide" id="clone-conditions-qa" style="font-size:9.2pt;line-height:1.35;">
+    <p class="eyebrow">Learning Q&amp;A · official-source interpretation · 18 Dec 2026</p>
+    <h2>Clone 具体查什么？脚本标识长什么样？</h2>
+    <div class="callout"><strong>补齐对话图解：</strong>Clone 是输出延续约束，不是全面交易安全保证。P2PKH 示例重点检查“谁能花”，Clone 示例重点检查“花费后如何延续”。本轮没有新增编译、VM 或交易测试。</div>
+    <div class="guide-diagram" role="img" aria-label="旧 Clone 输出进入花费交易，延续条件不符要求拒绝；符合仍须通过其余交易规则。">
+      <div class="guide-step"><strong>旧 Clone UTXO → 钱包 / SDK 构造花费交易</strong><p>合约检查延续输出；不复制资金、不自行生成交易。</p></div>
+      <div class="guide-arrow">↓ 检查候选输出与交易绑定</div>
+      <div class="guide-pair"><div class="guide-fail"><strong>条件不符</strong>对应检查要求拒绝。</div><div class="guide-pass"><strong>符合延续条件</strong>仍须满足其余脚本和交易规则。</div></div>
+    </div>
+    <p class="section-label">Conceptual example · 10 TBC 不是全网固定金额</p>
+    <div class="guide-diagram" role="img" aria-label="概念金额对照。旧输出10 TBC，候选10且脚本标识匹配符合这部分检查；同Size的9 TBC候选金额不符；同Size且不同PartialHash的10 TBC候选哈希不符。2加8合计相同但没有同值10候选。">
+      <div class="guide-step"><strong>旧 UTXO：10 TBC + Clone 规则</strong><p>要求候选新输出等于旧金额，不是所有花费都必须为 10 TBC。</p></div>
+      <div class="guide-arrow">↓ 花费旧输出，比较候选延续输出（不是实测结果）</div>
+      <div class="guide-pair"><div class="guide-pass"><strong>新 10 TBC + 匹配的标识</strong>符合这部分延续检查，非整笔交易已通过。</div><div class="guide-fail"><strong>同 Size 候选：9 TBC，或 PartialHash 不同</strong>金额或哈希字段不符，源码要求拒绝。</div></div>
+      <p class="guide-note" style="margin:2mm 0 0;">只有 2 + 8 TBC，不能仅凭合计为 10 就符合；没有同值的 10 TBC 候选。例子未定义完整输入、手续费或支付协议。</p>
+    </div>
+    <p class="section-label">Script identity · 不是一个写着 Clone 的文字标签</p>
+    <div class="guide-diagram" role="img" aria-label="脚本描述含SuffixData、PartialHash、Size。旧新输出Value相等，Size筛选匹配，PartialHash相等；L和H是概念占位符，不是真实样本或链上存储格式。">
+      <div class="guide-step"><strong>LockingScript：官方示例的脚本描述结构</strong><p>SuffixData：脚本后缀数据<br>PartialHash：用于脚本哈希续算的部分哈希 / 中间状态数据<br>Size：脚本大小字段</p></div>
+      <div class="guide-arrow">↓ 用 L / H 占位，对照新旧字段；不是实际哈希或编译产物</div>
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:3mm;align-items:center;">
+        <div class="guide-step"><strong>旧输出</strong><p>Value：10 TBC<br>Size：L<br>PartialHash：H</p></div>
+        <div style="color:var(--blue);font-size:8.5pt;line-height:1.8;text-align:center;">金额比较 →<br>候选筛选 →<br>相等检查 →</div>
+        <div class="guide-step"><strong>候选新输出</strong><p>Value：10 TBC<br>Size：L<br>PartialHash：H</p></div>
+      </div>
+    </div>
+    <div class="guide-qa"><p><strong>还要核对真假：</strong>父交易描述重建的 TXID 须匹配当前 input 引用；新输出描述重建的哈希须匹配 BVM.outputsHash。SuffixData 参与重建，不是因为上图没有直接比较它，就能随意填写。</p><p><strong>边界：</strong>这些是示例中的描述字段，不是声称链上按树形 / JSON 存储。PartialHash 不是地址、公钥或 TXID；Size / PartialHash 相等不代表本轮已证明完整脚本逐字节相同。没有自动增加签名授权、私钥保护或无漏洞保证。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">依据：<a href="https://docs.utxocompiler.com/boilerplate-contracts/clone">官方 Clone：Struct Script / Output、getCountFromPreTX、verifyCurrentTX</a>。<a href="../utxo-compiler/CLONE.md#7-追问图解安全机制具体条件与脚本标识">完整对话图与边界</a>。本页为概念问答；实际 SDK 验证与两个身份边界差异见第 45–46 页，不能把同字段直接当作完整脚本保证。</p>
+    <div class="page-footer">Clone conditions / script identity · 18 Dec 2026 · Conceptual diagrams, not executed tests</div><div class="page-number">42</div>
+  </section>
+  <section class="page guide" id="clone-source-preparation" style="font-size:9.3pt;line-height:1.4;">
+    <p class="eyebrow">Historical preparation · before compilation · 18 Dec 2026</p>
+    <h2>Clone 编译前准备：原文身份与资源边界</h2>
+    <div class="callout"><strong>保留编译前记录：</strong>直接下载官方 HTML，保存 128 行 / 5318 字节 clone.ct；与唯一官方代码块核对一致，没有修改规则。当时 Docker 无法连接，未执行 Compiler。<strong>用户随后启动 Docker 后的实际编译结果见第 44 页；本页不是最新等待状态。</strong></div>
+    <p class="section-label">Recall the contract · 核对源码不等于执行通过</p>
+    <div class="guide-diagram" role="img" aria-label="Clone检查路径概念图：父交易来源核对取得旧Value和脚本字段，再比较候选新输出的Size PartialHash Value并绑定实际outputsHash。图为已保存源码的解读，不是执行轨迹。">
+      <div class="guide-step"><strong>花费旧 Clone 输出：提交父交易描述</strong><p>getCountFromPreTX 重建父 TXID，核对当前 input 的引用。</p></div>
+      <div class="guide-arrow">↓ 来源核对后，使用旧 Value / PartialHash / Size</div>
+      <div class="guide-step"><strong>提交候选新输出描述</strong><p>verifyCurrentTX 用 Size 筛选；相同 Size 候选比较 PartialHash 和 Value。</p></div>
+      <div class="guide-arrow">↓ 描述输出重建哈希，与 BVM.outputsHash 核对</div>
+      <div class="guide-step"><strong>目标：存在符合条件的同值延续输出</strong><p>这是官方原文的检查路径，不是已运行的接受案例；编译和完整执行仍待验证。</p></div>
+    </div>
+    <p class="section-label">Automated preparation checks · 不计为合约测试</p>
+    <table><thead><tr><th style="width:34%;">项目</th><th>实际结果 / 边界</th></tr></thead><tbody>
+      <tr><td>官方源码身份</td><td>直接 HTML 代码块解码、统一 LF / 最终换行后，与 clone.ct 逐字一致；保留空行、注释和规则。较早 DNS 失败仍保留为历史记录。</td></tr>
+      <tr><td>原文 SHA-256</td><td style="overflow-wrap:anywhere;"><code>d209c57bd3ec942808d7938333fc572ba498bec611636a603075ac7c44df5233</code></td></tr>
+      <tr><td>准备脚本检查</td><td>node --check、--help 均退出 0；--check 的源码 / 原版二进制两个身份断言通过。身份检查不是 Compiler 执行或 VM 场景。</td></tr>
+      <tr><td>Docker 只读检查</td><td>两次 image inspect 均退出 1，无法连接 daemon（含排除 socket 权限限制的一次）；没有代启动 Docker 或项目。</td></tr>
+    </tbody></table>
+    <p class="section-label">Prepared commands · 尚未运行编译命令</p>
+    <pre>node utxo-compiler/scripts/compile-official-clone.mjs --check
+# Docker Desktop 运行后，再执行：
+node utxo-compiler/scripts/compile-official-clone.mjs</pre>
+    <div class="guide-qa"><p><strong>资源边界：</strong>准备脚本仅使用已有镜像、固定镜像 ID；顺序运行两个临时无网络容器，各限 1 CPU / 128 MiB，根文件系统只读，完成后删除容器。不 pull / build、不启动 Compose / migration，不操作真实钱包或广播。</p><p><strong>下一步：</strong>Docker 可用后，以原文和原版 v1.0.0 执行编译，保存退出码 / 警告，读取实际 ABI、unlock 和 lock。若失败先报告原版结果，不静默修改规则。VM 正反例和部署均未完成。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">来源：<a href="https://docs.utxocompiler.com/boilerplate-contracts/clone">官方 Clone</a> · <a href="https://docs.utxocompiler.com/how-to-deploy-and-call-a-contract">官方编译产物与调用顺序</a> · <a href="../utxo-compiler/contracts/official/clone.ct">保存的原文</a> · <a href="../utxo-compiler/evidence/2026-12-18-clone-source.json">本次身份与准备证据</a>。没有把此前 Counter / Coin Toss 数量算作 Clone 验证。</p>
+    <div class="page-footer">Clone original source / preparation · 18 Dec 2026 · Compiler and VM not executed</div><div class="page-number">43</div>
+  </section>
+  <section class="page guide" id="clone-compilation-abi" style="font-size:9.2pt;line-height:1.35;">
+    <p class="eyebrow">Original compiler execution · static ABI checks · 18 Dec 2026</p>
+    <h2>Clone 原文编译成功：读清参数，再验证花费</h2>
+    <div class="callout"><strong>本页保留编译阶段结果：</strong>原版 v1.0.0 + 官方原文，--asa 编译退出 <strong>0</strong>，生成 256 字节脚本，<strong>30 条警告</strong>。5/5 静态产物 / ABI 检查通过，不是 5 笔花费通过。<strong>随后 SDK VM 验证与差异见第 45–46 页；无 debugger / 链上验收。</strong></div>
+    <p class="section-label">Actual ABI + documented call order · 概念调用图，非执行轨迹</p>
+    <div class="guide-diagram" role="img" aria-label="以后调用Clone时先压12项CurrentTX再压17项PreTX。执行先getCountFromPreTX核对旧来源，保留旧字段，再verifyCurrentTX核对同值与脚本字段以及outputsHash。参数来自实际ABI，调用顺序依据官方指南，本轮没有运行合约VM。">
+      <div class="guide-pair"><div class="guide-step"><strong>① 先压 CurrentTX：12 项</strong><p>描述本次交易新输出，较靠近栈底。</p></div><div class="guide-step"><strong>② 再压 PreTX：17 项</strong><p>描述父交易，后放入、更靠近栈顶。</p></div></div>
+      <div class="guide-arrow">↓ 两个公开函数按源码顺序执行，不是调用者二选一</div>
+      <div class="guide-step"><strong>getCountFromPreTX(pretx)：先核对旧输出来源</strong><p>重建父 TXID，与当前 input 引用核对；保留旧 Value / PartialHash / Size。</p></div>
+      <div class="guide-arrow">↓ 再处理新输出组</div>
+      <div class="guide-step"><strong>verifyCurrentTX(ctx)：检查延续条件与实际输出绑定</strong><p>同 Size 候选核对 PartialHash / Value；重建输出哈希，对照 BVM.outputsHash。</p></div>
+      <div class="guide-arrow">↓ 实际接受 / 拒绝情况，需要下一步本地 VM 验证</div>
+    </div>
+    <table><thead><tr><th style="width:28%;">实际产物 / 检查</th><th>已核对内容</th></tr></thead><tbody>
+      <tr><td>两个 ABI 入口</td><td>getCountFromPreTX(pretx: PreTX)；verifyCurrentTX(ctx: CurrentTX)。函数执行顺序来自官方指南，本轮不是 VM 观察。</td></tr>
+      <tr><td>PreTX · 17 项</td><td>VLIO + 3 个 Inputs.Data + UnlockingScriptHash + 3 个输出 × 4 项。</td></tr>
+      <tr><td>CurrentTX · 12 项</td><td>3 个输出 × 4 项；每项按 Value → SuffixData → PartialHash → Size 排列。数组打印 token 0x00 / 0x51 / 0x52 对应位置 0 / 1 / 2。</td></tr>
+      <tr><td>256 字节脚本</td><td>无 self 待填占位符；解析 / 序列化一致。6 处 OP_PARTIAL_HASH、3 处 OP_PUSH_META、8 处 OP_EQUALVERIFY；不是这些检查已执行通过。</td></tr>
+      <tr><td>5/5 静态检查组</td><td>源码与产物身份、公开 ABI、结构体、17+12 字段模板、脚本解析。没有运行 Interpreter；JSON 的 script_verification 能力字段为 false。</td></tr>
+    </tbody></table>
+    <div class="guide-qa"><p><strong>30 条警告保留：</strong>Keep 返回值未使用 9；变量未使用 4；rebinding 10；生成元素赋值提示 7。未改官方源码或编译器消除它们，也不把警告直接当作已确认的执行错误。</p><p><strong>记录器差异：</strong>首轮本地摘要字段为 null，是格式识别问题，原始 compile.log 完整保留；检查工具已核对 30 条，后续记录器已兼容，无需重编译。</p></div>
+    <div class="decision-box" style="padding:3mm 4mm;margin-top:3mm;"><h3>该阶段计划已在下一轮执行：见第 45–46 页</h3><p>常规正反例符合预期，但不同哈希分段下的两个脚本身份探针被非预期接受。验证命令退出 1，保留官方源码 / 产物，不把编译或静态检查当作完整安全验收。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">本轮顺序两个临时容器：无网络、1 CPU / 128 MiB、只读根文件系统，完成自动移除。没有启动项目 / Compose / migration、操作钱包、签名、API 或广播。<a href="https://docs.utxocompiler.com/boilerplate-contracts/clone">官方原文</a> · <a href="https://docs.utxocompiler.com/how-to-deploy-and-call-a-contract#public-function-execution-order">调用顺序</a> · <a href="../utxo-compiler/CLONE.md#9-原版编译成功先读实际-abi再做花费验证18-dec">完整图解 / 命令</a> · <a href="../utxo-compiler/evidence/2026-12-18-clone-compile.json">本地编译与静态检查证据</a>。</p>
+    <div class="page-footer">Clone original compilation / ABI · 18 Dec 2026 · Exit 0, 30 warnings; no VM spend tests</div><div class="page-number">44</div>
+  </section>
+  <section class="page guide" id="clone-vm-baseline" style="font-size:9.3pt;line-height:1.35;">
+    <p class="eyebrow">Original bytecode · local SDK execution · 18 Dec 2026</p>
+    <h2>Clone 常规验证符合预期，但不是全部通过</h2>
+    <div class="callout"><strong>最终 14 个不同场景：</strong>常规 <strong>10/10</strong>（3 接受、7 拒绝）、分段对照 <strong>2/2</strong> 符合预期；另外 <strong>2 个完整脚本身份探针被非预期接受</strong>，所以验证命令退出 <strong>1</strong>。不能概括为“全部通过”或“6 笔成功花费”。</div>
+    <p>固定原版 256 字节脚本，SDK <strong>tbc-lib-js 1.0.31</strong>、默认 flags <strong>870366</strong>。合成 version 10 交易，未签名、无手续费；仅验证旧输出脚本，不是完整节点交易 / 网络验收。金额 10000 / 9000 为 <strong>raw units</strong>，不是前页的 10 TBC 概念示例。</p>
+    <div class="guide-diagram" role="img" aria-label="实际常规正例：旧10000 raw units Clone输出，先压ctx12项后压pretx17项，PC95核对旧来源，206部分哈希，212金额，239实际输出哈希，245结束。正例主栈01辅助栈3项。">
+      <div class="guide-step"><strong>旧输出：10000 raw units + 原版 Clone</strong><p>本次输出保留相同金额与脚本；ctx 12 项先压，pretx 17 项后压。</p></div>
+      <div class="guide-arrow">↓ PC 95：核对父交易 TXID / 旧来源</div>
+      <div class="guide-step"><strong>PC 206：PartialHash 相等 → PC 212：金额相等</strong><p>此正例使用固定 256 字节全程序前缀；空数组槽位保留。</p></div>
+      <div class="guide-arrow">↓ PC 239：描述与实际新输出哈希一致</div>
+      <div class="guide-pass"><strong>PC 245 结束：实际接受</strong>旧 vout 0 / 1 / 2 三个正例均通过；主栈只剩 01，辅助栈留 3 项（本 SDK 观察）。PC 为从 0 开始的指令编号，不是源码行号。</div>
+    </div>
+    <table><thead><tr><th style="width:49%;">常规场景（合计 10）</th><th>实际结果</th></tr></thead><tbody>
+      <tr><td>同值 / 同脚本，旧 vout 0、1、2</td><td>3 个接受，符合预期</td></tr>
+      <tr><td>金额不同 / 同 Size 但 PartialHash 不同</td><td>PC 212 / 206，EQUALVERIFY 拒绝</td></tr>
+      <tr><td>伪造父交易描述 / 伪造新输出描述</td><td>PC 95 / 239，EQUALVERIFY 拒绝</td></tr>
+      <tr><td>没有匹配延续输出</td><td>PC 245 后 EVAL_FALSE_IN_STACK 拒绝</td></tr>
+      <tr><td>参数两组反放 / 删除空槽位</td><td>PC 95 EQUALVERIFY / PC 18 INVALID_STACK_OPERATION 拒绝</td></tr>
+    </tbody></table>
+    <div class="guide-qa"><p><strong>独立核对：</strong>Node crypto 与实际 SDK 交易头核对完整脚本哈希、父 TXID、新输出承诺及 14 组夹具 / 完整指令轨迹，退出 0；这是证据复核，不是再运行 14 次 VM。</p><p><strong>必须保留的失败：</strong>另外两项输入边界虽通过上述相等检查，但新输出可执行脚本不同，见第 46 页。普通负例正确拒绝，不足以证明完整脚本身份目标成立。</p></div>
+    <pre>node utxo-compiler/scripts/verify-official-clone.mjs
+# 当前退出 1：保留两个非预期接受，不改成“全部通过”
+node utxo-compiler/scripts/audit-clone-vm-evidence.mjs</pre>
+    <p class="guide-note" style="margin-top:3mm;">实际结果：<code>output/clone-vm/2026-12-18T10-02-29-110Z/</code>；<a href="../utxo-compiler/evidence/2026-12-18-clone-vm.json">证据摘要</a> · <a href="../utxo-compiler/CLONE.md#10-本地-sdk-验证常规符合但完整脚本身份有反例18-dec">完整案例与图解</a>。本轮没有运行 Docker / Compiler / debugger、API、钱包、签名、广播、项目或 migration。</p>
+    <div class="page-footer">Clone SDK baseline · 18 Dec 2026 · 10/10 baseline; full suite exit 1 due to identity probes</div><div class="page-number">45</div>
+  </section>
+  <section class="page guide" id="clone-identity-boundary" style="font-size:9.3pt;line-height:1.35;">
+    <p class="eyebrow">Observed SDK boundary · not an official fix · 18 Dec 2026</p>
+    <h2>部分哈希相同，不代表完整脚本相同</h2>
+    <div class="callout"><strong>关键发现：</strong>两个额外探针改变候选新输出的可执行后缀，旧官方脚本仍在本 SDK 接受。金额 / Size / PartialHash 相同，父与新输出承诺也各自真实，但完整脚本不同。<strong>不是 SHA-256 碰撞，也不是已证明全网可利用。</strong></div>
+    <div class="guide-diagram" role="img" aria-label="实际边界示意。旧脚本前缀P加后缀S，新脚本相同前缀P加改变后缀S撇。部分哈希只描述相同前缀，因此金额SizePartialHash相等。父来源确认旧脚本真实，新输出哈希确认新脚本真实，但未要求两个后缀相等。SDK实际接受不同完整脚本。">
+      <div class="guide-pair"><div class="guide-step"><strong>旧脚本：前缀 P + 后缀 S</strong><p>父交易核对确认它确实存在。</p></div><div class="guide-step"><strong>新脚本：前缀 P + 后缀 S′</strong><p>新输出绑定确认实际输出确实如此；S′ 的可执行字节不同。</p></div></div>
+      <div class="guide-arrow">↓ 金额相同 + 总 Size 相同 + PartialHash(P) 相同</div>
+      <div class="guide-step"><strong>新旧描述各自真实，不等于它们内容相同</strong><p>outputsHash 绑定的是当前真实新输出；它本身不是旧脚本与新脚本的相等检查。</p></div>
+      <div class="guide-arrow">↓ 源码此处没有核对 S 与 S′ 相同</div>
+      <div class="guide-fail"><strong>实际 SDK：接受；完整脚本身份目标未达到预期</strong>两例都经过 PC 95 / 206 / 212 / 239，最终主栈为 01；Node crypto 确认新旧完整脚本哈希不同。</div>
+    </div>
+    <table><thead><tr><th style="width:36%;">分段 / 对照</th><th>候选新脚本</th><th>实际结果</th></tr></thead><tbody>
+      <tr><td>256 字节全程序前缀</td><td>改同一个可执行后缀字节</td><td>PartialHash 改变，PC 206 拒绝；对照符合预期</td></tr>
+      <tr><td>192 字节前缀 + 64 字节后缀</td><td>完整脚本不变</td><td>接受；对照符合预期</td></tr>
+      <tr><td>192 字节前缀 + 64 字节后缀</td><td>只改后缀可执行字节</td><td>非预期接受</td></tr>
+      <tr><td>未分段：完整脚本放后缀</td><td>相同的可执行字节修改</td><td>非预期接受</td></tr>
+    </tbody></table>
+    <p class="guide-note">后两行是对抗性输入探针，不是官方推荐的合约序列化布局。只修改候选新输出，旧输出及官方 .ct / 字节码未动；同为 256 字节，位置 245 从 OP_1 改为 OP_0。未分段空前缀状态不是一字节 00 哈希；各描述的续算结果均独立匹配真实完整脚本。</p>
+    <div class="guide-qa"><p><strong>源码解释 / 仍需官方复核：</strong>比较 Size / PartialHash / Value，同时分别重建父交易和新输出；没有在该路径强制新旧 SuffixData 相等或固定分段边界，与本次观察相符。不能把这直接推广为节点漏洞、全网可利用、所有输入布局或完整审计结论。</p><p><strong>工具调试单独记账：</strong>首轮 11 场景的追踪格式器漏记 push-data，两个错误名预期也需校准；只修本地格式与预期后另存最终 14 场景。非预期接受仍复现；不把两轮相加成 25 个不同测试。</p></div>
+    <div class="decision-box" style="padding:3mm 4mm;margin-top:3mm;"><h3>后续原版 debugger 对照已执行：见第 47 页</h3><p>本地身份边界尚未修复。原版分段案例在父来源检查提前失败；未分段案例完成但结束栈与 SDK 不同，仍无等价验收。待官方确认分段 / 运行时语义，不擅修；未部署或执行修改后输出的下一次花费。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">依据：<a href="https://docs.utxocompiler.com/boilerplate-contracts/clone">官方 Clone</a> · <a href="https://docs.utxocompiler.com/how-to-deploy-and-call-a-contract#stateful-calls">官方描述 / 调用说明</a> · <a href="../utxo-compiler/evidence/2026-12-18-clone-vm.json">实际 SDK 与独立核对证据</a>。普通 10/10、对照 2/2 与两个身份差异分别呈现，不借用其他合约数量。</p>
+    <div class="page-footer">Clone script identity boundary · 18 Dec 2026 · Two unexpected SDK acceptances; not repaired</div><div class="page-number">46</div>
+  </section>
+  <section class="page guide" id="clone-original-debugger-comparison" style="font-size:9.1pt;line-height:1.32;">
+    <p class="eyebrow">Original debugger comparison · limited local evidence · 18 Dec 2026</p>
+    <h2>原版 debugger：执行完，不等于验收通过</h2>
+    <div class="callout"><strong>完成 5 组对照，尚未解决差异：</strong>原版 v1.0.0、官方 Clone 原文不改，未用实验补丁。分段案例在较早的父来源检查失败；未分段案例能完成，但最终栈与 SDK 不同。比较命令退出 <strong>1</strong>，不是全部通过或节点验收。</div>
+    <p>官方 debugger 是<strong>本地 BVM simulator</strong>，不是节点。进程退出 0、脚本执行结束、SDK verify 接受和节点接受交易，是不同层次。以下只呈现实际本地观察。</p>
+    <div class="guide-diagram" role="img" aria-label="相同旧Clone程序与合成交易描述分两种布局。带前缀的描述在原版debugger父来源PC95失败，未到后缀检查。未分段布局的原脚本和改后缀案例均执行结束，但SDK主栈仅01，debugger主栈01加七字节ff，不能当相同验证通过。">
+      <div class="guide-step"><strong>同一旧官方程序 + 父交易 / 候选新输出描述</strong><p>金额基线 10000 raw units；未签名、无手续费的合成数据。</p></div>
+      <div class="guide-arrow">↓ 诊断输入的描述布局不同，不能只看“结束”二字</div>
+      <div class="guide-pair"><div class="guide-step"><strong>带已哈希前缀：256 / 192 字节</strong><p>SDK 可走完；原版 debugger 在 PC 95 父来源检查失败。尚未检查目标后缀，不是证明已拦下修改。</p></div><div class="guide-step"><strong>未分段：完整脚本放后缀</strong><p>原脚本 / 改后缀两例均执行完。SDK 主栈 [01]；debugger 为 [01, ffffffffffffff]，多一项。</p></div></div>
+      <div class="guide-arrow">↓ 分开记录：提前失败 / 无错误完成 / 最终栈形 / 真正验收</div>
+      <div class="guide-fail"><strong>还不能取得等价验证，更不是网络漏洞结论</strong>错误金额对照在两个运行时均于 PC 212 拒绝；其他运行时差异与官方期望仍待确认。</div>
+    </div>
+    <table><thead><tr><th style="width:35%;">5 组对照</th><th style="width:22%;">SDK 1.0.31</th><th>原版 debugger</th></tr></thead><tbody>
+      <tr><td>256 前缀 · 原脚本正例</td><td>接受</td><td>PC 95 提前失败</td></tr>
+      <tr><td>192 前缀 · 修改后缀</td><td>非预期接受</td><td>PC 95 提前失败，未到目标</td></tr>
+      <tr><td>未分段 · 原脚本正例</td><td>接受，主栈 01</td><td>完成，cursor 247；多一栈项</td></tr>
+      <tr><td>未分段 · 修改后缀</td><td>非预期接受</td><td>完成，cursor 247；多一栈项</td></tr>
+      <tr><td>未分段 · 金额改为 9000</td><td>PC 212 拒绝</td><td>PC 212 拒绝</td></tr>
+    </tbody></table>
+    <div class="guide-qa"><p><strong>验证策略未对齐：</strong>SDK 在 OP_RETURN / PC 245 结束，默认 flags 870366 含 CLEANSTACK；debugger 最后 cursor 247，多出脚本末尾 padding 项。不能推定二者终止 / 最终栈策略相同；内部根因未在本轮逐步确认。</p><p><strong>工具适配与证据：</strong>CLI 全函数输入以 ctx12 → pre17 共 29 项原始 ABI 传入，逐字节核对初始栈；不是改源码。每次 --debug 重编译后的程序哈希相同。旧结果 runtimesAgree 仅比较单一真值栈谓词，不表示安全拒绝；新增摘要已分层解释，原始日志保留。</p></div>
+    <p class="guide-note" style="margin-top:2mm;">5 次 SDK 重放 + 5 次原版 debugger，不新增计入前轮 14 个不同场景；证据审计 5/5 退出 0，不等于合约通过。共 6 个顺序 --rm 无网络容器（含二进制身份核对），各 1 CPU / 128 MiB。无项目、Compose、migration、节点、API、钱包、签名或广播。</p>
+    <div class="decision-box" style="padding:2.5mm 4mm;margin-top:2mm;"><h3>后续正例定位：19 Dec，见第 48 页</h3><p>逐步记录已定位 PartialHash 首个不同结果及 OP_RETURN 后继续处理尾部数据。仍待官方确认 / 对应源码或修正版；不把定位当作修复或节点验收。</p></div>
+    <p class="guide-note" style="margin-top:2mm;"><a href="https://docs.utxocompiler.com/how-to-debug-a-contract">官方 debugger 指南</a> · <a href="https://docs.utxocompiler.com/how-to-deploy-and-call-a-contract">调用顺序 / 描述</a> · <a href="../utxo-compiler/CLONE.md#11-原版官方-debugger-对照执行完不等于验收通过18-dec">完整解释与命令</a> · <a href="../utxo-compiler/evidence/2026-12-18-clone-debugger.json">实际对照证据与哈希</a>。</p>
+    <div class="page-footer">Clone original debugger comparison · 18 Dec 2026 · No equivalent validation or node acceptance</div><div class="page-number">47</div>
+  </section>
+  <section class="page guide" id="clone-positive-runtime-diagnosis" style="font-size:9.2pt;line-height:1.34;">
+    <p class="eyebrow">Positive-control traces · functional diagnosis · 19 Dec 2026</p>
+    <h2>先定位不同值从哪一步出现，再谈修复</h2>
+    <div class="callout"><strong>已定位，未修复：</strong>本轮只重放两个原脚本正例，未修改候选脚本。原版 .ct、二进制、256 字节程序身份不变。发现两处工具行为差异：非空中间状态的 PartialHash 结果不同，以及 debugger 在 OP_RETURN 后继续处理尾部数据。</div>
+    <p>PC 是编译产物中的指令索引；cursor 是当前停住的位置。<strong>执行 PC 68 后，cursor 为 69。</strong>报错点不一定是最先产生不同值的位置；这轮只比较正常输入的功能一致性，不增加对抗案例。</p>
+    <p class="section-label">A · Same input, first different result · 带前缀正例的实际观察</p>
+    <div class="guide-diagram" role="img" aria-label="两边cursor68主栈辅助栈输入相同，执行PC68 PartialHash后，cursor69 SDK结果匹配完整脚本哈希，debugger结果不同。不同值继续用于重建父TXID，之后才在PC95失败，说明错误点不等于起始差异点。">
+      <div class="guide-step"><strong>cursor 68：两边输入与主 / 辅助栈相同</strong><p>旧脚本完全相同；256 字节前缀的中间状态，后缀为空。</p></div>
+      <div class="guide-arrow">↓ 执行 PC 68：OP_PARTIAL_HASH</div>
+      <div class="guide-pair"><div class="guide-step"><strong>SDK · cursor 69</strong><p>结果匹配完整旧脚本 SHA-256：edefd1d4…883c8a2c。</p></div><div class="guide-step"><strong>原版 debugger · cursor 69</strong><p>首次不同值：154c7b3e…1152a1fd，精确符合 16 Dec 发布版行为模型。</p></div></div>
+      <div class="guide-arrow">↓ 不同值继续参与父交易重建</div>
+      <div class="guide-fail"><strong>PC 95 才报父 TXID 不一致</strong>现在已观察到更早的不同结果；不是证明父交易本身伪造，也不是恢复了官方 C++ 源码。</div>
+    </div>
+    <p class="section-label">B · After OP_RETURN · 未分段原脚本正例的实际观察</p>
+    <div class="guide-diagram" role="img" aria-label="两运行时到cursor246时主栈均为01，已经过PC245 OP_RETURN。SDK停止，原版debugger仍执行末尾数据push到cursor247，主栈多出ffffffffffffff。不是新增资金或UTXO。">
+      <div class="guide-step"><strong>经过 OP_RETURN / PC 245 → cursor 246</strong><p>两边主栈均为 [01]；未分段正例有 172 个可对齐 cursor 的主 / 辅助栈全部相同。</p></div>
+      <div class="guide-arrow">↓ 结束处理在这里分开</div>
+      <div class="guide-pair"><div class="guide-step"><strong>SDK：结束执行</strong><p>保留 [01]；本地 interpreter.js 的终止分支也支持此观察。</p></div><div class="guide-step"><strong>debugger：继续处理尾部数据</strong><p>PC 246 的 push 执行后，cursor 247 为 [01, ffffffffffffff]；不是金额或新 UTXO。</p></div></div>
+    </div>
+    <table><thead><tr><th style="width:29%;">自动化证据</th><th>结果 / 计数边界</th></tr></thead><tbody>
+      <tr><td>带前缀正例</td><td>60 个不同 cursor 可对齐，39 处一致；首次不同为 cursor 69，之后 PC 95 失败。</td></tr>
+      <tr><td>未分段正例</td><td>172 个可对齐 cursor 全部一致；debugger 额外 cursor 247 才出现尾部项。</td></tr>
+      <tr><td>采集 / 保存证据审计</td><td>采集退出 0；2/2 保存轨迹一致，审计退出 0。不表示兼容通过，不再增加 VM 场景。</td></tr>
+    </tbody></table>
+    <div class="guide-qa"><p><strong>证据范围：</strong>两次 SDK 正例重放、两次原版 debugger；97 / 248 份快照含重复结束 cursor，不能当独立指令或测试数。首次审计工具语法错误仅修记录脚本，未重跑容器；官方工具未改。</p><p><strong>资源 / 未执行：</strong>两个顺序临时容器，无网络、只读、1 CPU / 128 MiB，已确认清理。无实验补丁、全项目、migration、节点、API、钱包、签名或广播。</p></div>
+    <div class="decision-box" style="padding:2.5mm 4mm;margin-top:2mm;"><h3>官方复核说明与最小附件已备好 · 尚未发送</h3><p>10 个白名单文件、10786 字节 ZIP：原文、两个原脚本正例的输入 / 上下文、历史观察值与校验文件。5/5 打包内容检查通过，非 VM 测试；本轮无容器或外发。待官方确认续算 / 终止策略，提供对应源码或修正版。</p></div>
+    <p class="guide-note" style="margin-top:2mm;"><a href="https://docs.utxocompiler.com/references/debugger_user_manual">官方 debugger 手册</a> · <a href="../utxo-compiler/CLONE.md#12-正例追踪定位-partialhash-与-op_return-差异19-dec">解释与轨迹</a> · <a href="../utxo-compiler/CLONE-OFFICIAL-REVIEW.md">可转交的复核说明</a> · <a href="../utxo-compiler/evidence/2026-12-19-clone-official-review.json">白名单与 ZIP 校验</a>。打包后的输入本轮未独立重跑；准备材料不代表工具修复或官方确认。</p>
+    <div class="page-footer">Clone positive-control diagnosis · 19 Dec 2026 · Differences localized; not repaired or node-validated</div><div class="page-number">48</div>
+  </section>
+  <section class="page guide" id="auction-source-learning" style="font-size:9.2pt;line-height:1.34;">
+    <p class="eyebrow">Official-source research · not compiled or executed · 19 Dec 2026</p>
+    <h2>Auction：提高出价，同时退还上一轮金额</h2>
+    <div class="callout"><strong>本页保留源码学习阶段：</strong>已直取并核对官方原文，158 行 / 7073 字节；一个 main 按 path 分成出价 / 关闭，没有改规则。<strong>后续原版编译见第 50 页，SDK 填值与功能 4/4 见第 51 页；未部署或验证真实交易，不是完整拍卖产品。</strong></div>
+    <p>Compiler 翻译条件，钱包 / SDK 构造交易；脚本不会后台自动退款或到点自动关闭。当前原文初始化固定 auctionDeadline（4 字节 little-endian）、auctioneer 与 bidder（33 字节压缩公钥）。以下是<strong>源码规则图</strong>，不是执行轨迹。</p>
+    <div class="guide-diagram" role="img" aria-label="Auction实例包含截止值和拍卖方及出价者公钥，花费时main按path分支。path1核对父交易后约束新输出0金额提高及新出价者，输出1退还旧金额并绑定真实输出；其他path检查非final sequence、locktime达截止值以及拍卖方签名。">
+      <div class="guide-step"><strong>旧 Auction UTXO → 调用 main(..., path)</strong><p>不是创建者天然有优先权；实例指定 auctioneer，path 只选择要执行的检查。</p></div>
+      <div class="guide-arrow">↓ 一次花费走其中一条路径，不是两个公开函数依序执行</div>
+      <div class="guide-pair"><div class="guide-step"><strong>path == 1：出价</strong><p>① 核对父 TXID 与旧状态来源<br>② output 0：Size / PartialHash 匹配；记录 newBidder，金额提高<br>③ output 1：P2PKH 退给旧出价者，金额等于旧值<br>④ 新描述匹配实际 outputsHash</p></div><div class="guide-step"><strong>path != 1：关闭</strong><p>① 当前输入 sequence 非 final<br>② 交易 locktime ≥ 固定截止值<br>③ 用 auctioneer 公钥核对 sig<br><br>不是电脑时钟到了就自动执行；仍须构造并提交符合规则的交易。</p></div></div>
+    </div>
+    <p class="section-label">Alice / Bob / John · 仅映射源码角色的概念例子</p>
+    <div class="guide-diagram" role="img" aria-label="John对应auctioneer，旧状态金额10raw units记录Alice。Bob出价后固定output0金额12并记录Bob，output1金额10为Alice的P2PKH退款。需其他资金输入满足总额和费用，不是旧10凭空变22。">
+      <div class="guide-step"><strong>John = auctioneer；旧状态金额 10，bidder = Alice</strong><p>10 / 12 只是 raw units 示意数，不是已验证可广播的交易。</p></div>
+      <div class="guide-arrow">↓ Bob 构造 path = 1 的出价交易；先核对旧来源</div>
+      <div class="guide-pair"><div class="guide-step"><strong>output 0：金额 12（12 &gt; 10）</strong><p>按条件延续拍卖状态，后缀记录 Bob。</p></div><div class="guide-step"><strong>output 1：金额 10</strong><p>按 P2PKH 规则退给 Alice；不是之后自动发另一笔退款。</p></div></div>
+      <div class="guide-arrow">↓ 描述还须绑定到本次实际输出哈希</div>
+      <div class="guide-pass"><strong>不能把旧 10 当成自动变成 12 + 10</strong>其他资金输入与手续费仍须由构造工具满足；这里不指定完整输入 / 找零布局，未执行该案例。</div>
+    </div>
+    <table><thead><tr><th style="width:28%;">不可自行补充的含义</th><th>当前原文的边界</th></tr></thead><tbody>
+      <tr><td>出价签名 / 自动截止</td><td>出价分支 Delete(sig)，不执行关闭分支的签名和截止比较。不能据此说整笔网络交易无需签名，或默认出价自动在截止前停止。</td></tr>
+      <tr><td>关闭等于商品交割？</td><td>关闭检查 sequence / locktime / auctioneer 签名；未指定赢家商品输出或付款分配。不能把另一例 Ordinal Auction 规则套进来。</td></tr>
+      <tr><td>源码字段等于安全验收？</td><td>Size / PartialHash、3 个描述槽位只是本例代码；不承诺完整脚本安全或全网布局限制，不借用 Clone 测试数量。</td></tr>
+    </tbody></table>
+    <div class="guide-qa"><p><strong>来源与工具：</strong>网页 open 失败，HTTPS 直取成功；缓存文本较旧，本轮按直取的 158 行原文。首次提取工具误以为只有一块代码，修正为选择唯一 Contract Auction 块；不是编译失败或合约修复。</p><p><strong>后续结果：</strong>原文 __init__ 被原版识别，见第 50 页；没有删构造器。网页 --fill 在本地原版失败，随后 SDK 替换实例参数，功能 4/4，见第 51 页；不是 CLI 填值成功。</p></div>
+    <p class="guide-note" style="margin-top:2mm;">本轮只保存公开网页与源码、检查身份；未运行 Docker / Compiler / VM、链 API、钱包、签名、项目、migration 或广播。<a href="https://docs.utxocompiler.com/boilerplate-contracts/auction">官方当前原文</a> · <a href="../utxo-compiler/contracts/official/auction.ct">保存原文</a>（26–33、91–121、142–158 行） · <a href="../utxo-compiler/AUCTION.md">完整解释图 / 边界 / 口述版</a> · <a href="../utxo-compiler/evidence/2026-12-19-auction-source.json">HTML 与源码哈希</a>。</p>
+    <div class="page-footer">Auction source learning · 19 Dec 2026 · Follow-ups: pages 50–51; no network deployment</div><div class="page-number">49</div>
+  </section>
+  <section class="page guide" id="auction-original-compilation-abi" style="font-size:9.2pt;line-height:1.34;">
+    <p class="eyebrow">Original compiler execution · static ABI inspection · 19 Dec 2026</p>
+    <h2>Auction 编译成功：模板不等于有效花费</h2>
+    <div class="callout"><strong>模板编译阶段：</strong>未修改官方 158 行原文，原版 v1.0.0 / --asa 退出 <strong>0</strong>，保留 <strong>32 条警告</strong>。<strong>5/5 静态产物 / ABI 检查通过</strong>，不是五笔成功花费。本阶段未填值 / VM；后续 SDK 实例验证见第 51 页。</div>
+    <p>实际 JSON 将<strong>实例初始数据</strong>与<strong>本次花费参数</strong>分开列出。初始化不是每次花费都再调用一次；公开 ABI 只有 main。下面是产物映射与源码条件示意，不是已运行的花费轨迹。</p>
+    <div class="guide-diagram" role="img" aria-label="实例数据为截止值和两公钥三个构造参数，填入locking script模板；本次花费数据为sig newBidder ctx pretx path五参数。实际unlock展开为32项，path最后放栈顶先选分支，然后执行出价或关闭条件。本轮仅检查模板未填值未执行。">
+      <div class="guide-pair"><div class="guide-step"><strong>实例这一侧：3 项构造参数</strong><p>auctionDeadline: hex4<br>auctioneer: hex33<br>bidder: hex33<br>→ 定义固定数据 / 初始状态</p></div><div class="guide-step"><strong>花费这一侧：main 的 5 参数</strong><p>sig + newBidder + ctx + pretx + path<br>ctx 展开 12 项，pretx 展开 17 项<br>→ 合计 32 项临时压栈数据<br>不是 32 个函数或 32 笔交易</p></div></div>
+      <div class="guide-arrow">↓ 实例占位符尚未填值；本次调用顺序已按实际模板核对</div>
+      <div class="guide-step"><strong>栈底 [sig][newBidder][ctx 12 项][pretx 17 项][path] 栈顶</strong><p>path 最后压入；模板从 OP_1 OP_EQUAL OP_IF 开始，据此选择检查路线。</p></div>
+      <div class="guide-arrow">↓ path == 1 / 否则：两条源码路径，尚未执行</div>
+      <div class="guide-pair"><div class="guide-step"><strong>出价路径</strong><p>父来源 → 更高出价 / 新 bidder → 退款给旧 bidder → 绑定实际输出。</p></div><div class="guide-step"><strong>关闭路径</strong><p>非 final sequence → locktime 达截止值 → auctioneer 签名。</p></div></div>
+    </div>
+    <table><thead><tr><th style="width:31%;">实际产物字段</th><th>核对结果 / 含义</th></tr></thead><tbody>
+      <tr><td>constructorParams</td><td>auctionDeadline: hex4；auctioneer: hex33；bidder: hex33。被原版识别，不需删除 __init__。</td></tr>
+      <tr><td>ABI / functions</td><td>只有 main：sig: hex、newBidder: hex、ctx: CurrentTX、pretx: PreTX、path: number。</td></tr>
+      <tr><td>unlock.main 的 32 项</td><td>1 sig；2 newBidder；3–14 ctx；15–31 pretx；32 path。数组打印 0x00 / 0x51 / 0x52 对应槽位 0 / 1 / 2。</td></tr>
+      <tr><td>输出 / 父交易布局</td><td>每输出 Value → SuffixData → PartialHash → Size；ctx 三输出共 12 项；pretx 为 VLIO + 三 Input.Data + UnlockingScriptHash + 12 输出字段。</td></tr>
+      <tr><td>未填实例模板</td><td>self.auctionDeadline4、self.auctioneer33、self.bidder33。去占位符后 281 个固定字节，不是最终实例脚本长度。</td></tr>
+    </tbody></table>
+    <div class="guide-qa"><p><strong>5/5 静态检查组：</strong>身份 / 诊断、构造参数、公开 main、Struct 与 32 项顺序、未填模板及分支指令形状。没有运行 Interpreter；元数据 script_verification 为 false。</p><p><strong>32 warnings 保留：</strong>Keep 结果未用 6，Push 结果未用 1，变量未用 3，rebinding 14，生成元素赋值 8。未改源码消除，也不把它们直接当作已失败的 VM 案例。</p></div>
+    <pre>node utxo-compiler/scripts/compile-official-auction.mjs
+node utxo-compiler/scripts/inspect-auction-abi.mjs</pre>
+    <div class="decision-box" style="padding:2.5mm 4mm;margin-top:2mm;"><h3>后续已执行：实例填值 / SDK 功能验证，见第 51 页</h3><p>原版 CLI --fill 失败、无产物；按官方指南用 SDK 替换占位符，核对完整脚本与 bidder 状态区。四个基本功能场景符合预期，不等于完整交易或生产安全验收。</p></div>
+    <p class="guide-note" style="margin-top:2mm;">两个顺序 --rm 无网络、只读、1 CPU / 128 MiB 容器已确认清理；无填值、VM、API、钱包、签名、debugger、部署、项目、migration 或广播。<a href="../utxo-compiler/AUCTION.md#6-原版编译与实际-abi模板成功不是花费通过19-dec">完整参数图 / 命令 / 产物目录</a> · <a href="../utxo-compiler/evidence/2026-12-19-auction-compile.json">编译证据</a> · <a href="../utxo-compiler/evidence/2026-12-19-auction-abi.json">静态检查证据</a> · <a href="https://docs.utxocompiler.com/how-to-deploy-and-call-a-contract">官方实例数据 / 调用指南</a>。</p>
+    <div class="page-footer">Auction original compilation / ABI · 19 Dec 2026 · Template stage; SDK follow-up: page 51</div><div class="page-number">50</div>
+  </section>
+  <section class="page guide" id="auction-instance-functional" style="font-size:9.1pt;line-height:1.32;">
+    <p class="eyebrow">SDK instance substitution · local functional verification · 19 Dec 2026</p>
+    <h2>Auction 填实例数据：本地功能 4/4 符合预期</h2>
+    <div class="callout" style="padding:2.5mm 4mm;margin-bottom:2mm;"><strong>首轮结果：</strong>SDK 1.0.31 对原模板填值，四个场景 <strong>2 接受、2 拒绝</strong>，默认 flags 870366（含 CLEANSTACK）。只验 input 0，非链上交易；后续四个新增金额回归及完整 8/8 见第 52 页。</div>
+    <p><strong>CLI 版本差异：</strong>网页写 --asa --fill auction.ct；本地原版 v1.0.0 将 --fill 当文件名，退出 1、无 JSON。后续按官方实例指南由 SDK 替换占位符，<strong>不是 --fill 成功，也未修复 CLI</strong>。</p>
+    <div class="guide-diagram" role="img" aria-label="SDK填截止值和拍卖方及Alice公钥形成354字节旧脚本，真实偏移320，末尾34字节为21加33字节bidder公钥。下一状态保持前缀320字节不变，只把bidder换成Bob；本次花费仍须满足旧脚本检查，非自动授权。">
+      <div class="guide-step"><strong>旧实例：截止值 + auctioneer = John + bidder = Alice</strong><p>SDK 按 constructorParams 填值；354 字节完整脚本，不再有实例占位符。</p></div>
+      <div class="guide-arrow">↓ 从真实末尾 push 推导状态偏移，再核对 64 字节边界</div>
+      <div class="guide-pair"><div class="guide-step"><strong>前缀 320 字节：本轮保持不变</strong><p>规则、截止值、auctioneer 与尾部填充。</p></div><div class="guide-step"><strong>状态 34 字节：21 + bidder 公钥</strong><p>21 为 hex 长度 33；Alice → Bob 时替换这一完整 push。</p></div></div>
+      <div class="guide-arrow">↓ 改状态不是自动通过；花费时仍执行旧实例规则</div>
+      <div class="guide-step"><strong>出价 path = 1：实际合成案例，金额均为 raw units</strong><p>旧状态 10000 / Alice + 额外测试输入 12000 → output 0：12000 / Bob；output 1：10000 / Alice P2PKH 退款。输入 / 输出均 22000，费用 0；额外资金输入未签名验收。</p></div>
+      <div class="guide-arrow">↓ 父 TXID → 状态 / 更高金额 → 退款 → 真实 outputsHash</div>
+      <div class="guide-pass"><strong>SDK 接受旧 Auction input 0</strong>最终主栈 1 项、辅助栈空；不是旧 10000 凭空变成 22000，也不是自动发另一笔退款。</div>
+    </div>
+    <p class="section-label">Alternative close path · 同一旧实例的另一条路线，不接着运行出价</p>
+    <div class="guide-diagram" role="img" aria-label="John在path0提交关闭交易及签名，非final sequence且交易locktime500000达到固定截止值，SDK接受。locktime499999在截止比较拒绝，final sequence在sequence比较拒绝。">
+      <div class="guide-step"><strong>John 签名关闭：path = 0，sequence = fffffffe</strong><p>交易 locktime = 截止值 500000 → sequence / 截止比较 / 拍卖方验签通过 → SDK 接受。</p></div>
+      <div class="guide-arrow">↓ 两个基本不满足条件的对照</div>
+      <div class="guide-pair"><div class="guide-step"><strong>locktime 499999：拒绝</strong><p>PC 255，SCRIPT_ERR_NUMEQUALVERIFY。</p></div><div class="guide-step"><strong>sequence ffffffff：拒绝</strong><p>PC 243，SCRIPT_ERR_NUMEQUALVERIFY。</p></div></div>
+    </div>
+    <table><thead><tr><th style="width:40%;">自动化验证 / 结果</th><th>边界</th></tr></thead><tbody>
+      <tr><td>四场景 4/4 符合预期</td><td>2 正例 + 2 拒绝对照；同样四例重跑不累计为 8，不与静态 5/5 相加。</td></tr>
+      <tr><td>354 = 320 + 34 布局核对</td><td>由原模板填值后实测；不是通用脚本长度或固定全网偏移。</td></tr>
+    </tbody></table>
+    <div class="guide-qa"><p><strong>工具准备修正：</strong>首轮进入 VM 前，短退款脚本描述的空前缀误写为一字节 00，独立核对失败。仅修本地序列化器为 OP_0 的空栈项后才运行四例；不是修官方合约、SDK 或新增场景。</p><p><strong>未验证：</strong>完整交易、额外资金输入、费用、节点 finality、官方 debugger、网络采用及生产安全。关闭测试输出不代表商品交割规则。私钥 / 签名仅在内存，不保存完整签名交易。</p></div>
+    <div class="decision-box" style="padding:2.5mm 4mm;margin-top:2mm;"><h3>出价 / 退款回归已执行：见第 52 页</h3><p>新增相等 / 更低出价与退款少 1 / 多 1，共四例；连同本页四例重放，8/8 符合预期。原版 --fill 差异仍未修复，待匹配发布版复核。</p></div>
+    <p class="guide-note" style="margin-top:2mm;">CLI 核验两顺序临时容器，另一次帮助查询；均无网络、只读、1 CPU / 128 MiB，已清理。SDK 无 Docker；无项目、migration、钱包、API、部署或广播。<a href="../utxo-compiler/AUCTION.md#7-sdk-实例填值与-4-个本地功能场景19-dec">笔记 / 实例与资金图</a> · <a href="../utxo-compiler/evidence/2026-12-19-auction-instance.json">4 场景证据</a> · <a href="../utxo-compiler/evidence/2026-12-19-auction-fill.json">CLI 失败证据</a> · <a href="https://docs.utxocompiler.com/how-to-deploy-and-call-a-contract#locking-script-and-instance-data">官方实例指南</a>。</p>
+    <div class="page-footer">Auction SDK instance / functional checks · 19 Dec 2026 · 4/4 expectations; not CLI fill or node acceptance</div><div class="page-number">51</div>
+  </section>
+  <section class="page guide" id="auction-bid-amount-regressions" style="font-size:9.2pt;line-height:1.34;">
+    <p class="eyebrow">Automated functional regression · official rules unchanged · 19 Dec 2026</p>
+    <h2>Auction：出价要提高，退款要刚好相等</h2>
+    <div class="callout"><strong>已完成：</strong>四个新增金额场景均在预期位置拒绝；重放原四例后，扩展套件 <strong>8/8 符合预期：2 接受、6 拒绝</strong>。不是 8 笔成功交易，也不把前轮 4 加成本轮 12；仅本地 input 0 脚本验证。</div>
+    <p>同一官方原文第 110 行用 GreaterThan 检查新出价，第 121 行用 EqualVerify 检查退款金额。<strong>出价是严格大于，退款是等于旧金额，不是“至少退够”。</strong>以下金额均为 raw units，图示对应实际合成测试，不代表网络部署。</p>
+    <div class="guide-diagram" role="img" aria-label="旧Auction金额10000，Alice为旧bidder。Bob走path1先通过父来源和状态字段检查。出价10000或9999在PC151拒绝。出价12000继续检查Alice的P2PKH退款金额，9999或10001在PC169拒绝，10000继续绑定实际输出哈希且正例接受。">
+      <div class="guide-step"><strong>旧状态：10000 / Alice → Bob 构造 path = 1 的出价交易</strong><p>先核对父来源、脚本字段、新 bidder。退款脚本始终是 Alice 的 P2PKH。</p></div>
+      <div class="guide-arrow">↓ 新出价是否严格 &gt; 10000？（源码 110 行）</div>
+      <div class="guide-pair"><div class="guide-fail"><strong>10000 或 9999：否 → 拒绝</strong>PC 151，SCRIPT_ERR_NUMEQUALVERIFY。<br>已经停止，不会继续检查退款。</div><div class="guide-step"><strong>12000：是 → 继续</strong><p>金额提高条件通过；还要满足后续退款和输出绑定条件。</p></div></div>
+      <div class="guide-arrow">↓ 仅出价通过后：退款金额是否 == 10000？（源码 121 行）</div>
+      <div class="guide-pair"><div class="guide-fail"><strong>9999 或 10001：否 → 拒绝</strong>PC 169，SCRIPT_ERR_EQUALVERIFY。<br>多退也不符合此例的相等规则。</div><div class="guide-pass"><strong>10000：是 → 继续</strong>绑定实际 outputsHash；正常 12000 / 10000 场景由 SDK 接受。</div></div>
+    </div>
+    <table><thead><tr><th style="width:27%;">四个新增场景</th><th>新出价 / 退款</th><th>额外资金 / 总额</th><th>实际拒绝位置</th></tr></thead><tbody>
+      <tr><td>出价等于旧值</td><td>10000 / 10000</td><td>10000 / 20000</td><td>PC 151</td></tr>
+      <tr><td>出价低 1</td><td>9999 / 10000</td><td>9999 / 19999</td><td>PC 151</td></tr>
+      <tr><td>退款少 1</td><td>12000 / 9999</td><td>11999 / 21999</td><td>PC 169</td></tr>
+      <tr><td>退款多 1</td><td>12000 / 10001</td><td>12001 / 22001</td><td>PC 169</td></tr>
+    </tbody></table>
+    <div class="guide-qa"><p><strong>为什么能归因到这两条条件？</strong>ctx 从每例实际输出重建；额外合成资金随总额调整，输入等于输出，费用 0。四例都先通过 PC 117 / 125 / 130 / 141；退款两例还通过退款脚本形状及 Alice 公钥哈希检查 PC 158 / 162 / 165，才在 PC 169 停止。没有把错误数据编码或资金总额不符当业务拒绝。</p><p><strong>实际断言：</strong>不仅核对 false，还核对错误名与停止位置；SDK 1.0.31 默认 flags 870366（含 CLEANSTACK）。官方 158 行源码、产物、发布二进制及 SDK 均未改，未降低标志或补成功指令。</p></div>
+    <pre>node utxo-compiler/scripts/verify-auction-instance.mjs --bid-regressions
+退出 0 · 原四例重放 + 新四例 = 8 个不同场景 · 8/8 符合预期</pre>
+    <p><strong>证据单独保存：</strong>扩展套件使用新的输出目录与摘要，保留首轮 4/4 历史记录；只记录金额、检查点与身份哈希，不保存私钥、签名或完整签名交易。静态 5/5 不与 VM 数量相加。</p>
+    <div class="decision-box" style="padding:3mm 4mm;margin-top:3mm;"><h3>范围 / 后续学习交接</h3><p>本轮无 Docker、Compiler、debugger、项目、migration、钱包、API 或广播。未验证整笔交易、费用、节点 finality 或生产安全；四个金额取值不是穷尽证明。20 Dec 已复习两条分支并开始 Ordinal Lock 原文学习，见第 53 页；--fill 匹配版本仍待确认。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">依据：<a href="https://docs.utxocompiler.com/boilerplate-contracts/auction">官方 Auction</a> · <a href="../utxo-compiler/contracts/official/auction.ct">原文 110 / 121 行</a> · <a href="../utxo-compiler/AUCTION.md#8-出价必须提高退款必须刚好等于旧金额基本回归19-dec">解释图 / 命令 / 全部数值</a> · <a href="../utxo-compiler/evidence/2026-12-19-auction-bid-regressions.json">本轮 8 场景与脚本身份记录</a>。原编译 32 warnings、CLI --fill 差异未修复，不借用其他合约结论。</p>
+    <div class="page-footer">Auction bid / refund amount regressions · 19 Dec 2026 · 8/8 expectations; local script checks only</div><div class="page-number">52</div>
+  </section>
+  <section class="page guide" id="ordinal-lock-source-learning" style="font-size:9.2pt;line-height:1.34;">
+    <p class="eyebrow">Official-source learning · no compilation or VM execution · 20 Dec 2026</p>
+    <h2>Ordinal Lock：固定价购买，或卖方签名取消</h2>
+    <div class="callout"><strong>本日学习成果：</strong>核对官方原文 <strong>69 行 / 3095 字节</strong>，保存代码 / HTML 和来源哈希，没有改规则。只完成源码研究与图解，<strong>尚未编译、填实例或运行 VM</strong>；19 Dec Auction 8/8 不是本例结果。</div>
+    <p>先复习 Auction：出价延续状态并退旧 bidder，关闭检查截止值和拍卖方签名。本例换成<strong>固定价的两个指定输出</strong>，取消则验 seller。Compiler 翻译条件，不会在后台自动收款、发货或取消。</p>
+    <p class="section-label">Alice / Bob · 源码规则示意，不是已验证的交易</p>
+    <div class="guide-diagram" role="img" aria-label="假设seller为Alice公钥哈希，price为5000raw units。花费旧OrdinalLock输出时，main按path分两条路线。path1购买要求output0为Bob选择的dest哈希P2PKH且金额1，output1为Alice哈希P2PKH且金额5000，之后描述须绑定真实outputsHash。其他path取消，检查pubkey哈希匹配seller及签名有效。未运行。">
+      <div class="guide-step"><strong>旧 Ordinal Lock 输出：seller 对应 Alice；price = 5000</strong><p>仅为字段映射；金额是 raw units。调用 main(dest, sig, pubkey, ctx, path)。</p></div>
+      <div class="guide-arrow">↓ 一个公开入口，按 path 只执行其中一条分支</div>
+      <div class="guide-pair"><div class="guide-step"><strong>path == 1：Bob 购买</strong><p>output 0：金额 <strong>1</strong>，P2PKH 哈希对应 dest（示意 Bob）。<br>output 1：金额 <strong>5000</strong>，P2PKH 哈希对应 seller（Alice）。<br>两个指定输出及可选第三输出的描述，匹配实际 BVM.outputsHash。<br>→ 源码购买条件；本轮未执行。</p></div><div class="guide-step"><strong>path != 1：卖方取消</strong><p>提交本次交易 sig 与 pubkey。<br>HASH160(pubkey) == seller？<br>sig 能用该 pubkey 验证？<br>→ 源码取消条件；本轮未执行。<br>本分支删除 dest / ctx，未规定取消后的输出分配；不是自动退款。</p></div></div>
+      <div class="guide-arrow">↓ 都是检查本次花费交易，不是 Compiler 自动执行付款</div>
+      <div class="guide-pass"><strong>买方目标输出 + 卖方价格付款，在同一笔交易中检查</strong>不是先把物品转走、之后再自动发另一笔付款。完整输入资金、费用及其他输入条件仍需另行满足；本轮不猜资金布局。</div>
+    </div>
+    <table><thead><tr><th style="width:27%;">源码字段</th><th>何时 / 怎样使用</th></tr></thead><tbody>
+      <tr><td>self.seller / self.price</td><td>实例数据：卖方公钥哈希 / 固定价格。源码购买要求金额相等，不是至少付款。</td></tr>
+      <tr><td>dest</td><td>本次指定的目标公钥哈希，不是公钥或签名；图中选 Bob，但购买分支未要求 Bob 验签证明 dest 归属。</td></tr>
+      <tr><td>sig / pubkey</td><td>取消时验证；购买分支第 20–21 行删除，不执行取消验签。其他资金输入仍有各自条件。</td></tr>
+      <tr><td>ctx / path</td><td>ctx 有三个输出描述槽位；path 为 1 购买、其他值取消。实际 ABI / 填值编码仍待编译核对。</td></tr>
+    </tbody></table>
+    <div class="guide-qa"><p><strong>1 代表什么？</strong>源码第 31 行要求金额为一个最小单位，不是 1 TBC；5000 只是示意原始单位，不是币价。官方称对象为 ordinal，本课不据此证明编号 / 铭文追踪、NFT 展示或完整资产交割。</p><p><strong>别套用其他合约规则：</strong>这里没有 Auction 的提高出价 / 退旧 bidder，也没有它的截止比较，或多签门槛。Ordinal Auction / Ordinal Swap 是另列的示例，不能混讲。</p></div>
+    <div class="decision-box" style="padding:3mm 4mm;margin-top:3mm;"><h3>下一步 / 未执行</h3><p>原版工具编译官方原文，检查实际 ABI 与 seller / price 的实例表示，再规划购买 / 取消功能案例。若不兼容先报告，不静默修源码。今天没有新增 VM 数量、节点或生产验收。</p></div>
+    <p class="guide-note" style="margin-top:3mm;">依据：<a href="https://docs.utxocompiler.com/boilerplate-contracts/ordinalLock">官方 Ordinal Lock</a> · <a href="../utxo-compiler/contracts/official/ordinalLock.ct">69 行原文</a>（18–41、43–69 行） · <a href="../utxo-compiler/ORDINAL-LOCK.md">完整图解 / 参数 / 口述版</a> · <a href="../utxo-compiler/evidence/2026-12-20-ordinal-lock-source.json">来源与身份记录</a>。网页工具 open 失败、HTTPS 直取成功；UTC 19 Dec 17:33 对应本地 20 Dec 01:33，日期按用户时区。未执行下载代码、Docker、Compiler、VM、钱包、链 API、migration、部署或广播。</p>
+    <div class="page-footer">Ordinal Lock official-source learning · 20 Dec 2026 · Not compiled, executed or network-validated</div><div class="page-number">53</div>
   </section>
 </body>
 </html>

@@ -1,0 +1,151 @@
+{
+  "recordedOn": "2026-12-18",
+  "evidenceType": "automated local simulator comparison and saved-evidence audit",
+  "executionTimestamp": "2026-12-18T10:37:25.837Z",
+  "sourceSHA256": "d209c57bd3ec942808d7938333fc572ba498bec611636a603075ac7c44df5233",
+  "compilerSHA256": "30fd6514acb78ba944a9475865658b5796330942afcb97202c7b7d510ff2221c",
+  "codeSHA256": "edefd1d40eb26b5b2681cd4dcab8ede08ff95e3c581777cc260df4ba883c8a2c",
+  "imageID": "sha256:7829a57bb41b544e48275076de66d447e79be6cb16213f424cf71d3f9cb12d1c",
+  "rawEvidence": "output/clone-debugger/2026-12-18T10-36-53-559Z/results.json",
+  "rawEvidenceSHA256": "01d8220afa8541e32482810b4a2257a243709d867713eecf31e16c61d56e8c16",
+  "comparisonCommand": "node utxo-compiler/scripts/compare-clone-debugger.mjs",
+  "comparisonExit": 1,
+  "executionCounts": {
+    "sdkReplays": 5,
+    "originalDebuggerSessions": 5,
+    "restrictedSequentialContainersIncludingIdentity": 6,
+    "newUniqueCasesAddedToPrior14": 0
+  },
+  "auditCommand": "node utxo-compiler/scripts/audit-clone-debugger-evidence.mjs",
+  "auditChecks": 5,
+  "auditResult": "saved evidence consistent; not a contract pass",
+  "observations": [
+    {
+      "name": "full-program-positive",
+      "partialOffset": 256,
+      "goalAccepted": true,
+      "sdkAccepted": true,
+      "debugger": {
+        "completedWithoutExecutionError": false,
+        "cursorPC": 95,
+        "finalMain": [
+          "1027000000000000",
+          "",
+          "523c591cf45f0cbc38615219d4102e10e671bd345fcafce94e6fb40f237b071a",
+          "0001",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "classification": "blocked_at_parent_binding_before_target_checks"
+      },
+      "logSHA256": "d064ec9c01f747d8610f4e3b25dc402493149bba16741cf6abd41b2fb990bfdc"
+    },
+    {
+      "name": "split-192-modified-suffix",
+      "partialOffset": 192,
+      "goalAccepted": false,
+      "sdkAccepted": true,
+      "debugger": {
+        "completedWithoutExecutionError": false,
+        "cursorPC": 95,
+        "finalMain": [
+          "1027000000000000",
+          "767691646c6c6c76547a87636c7656798857796c767b886b6b7c8c7c6b6b676b6b686bbb7e6c7e6b676d6d75686ca857ba886c539f00876a07ffffffffffffff",
+          "ddd1f4329c99393b3ba80db1c1a9e80324b419bfa67addcb36116e0d31dd693e",
+          "0001",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "classification": "blocked_at_parent_binding_before_target_checks"
+      },
+      "logSHA256": "bb41409d3c5009145db6c17f7fe4c9ea900022084e2a4638e54940bc5b9a25a3"
+    },
+    {
+      "name": "unsplit-positive-control",
+      "partialOffset": 0,
+      "goalAccepted": true,
+      "sdkAccepted": true,
+      "debugger": {
+        "completedWithoutExecutionError": true,
+        "cursorPC": 247,
+        "finalMain": [
+          "01",
+          "ffffffffffffff"
+        ],
+        "classification": "assertion_path_completed_but_final_stack_differs_from_sdk"
+      },
+      "logSHA256": "10c07d6fcfaf27db69d61603f4183544b51d70306321ea8373dacb6c35fb0b63"
+    },
+    {
+      "name": "unsplit-modified-suffix",
+      "partialOffset": 0,
+      "goalAccepted": false,
+      "sdkAccepted": true,
+      "debugger": {
+        "completedWithoutExecutionError": true,
+        "cursorPC": 247,
+        "finalMain": [
+          "01",
+          "ffffffffffffff"
+        ],
+        "classification": "assertion_path_completed_but_final_stack_differs_from_sdk"
+      },
+      "logSHA256": "3698aa82972dd5c7f47beac609535358258f36eeb7bc4be0788d35c8047b82ed"
+    },
+    {
+      "name": "unsplit-wrong-value-control",
+      "partialOffset": 0,
+      "goalAccepted": false,
+      "sdkAccepted": false,
+      "debugger": {
+        "completedWithoutExecutionError": false,
+        "cursorPC": 212,
+        "finalMain": [
+          "2823000000000000",
+          "56ba01207f547f7c81767b757b7554958f5c93796b7654958f5c935294796b54958f5b935394796b006b769164bb7e6c7e6b676d6d68769164bb7e6c7e6b676d6d68769164bb7e6c7e6b676d6d686ca87e6b007e7e7ea86c7e7eaa56ba01207f7588536b006b767691646c6c6c76547a87636c7656798857796c767b886b6b7c8c7c6b6b676b6b686bbb7e6c7e6b676d6d7568767691646c6c6c76547a87636c7656798857796c767b886b6b7c8c7c6b6b676b6b686bbb7e6c7e6b676d6d7568767691646c6c6c76547a87636c7656798857796c767b886b6b7c8c7c6b6b676b6b686bbb7e6c7e6b676d6d75686ca857ba886c539f51876a07ffffffffffffff",
+          "",
+          "0001",
+          "",
+          "03",
+          "0001",
+          "",
+          "1027000000000000"
+        ],
+        "classification": "rejected_at_candidate_value_check"
+      },
+      "logSHA256": "db9b102cde3d1f67458016aa1bcea4c76559be1e287e2d7fa9b3907b6ae45d4e"
+    }
+  ],
+  "originalReleaseUnchanged": true,
+  "experimentalBinaryUsed": false,
+  "cliWorkaround": "All-function CLI prompt groups are fed the raw 29-field ABI sequence ctx12 then pre17. Initial debugger stack checked byte-for-byte; source and code unchanged. CLI itself not fixed.",
+  "interpretation": [
+    "The two partial-prefix sessions stop at parent binding PC 95; this is not evidence that target script-identity tampering was rejected.",
+    "Both unsplit sessions complete without execution error, including the changed executable suffix, but finish with 01 plus a seven-byte ff item, unlike the SDK single 01 stack.",
+    "The wrong-value control rejects at PC 212 in both runtimes.",
+    "Raw historical runtimesAgree compares SDK verdict with a single-true-stack predicate, not equivalent runtime consensus; false must not be read as debugger security rejection.",
+    "Original debugger terminal cursor 247 and trailing item differ from SDK OP_RETURN stop at PC 245. Exact runtime semantics and node acceptance remain unverified."
+  ],
+  "limits": [
+    "Official debugger is documented as a local BVM simulator, not a node. SDK uses flags 870366 including CLEANSTACK; equivalent debugger policy is not established.",
+    "No original source, binary or output program modification; only synthetic candidate-output tamper fixtures.",
+    "No whole project, Compose, migration, node, API, wallet, signatures, deployment or broadcast."
+  ],
+  "sources": [
+    "https://docs.utxocompiler.com/boilerplate-contracts/clone",
+    "https://docs.utxocompiler.com/how-to-debug-a-contract",
+    "https://docs.utxocompiler.com/how-to-deploy-and-call-a-contract"
+  ]
+}
